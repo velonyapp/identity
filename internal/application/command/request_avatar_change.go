@@ -2,6 +2,7 @@ package command
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/velonyapp/identity/internal/application/common"
@@ -65,7 +66,7 @@ func (h *requestAvatarChangeHandler) Handle(
 		return RequestAvatarChangeResult{}, common.ErrUserNotFound
 	}
 	if now.Before(user.NextAvatarChangeRequestTime()) {
-		return RequestAvatarChangeResult{}, entity.ErrAvatarChangeRequestRateLimitExceeded
+		return RequestAvatarChangeResult{}, common.ErrRateLimitExceeded
 	}
 
 	avatar, uploadURL, err := h.assetService.CreateAvatar(ctx, userID)
@@ -74,6 +75,13 @@ func (h *requestAvatarChangeHandler) Handle(
 	}
 
 	if err := user.RequestAvatarChange(avatar.ID(), common.AvatarChangeRequestTTL, common.AvatarChangeRequestCooldown, now); err != nil {
+		if errors.Is(err, entity.ErrAvatarAlreadySet) {
+			return RequestAvatarChangeResult{}, common.ErrAvatarAlreadyExists
+		}
+		if errors.Is(err, entity.ErrAvatarChangeRequestRateLimitExceeded) {
+			return RequestAvatarChangeResult{}, common.ErrRateLimitExceeded
+		}
+
 		return RequestAvatarChangeResult{}, err
 	}
 
@@ -82,7 +90,15 @@ func (h *requestAvatarChangeHandler) Handle(
 			return err
 		}
 
-		return h.userRepo.Save(ctx, user)
+		if err := h.userRepo.Save(ctx, user); err != nil {
+			if errors.Is(err, repo.ErrUserVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
 	}); err != nil {
 		return RequestAvatarChangeResult{}, err
 	}

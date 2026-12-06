@@ -5,6 +5,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/velonyapp/identity/internal/application/common"
 	"github.com/velonyapp/identity/internal/application/port"
 	"github.com/velonyapp/identity/internal/conf"
 	"github.com/velonyapp/identity/internal/domain/entity"
@@ -79,17 +80,14 @@ func (h *loginUserHandler) Handle(
 			return LoginUserResult{}, err
 		}
 	}
-	if user == nil {
+	if user == nil || !user.HasLocalAuthStrategy() {
 		return LoginUserResult{}, ErrInvalidCredentials
 	}
 
-	password, err := vo.NewPassword(cmd.Password)
-	if err != nil {
-		return LoginUserResult{}, err
-	}
+	password, _ := vo.NewPassword(cmd.Password)
 
 	if err := h.passwordManager.Verify(ctx, password, user.LocalAuthStrategy().PasswordHash()); err != nil {
-		return LoginUserResult{}, err
+		return LoginUserResult{}, ErrInvalidCredentials
 	}
 
 	sessionToken, err := h.sessionTokenManager.Generate(ctx)
@@ -115,7 +113,15 @@ func (h *loginUserHandler) Handle(
 	refeshToken := sessionToken.String()
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
-		return h.sessionRepo.Save(ctx, session)
+		if err := h.sessionRepo.Save(ctx, session); err != nil {
+			if errors.Is(err, repo.ErrSessionVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
 	}); err != nil {
 		return LoginUserResult{}, err
 	}

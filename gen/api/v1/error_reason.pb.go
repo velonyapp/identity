@@ -24,16 +24,61 @@ const (
 type ErrorReason int32
 
 const (
-	ErrorReason_ERROR_REASON_UNSPECIFIED ErrorReason = 0
+	ErrorReason_ERROR_REASON_UNSPECIFIED  ErrorReason = 0
+	ErrorReason_USERNAME_ALREADY_EXISTS   ErrorReason = 1
+	ErrorReason_EMAIL_ALREADY_EXISTS      ErrorReason = 2
+	ErrorReason_JWT_TOKEN_EXPIRED         ErrorReason = 3
+	ErrorReason_JWT_TOKEN_INVALID         ErrorReason = 4
+	ErrorReason_REFRESH_TOKEN_INVALID     ErrorReason = 5
+	ErrorReason_USER_NOT_FOUND            ErrorReason = 6
+	ErrorReason_USERNAME_INVALID          ErrorReason = 7
+	ErrorReason_EMAIL_INVALID             ErrorReason = 8
+	ErrorReason_PASSWORD_INVALID          ErrorReason = 9
+	ErrorReason_LOGIN_CREDENTIALS_INVALID ErrorReason = 10
+	ErrorReason_RATE_LIMIT_EXCEEDED       ErrorReason = 11
+	ErrorReason_CHANGE_NOT_REQUESTED      ErrorReason = 12
+	ErrorReason_CHANGE_REQUEST_EXPIRED    ErrorReason = 13
+	ErrorReason_REQUEST_TOKEN_INVALID     ErrorReason = 14
+	ErrorReason_VERSION_CONFLICT          ErrorReason = 15
 )
 
 // Enum value maps for ErrorReason.
 var (
 	ErrorReason_name = map[int32]string{
-		0: "ERROR_REASON_UNSPECIFIED",
+		0:  "ERROR_REASON_UNSPECIFIED",
+		1:  "USERNAME_ALREADY_EXISTS",
+		2:  "EMAIL_ALREADY_EXISTS",
+		3:  "JWT_TOKEN_EXPIRED",
+		4:  "JWT_TOKEN_INVALID",
+		5:  "REFRESH_TOKEN_INVALID",
+		6:  "USER_NOT_FOUND",
+		7:  "USERNAME_INVALID",
+		8:  "EMAIL_INVALID",
+		9:  "PASSWORD_INVALID",
+		10: "LOGIN_CREDENTIALS_INVALID",
+		11: "RATE_LIMIT_EXCEEDED",
+		12: "CHANGE_NOT_REQUESTED",
+		13: "CHANGE_REQUEST_EXPIRED",
+		14: "REQUEST_TOKEN_INVALID",
+		15: "VERSION_CONFLICT",
 	}
 	ErrorReason_value = map[string]int32{
-		"ERROR_REASON_UNSPECIFIED": 0,
+		"ERROR_REASON_UNSPECIFIED":  0,
+		"USERNAME_ALREADY_EXISTS":   1,
+		"EMAIL_ALREADY_EXISTS":      2,
+		"JWT_TOKEN_EXPIRED":         3,
+		"JWT_TOKEN_INVALID":         4,
+		"REFRESH_TOKEN_INVALID":     5,
+		"USER_NOT_FOUND":            6,
+		"USERNAME_INVALID":          7,
+		"EMAIL_INVALID":             8,
+		"PASSWORD_INVALID":          9,
+		"LOGIN_CREDENTIALS_INVALID": 10,
+		"RATE_LIMIT_EXCEEDED":       11,
+		"CHANGE_NOT_REQUESTED":      12,
+		"CHANGE_REQUEST_EXPIRED":    13,
+		"REQUEST_TOKEN_INVALID":     14,
+		"VERSION_CONFLICT":          15,
 	}
 )
 
@@ -68,9 +113,25 @@ var File_velony_identity_api_v1_error_reason_proto protoreflect.FileDescriptor
 
 const file_velony_identity_api_v1_error_reason_proto_rawDesc = "" +
 	"\n" +
-	")velony/identity/api/v1/error_reason.proto\x12\x16velony.identity.api.v1*+\n" +
+	")velony/identity/api/v1/error_reason.proto\x12\x16velony.identity.api.v1*\x9d\x03\n" +
 	"\vErrorReason\x12\x1c\n" +
-	"\x18ERROR_REASON_UNSPECIFIED\x10\x00B0Z.github.com/velonyapp/identity/gen/api/v1;apiv1b\x06proto3"
+	"\x18ERROR_REASON_UNSPECIFIED\x10\x00\x12\x1b\n" +
+	"\x17USERNAME_ALREADY_EXISTS\x10\x01\x12\x18\n" +
+	"\x14EMAIL_ALREADY_EXISTS\x10\x02\x12\x15\n" +
+	"\x11JWT_TOKEN_EXPIRED\x10\x03\x12\x15\n" +
+	"\x11JWT_TOKEN_INVALID\x10\x04\x12\x19\n" +
+	"\x15REFRESH_TOKEN_INVALID\x10\x05\x12\x12\n" +
+	"\x0eUSER_NOT_FOUND\x10\x06\x12\x14\n" +
+	"\x10USERNAME_INVALID\x10\a\x12\x11\n" +
+	"\rEMAIL_INVALID\x10\b\x12\x14\n" +
+	"\x10PASSWORD_INVALID\x10\t\x12\x1d\n" +
+	"\x19LOGIN_CREDENTIALS_INVALID\x10\n" +
+	"\x12\x17\n" +
+	"\x13RATE_LIMIT_EXCEEDED\x10\v\x12\x18\n" +
+	"\x14CHANGE_NOT_REQUESTED\x10\f\x12\x1a\n" +
+	"\x16CHANGE_REQUEST_EXPIRED\x10\r\x12\x19\n" +
+	"\x15REQUEST_TOKEN_INVALID\x10\x0e\x12\x14\n" +
+	"\x10VERSION_CONFLICT\x10\x0fB0Z.github.com/velonyapp/identity/gen/api/v1;apiv1b\x06proto3"
 
 var (
 	file_velony_identity_api_v1_error_reason_proto_rawDescOnce sync.Once

@@ -2,8 +2,10 @@ package command
 
 import (
 	"context"
+	"errors"
 	"time"
 
+	"github.com/velonyapp/identity/internal/application/common"
 	"github.com/velonyapp/identity/internal/application/port"
 	"github.com/velonyapp/identity/internal/conf"
 	"github.com/velonyapp/identity/internal/domain/repo"
@@ -46,7 +48,7 @@ func (h *logoutUserHandler) Handle(
 ) (LogoutUserResult, error) {
 	now := time.Now().UTC()
 
-	sessionID, err := vo.NewSessionID(cmd.SessionID)
+	sessionID, _ := vo.NewSessionID(cmd.SessionID)
 
 	session, err := h.sessionRepo.FindByID(ctx, sessionID)
 	if err != nil {
@@ -61,7 +63,15 @@ func (h *logoutUserHandler) Handle(
 	}
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
-		return h.sessionRepo.Save(ctx, session)
+		if err := h.sessionRepo.Save(ctx, session); err != nil {
+			if errors.Is(err, repo.ErrSessionVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
 	}); err != nil {
 		return LogoutUserResult{}, err
 	}

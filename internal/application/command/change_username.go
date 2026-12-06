@@ -2,10 +2,12 @@ package command
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/velonyapp/identity/internal/application/common"
 	"github.com/velonyapp/identity/internal/application/port"
+	"github.com/velonyapp/identity/internal/domain/entity"
 	"github.com/velonyapp/identity/internal/domain/repo"
 	"github.com/velonyapp/identity/internal/domain/vo"
 )
@@ -61,15 +63,30 @@ func (h *changeUsernameHandler) Handle(
 
 	newUsername, err := vo.NewUsername(cmd.Username)
 	if err != nil {
-		return ChangeUsernameResult{}, err
+		return ChangeUsernameResult{}, common.ErrInvalidUsername
 	}
 
 	if err := user.ChangeUsername(newUsername, common.UsernameChangeCooldown, now); err != nil {
+		if errors.Is(err, entity.ErrUsernameChangeRateLimitExceeded) {
+			return ChangeUsernameResult{}, common.ErrRateLimitExceeded
+		}
+
 		return ChangeUsernameResult{}, err
 	}
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
-		return h.userRepo.Save(ctx, user)
+		if err := h.userRepo.Save(ctx, user); err != nil {
+			if errors.Is(err, repo.ErrUsernameAlreadyExists) {
+				return common.ErrUsernameAlreadyExists
+			}
+			if errors.Is(err, repo.ErrUserVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
 	}); err != nil {
 		return ChangeUsernameResult{}, err
 	}

@@ -5,5 +5,20 @@ package velony.identity.api.v1;
 option go_package = "github.com/velonyapp/identity/gen/api/v1;apiv1";
 
 enum ErrorReason {
-  ERROR_REASON_UNSPECIFIED = 0;
+  ERROR_REASON_UNSPECIFIED  = 0;
+  USERNAME_ALREADY_EXISTS   = 1;
+  EMAIL_ALREADY_EXISTS      = 2;
+  JWT_TOKEN_EXPIRED         = 3;
+  JWT_TOKEN_INVALID         = 4;
+  REFRESH_TOKEN_INVALID     = 5;
+  USER_NOT_FOUND            = 6;
+  USERNAME_INVALID          = 7;
+  EMAIL_INVALID             = 8;
+  PASSWORD_INVALID          = 9;
+  LOGIN_CREDENTIALS_INVALID = 10;
+  RATE_LIMIT_EXCEEDED       = 11;
+  CHANGE_NOT_REQUESTED      = 12;
+  CHANGE_REQUEST_EXPIRED    = 13;
+  REQUEST_TOKEN_INVALID     = 14;
+  VERSION_CONFLICT          = 15;
 }

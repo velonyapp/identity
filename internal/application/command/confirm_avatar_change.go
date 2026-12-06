@@ -2,11 +2,13 @@ package command
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/velonyapp/identity/internal/application/common"
 	"github.com/velonyapp/identity/internal/application/job"
 	"github.com/velonyapp/identity/internal/application/port"
+	"github.com/velonyapp/identity/internal/domain/entity"
 	"github.com/velonyapp/identity/internal/domain/repo"
 	"github.com/velonyapp/identity/internal/domain/vo"
 )
@@ -68,6 +70,13 @@ func (h *confirmAvatarChangeHandler) Handle(
 	}
 
 	if err := user.ConfirmAvatarChange(now); err != nil {
+		if errors.Is(err, entity.ErrAvatarChangeNotRequested) {
+			return ConfirmAvatarChangeResult{}, common.ErrChangeNotRequested
+		}
+		if errors.Is(err, entity.ErrAvatarChangeRequestExpired) {
+			return ConfirmAvatarChangeResult{}, common.ErrChangeRequestExpired
+		}
+
 		return ConfirmAvatarChangeResult{}, err
 	}
 
@@ -82,7 +91,15 @@ func (h *confirmAvatarChangeHandler) Handle(
 			}
 		}
 
-		return h.userRepo.Save(ctx, user)
+		if err := h.userRepo.Save(ctx, user); err != nil {
+			if errors.Is(err, repo.ErrUserVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
 	}); err != nil {
 		return ConfirmAvatarChangeResult{}, err
 	}

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/velonyapp/identity/internal/application/common"
 	"github.com/velonyapp/identity/internal/application/port"
 	"github.com/velonyapp/identity/internal/conf"
 	"github.com/velonyapp/identity/internal/domain/repo"
@@ -14,6 +15,7 @@ import (
 var ErrInvalidRefreshToken = errors.New("invalid refresh token")
 
 type RefreshUserSession struct {
+	SessionID    string
 	RefreshToken string
 }
 
@@ -61,17 +63,19 @@ func (h *refreshUserSessionHandler) Handle(
 ) (RefreshUserSessionResult, error) {
 	now := time.Now().UTC()
 
-	token, _ := vo.NewSessionToken(cmd.RefreshToken)
-	tokenHash, err := h.sessionTokenManager.Hash(ctx, token)
-	if err != nil {
-		return RefreshUserSessionResult{}, err
-	}
+	sessionID, _ := vo.NewSessionID(cmd.SessionID)
 
-	session, err := h.sessionRepo.FindByTokenHash(ctx, tokenHash)
+	session, err := h.sessionRepo.FindByID(ctx, sessionID)
 	if err != nil {
 		return RefreshUserSessionResult{}, err
 	}
 	if session == nil {
+		return RefreshUserSessionResult{}, ErrInvalidRefreshToken
+	}
+
+	token, _ := vo.NewSessionToken(cmd.RefreshToken)
+
+	if err := h.sessionTokenManager.Verify(ctx, token, session.TokenHash()); err != nil {
 		return RefreshUserSessionResult{}, ErrInvalidRefreshToken
 	}
 
@@ -85,7 +89,7 @@ func (h *refreshUserSessionHandler) Handle(
 	}
 
 	if err := session.Refresh(newSessionTokenHash, h.c.RefreshToken.Ttl.AsDuration(), now); err != nil {
-		return RefreshUserSessionResult{}, err
+		return RefreshUserSessionResult{}, ErrInvalidRefreshToken
 	}
 
 	newAccessToken, err := h.accessTokenManager.Generate(ctx, session.UserID(), session.ID())
@@ -95,7 +99,15 @@ func (h *refreshUserSessionHandler) Handle(
 	newRefeshToken := newSessionToken.String()
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
-		return h.sessionRepo.Save(ctx, session)
+		if err := h.sessionRepo.Save(ctx, session); err != nil {
+			if errors.Is(err, repo.ErrSessionVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
 	}); err != nil {
 		return RefreshUserSessionResult{}, err
 	}

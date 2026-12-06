@@ -4,12 +4,9 @@ import (
 	"context"
 	"errors"
 
+	apiv1 "github.com/velonyapp/identity/gen/api/v1"
 	applicationcommand "github.com/velonyapp/identity/internal/application/command"
 	applicationcommon "github.com/velonyapp/identity/internal/application/common"
-	applicationport "github.com/velonyapp/identity/internal/application/port"
-	domainentity "github.com/velonyapp/identity/internal/domain/entity"
-	domainrepo "github.com/velonyapp/identity/internal/domain/repo"
-	domainvo "github.com/velonyapp/identity/internal/domain/vo"
 	presentationservice "github.com/velonyapp/identity/internal/presentation/service"
 
 	kerrors "github.com/go-kratos/kratos/v3/errors"
@@ -53,142 +50,62 @@ func NewErrorMapper() ErrorMapper {
 
 				// Application Command
 				case errors.Is(err, applicationcommand.ErrInvalidCredentials):
-					return reply, kerrors.Unauthorized("",
+					return reply, kerrors.Unauthorized(apiv1.ErrorReason_LOGIN_CREDENTIALS_INVALID.String(),
 						applicationcommand.ErrInvalidCredentials.Error(),
 					)
 				case errors.Is(err, applicationcommand.ErrInvalidRefreshToken):
-					return reply, kerrors.Unauthorized("",
+					return reply, kerrors.Unauthorized(apiv1.ErrorReason_REFRESH_TOKEN_INVALID.String(),
 						applicationcommand.ErrInvalidRefreshToken.Error(),
 					)
 
 				// Application Common
+				case errors.Is(err, applicationcommon.ErrUsernameAlreadyExists):
+					return reply, kerrors.Conflict(apiv1.ErrorReason_USERNAME_ALREADY_EXISTS.String(),
+						applicationcommon.ErrUsernameAlreadyExists.Error(),
+					)
+				case errors.Is(err, applicationcommon.ErrEmailAlreadyExists):
+					return reply, kerrors.Conflict(apiv1.ErrorReason_EMAIL_ALREADY_EXISTS.String(),
+						applicationcommon.ErrEmailAlreadyExists.Error(),
+					)
+				case errors.Is(err, applicationcommon.ErrAvatarAlreadyExists):
+					return reply, kerrors.Conflict("",
+						applicationcommon.ErrAvatarAlreadyExists.Error(),
+					)
+				case errors.Is(err, applicationcommon.ErrRateLimitExceeded):
+					return reply, kerrors.New(429, apiv1.ErrorReason_RATE_LIMIT_EXCEEDED.String(),
+						applicationcommon.ErrRateLimitExceeded.Error(),
+					)
+				case errors.Is(err, applicationcommon.ErrVersionConflict):
+					return reply, kerrors.Conflict(apiv1.ErrorReason_VERSION_CONFLICT.String(),
+						applicationcommon.ErrVersionConflict.Error(),
+					)
+				case errors.Is(err, applicationcommon.ErrChangeNotRequested):
+					return reply, kerrors.BadRequest(apiv1.ErrorReason_CHANGE_NOT_REQUESTED.String(),
+						applicationcommon.ErrChangeNotRequested.Error(),
+					)
+				case errors.Is(err, applicationcommon.ErrChangeRequestExpired):
+					return reply, kerrors.BadRequest(apiv1.ErrorReason_CHANGE_REQUEST_EXPIRED.String(),
+						applicationcommon.ErrChangeRequestExpired.Error(),
+					)
 				case errors.Is(err, applicationcommon.ErrUserNotFound):
-					return reply, kerrors.NotFound("",
+					return reply, kerrors.NotFound(apiv1.ErrorReason_USER_NOT_FOUND.String(),
 						applicationcommon.ErrUserNotFound.Error(),
 					)
-
-				// Application Port
-				case errors.Is(err, applicationport.ErrPasswordMismatch):
-					return reply, kerrors.Unauthorized("",
-						applicationcommand.ErrInvalidCredentials.Error(),
+				case errors.Is(err, applicationcommon.ErrInvalidUsername):
+					return reply, kerrors.BadRequest(apiv1.ErrorReason_USERNAME_INVALID.String(),
+						applicationcommon.ErrInvalidUsername.Error(),
 					)
-				case errors.Is(err, applicationport.ErrSessionTokenInvalid):
-					return reply, kerrors.Unauthorized("",
-						applicationcommand.ErrInvalidRefreshToken.Error(),
+				case errors.Is(err, applicationcommon.ErrInvalidEmail):
+					return reply, kerrors.BadRequest(apiv1.ErrorReason_EMAIL_INVALID.String(),
+						applicationcommon.ErrInvalidEmail.Error(),
 					)
-				case errors.Is(err, applicationport.ErrEmailChangeRequestTokenInvalid):
-					return reply, kerrors.BadRequest("",
-						applicationport.ErrEmailChangeRequestTokenInvalid.Error(),
+				case errors.Is(err, applicationcommon.ErrInvalidPassword):
+					return reply, kerrors.BadRequest(apiv1.ErrorReason_PASSWORD_INVALID.String(),
+						applicationcommon.ErrInvalidPassword.Error(),
 					)
-
-				// Domain Entity
-				case errors.Is(err, domainentity.ErrUsernameChangeRateLimitExceeded):
-					return reply, kerrors.New(429, "",
-						domainentity.ErrUsernameChangeRateLimitExceeded.Error(),
-					)
-				case errors.Is(err, domainentity.ErrEmailChangeRequestRateLimitExceeded):
-					return reply, kerrors.New(429, "",
-						domainentity.ErrEmailChangeRequestRateLimitExceeded.Error(),
-					)
-				case errors.Is(err, domainentity.ErrAvatarChangeRequestRateLimitExceeded):
-					return reply, kerrors.New(429, "",
-						domainentity.ErrAvatarChangeRequestRateLimitExceeded.Error(),
-					)
-				case errors.Is(err, domainentity.ErrUserDeleted):
-					return reply, kerrors.NotFound("",
-						applicationcommon.ErrUserNotFound.Error(),
-					)
-				case errors.Is(err, domainentity.ErrSessionExpired):
-					return reply, kerrors.Unauthorized("",
-						applicationcommand.ErrInvalidRefreshToken.Error(),
-					)
-				case errors.Is(err, domainentity.ErrSessionRevoked):
-					return reply, kerrors.Unauthorized("",
-						applicationcommand.ErrInvalidRefreshToken.Error(),
-					)
-				case errors.Is(err, domainentity.ErrEmailAlreadySet):
-					return reply, kerrors.BadRequest("",
-						domainentity.ErrEmailAlreadySet.Error(),
-					)
-				case errors.Is(err, domainentity.ErrEmailChangeNotRequested):
-					return reply, kerrors.BadRequest("",
-						domainentity.ErrEmailChangeNotRequested.Error(),
-					)
-				case errors.Is(err, domainentity.ErrEmailChangeRequestExpired):
-					return reply, kerrors.BadRequest("",
-						domainentity.ErrEmailChangeRequestExpired.Error(),
-					)
-				case errors.Is(err, domainentity.ErrAvatarAlreadySet):
-					return reply, kerrors.BadRequest("",
-						domainentity.ErrAvatarAlreadySet.Error(),
-					)
-				case errors.Is(err, domainentity.ErrAvatarChangeNotRequested):
-					return reply, kerrors.BadRequest("",
-						domainentity.ErrAvatarChangeNotRequested.Error(),
-					)
-				case errors.Is(err, domainentity.ErrAvatarChangeRequestExpired):
-					return reply, kerrors.BadRequest("",
-						domainentity.ErrAvatarChangeRequestExpired.Error(),
-					)
-
-				// Domain Repository
-				case errors.Is(err, domainrepo.ErrUsernameAlreadyExists):
-					return reply, kerrors.Conflict("",
-						domainrepo.ErrUsernameAlreadyExists.Error(),
-					)
-				case errors.Is(err, domainrepo.ErrEmailAlreadyExists):
-					return reply, kerrors.Conflict("",
-						domainrepo.ErrEmailAlreadyExists.Error(),
-					)
-
-				// Domain Value Object
-				case errors.Is(err, domainvo.ErrUsernameTooShort):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrUsernameTooShort.Error(),
-					)
-				case errors.Is(err, domainvo.ErrUsernameTooLong):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrUsernameTooLong.Error(),
-					)
-				case errors.Is(err, domainvo.ErrUsernameInvalidCharacter):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrUsernameInvalidCharacter.Error(),
-					)
-				case errors.Is(err, domainvo.ErrInvalidEmail):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrInvalidEmail.Error(),
-					)
-				case errors.Is(err, domainvo.ErrPasswordTooShort):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrPasswordTooShort.Error(),
-					)
-				case errors.Is(err, domainvo.ErrPasswordTooLong):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrPasswordTooLong.Error(),
-					)
-				case errors.Is(err, domainvo.ErrPasswordMissingUppercase):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrPasswordMissingUppercase.Error(),
-					)
-				case errors.Is(err, domainvo.ErrPasswordMissingLowercase):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrPasswordMissingLowercase.Error(),
-					)
-				case errors.Is(err, domainvo.ErrPasswordMissingNumber):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrPasswordMissingNumber.Error(),
-					)
-				case errors.Is(err, domainvo.ErrPasswordMissingSymbol):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrPasswordMissingSymbol.Error(),
-					)
-				case errors.Is(err, domainvo.ErrPasswordContainsWhitespace):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrPasswordContainsWhitespace.Error(),
-					)
-				case errors.Is(err, domainvo.ErrEmailChangeRequestTokenInvalid):
-					return reply, kerrors.BadRequest("",
-						domainvo.ErrEmailChangeRequestTokenInvalid.Error(),
+				case errors.Is(err, applicationcommon.ErrInvalidRequestToken):
+					return reply, kerrors.BadRequest(apiv1.ErrorReason_REQUEST_TOKEN_INVALID.String(),
+						applicationcommon.ErrInvalidRequestToken.Error(),
 					)
 
 				default:

@@ -2,6 +2,7 @@ package command
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/velonyapp/identity/internal/application/common"
@@ -59,7 +60,15 @@ func (h *deleteUserHandler) Handle(
 	}
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
-		return h.userRepo.Save(ctx, user)
+		if err := h.userRepo.Save(ctx, user); err != nil {
+			if errors.Is(err, repo.ErrUserVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
 	}); err != nil {
 		return DeleteUserResult{}, err
 	}

@@ -2,8 +2,10 @@ package command
 
 import (
 	"context"
+	"errors"
 	"time"
 
+	"github.com/velonyapp/identity/internal/application/common"
 	"github.com/velonyapp/identity/internal/application/port"
 	"github.com/velonyapp/identity/internal/conf"
 	"github.com/velonyapp/identity/internal/domain/entity"
@@ -65,11 +67,11 @@ func (h *registerUserHandler) Handle(
 
 	username, err := vo.NewUsername(cmd.Username)
 	if err != nil {
-		return RegisterUserResult{}, err
+		return RegisterUserResult{}, common.ErrInvalidUsername
 	}
 	password, err := vo.NewPassword(cmd.Password)
 	if err != nil {
-		return RegisterUserResult{}, err
+		return RegisterUserResult{}, common.ErrInvalidPassword
 	}
 	passwordHash, err := h.passwordManager.Hash(ctx, password)
 	if err != nil {
@@ -80,8 +82,11 @@ func (h *registerUserHandler) Handle(
 		username,
 		now,
 	)
+
 	localAuthStrategy := vo.NewLocalAuthStrategy(passwordHash)
-	user.ChangeLocalAuthStrategy(localAuthStrategy)
+	if err := user.ChangeLocalAuthStrategy(localAuthStrategy); err != nil {
+		return RegisterUserResult{}, err
+	}
 
 	sessionToken, err := h.sessionTokenManager.Generate(ctx)
 	if err != nil {
@@ -107,10 +112,25 @@ func (h *registerUserHandler) Handle(
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
 		if err := h.userRepo.Save(ctx, user); err != nil {
+			if errors.Is(err, repo.ErrUsernameAlreadyExists) {
+				return common.ErrUsernameAlreadyExists
+			}
+			if errors.Is(err, repo.ErrUserVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
 			return err
 		}
 
-		return h.sessionRepo.Save(ctx, session)
+		if err := h.sessionRepo.Save(ctx, session); err != nil {
+			if errors.Is(err, repo.ErrSessionVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
 	}); err != nil {
 		return RegisterUserResult{}, err
 	}

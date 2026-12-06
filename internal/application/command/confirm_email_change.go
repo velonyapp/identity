@@ -2,10 +2,12 @@ package command
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/velonyapp/identity/internal/application/common"
 	"github.com/velonyapp/identity/internal/application/port"
+	"github.com/velonyapp/identity/internal/domain/entity"
 	"github.com/velonyapp/identity/internal/domain/repo"
 	"github.com/velonyapp/identity/internal/domain/vo"
 )
@@ -63,19 +65,44 @@ func (h *confirmEmailChangeHandler) Handle(
 	}
 
 	if user.HasEmailChangeRequest() {
-		requestToken, _ := vo.NewEmailChangeRequestToken(cmd.Token)
+		requestToken, err := vo.NewEmailChangeRequestToken(cmd.Token)
+		if err != nil {
+			return ConfirmEmailChangeResult{}, common.ErrInvalidRequestToken
+		}
 
 		if err := h.requestTokenManager.Verify(ctx, requestToken, user.EmailChangeRequest().Token()); err != nil {
+			if errors.Is(err, port.ErrEmailChangeRequestTokenInvalid) {
+				return ConfirmEmailChangeResult{}, common.ErrInvalidRequestToken
+			}
+
 			return ConfirmEmailChangeResult{}, err
 		}
 	}
 
 	if err := user.ConfirmEmailChange(now); err != nil {
+		if errors.Is(err, entity.ErrEmailChangeNotRequested) {
+			return ConfirmEmailChangeResult{}, common.ErrChangeNotRequested
+		}
+		if errors.Is(err, entity.ErrEmailChangeRequestExpired) {
+			return ConfirmEmailChangeResult{}, common.ErrChangeRequestExpired
+		}
+
 		return ConfirmEmailChangeResult{}, err
 	}
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
-		return h.userRepo.Save(ctx, user)
+		if err := h.userRepo.Save(ctx, user); err != nil {
+			if errors.Is(err, repo.ErrEmailAlreadyExists) {
+				return common.ErrEmailAlreadyExists
+			}
+			if errors.Is(err, repo.ErrUserVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
 	}); err != nil {
 		return ConfirmEmailChangeResult{}, err
 	}

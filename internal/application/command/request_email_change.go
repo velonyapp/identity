@@ -2,11 +2,13 @@ package command
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/velonyapp/identity/internal/application/common"
 	"github.com/velonyapp/identity/internal/application/job"
 	"github.com/velonyapp/identity/internal/application/port"
+	"github.com/velonyapp/identity/internal/domain/entity"
 	"github.com/velonyapp/identity/internal/domain/repo"
 	"github.com/velonyapp/identity/internal/domain/vo"
 )
@@ -64,14 +66,30 @@ func (h *requestEmailChangeHandler) Handle(
 
 	newEmail, err := vo.NewEmail(cmd.Email)
 	if err != nil {
+		return RequestEmailChangeResult{}, common.ErrInvalidEmail
+	}
+
+	existingUser, err := h.userRepo.FindByEmail(ctx, newEmail)
+	if err != nil {
 		return RequestEmailChangeResult{}, err
 	}
+	if existingUser != nil {
+		return RequestEmailChangeResult{}, common.ErrEmailAlreadyExists
+	}
+
 	requestToken, err := h.requestTokenManager.Generate(ctx)
 	if err != nil {
 		return RequestEmailChangeResult{}, err
 	}
 
 	if err := user.RequestEmailChange(newEmail, requestToken, common.EmailChangeRequestTTL, common.EmailChangeRequestCooldown, now); err != nil {
+		if errors.Is(err, entity.ErrEmailAlreadySet) {
+			return RequestEmailChangeResult{}, common.ErrEmailAlreadyExists
+		}
+		if errors.Is(err, entity.ErrEmailChangeRequestRateLimitExceeded) {
+			return RequestEmailChangeResult{}, common.ErrRateLimitExceeded
+		}
+
 		return RequestEmailChangeResult{}, err
 	}
 
@@ -88,7 +106,15 @@ func (h *requestEmailChangeHandler) Handle(
 			return err
 		}
 
-		return h.userRepo.Save(ctx, user)
+		if err := h.userRepo.Save(ctx, user); err != nil {
+			if errors.Is(err, repo.ErrUserVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
 	}); err != nil {
 		return RequestEmailChangeResult{}, err
 	}
