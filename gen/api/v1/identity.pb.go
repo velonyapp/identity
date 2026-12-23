@@ -1246,7 +1246,7 @@ const file_velony_identity_api_v1_identity_proto_rawDesc = "" +
 	"\rrefresh_token\x18\x01 \x01(\tB\x03\xe0A\x02R\frefreshToken\"d\n" +
 	"\x1aRefreshUserSessionResponse\x12!\n" +
 	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\x12#\n" +
-	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken2\xe7\x10\n" +
+	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken2\xd3\x10\n" +
 	"\x0fIdentityService\x12r\n" +
 	"\aGetUser\x12&.velony.identity.api.v1.GetUserRequest\x1a\x1c.velony.identity.api.v1.User\"!\xdaA\x04name\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/{name=users/*}\x12\x88\x01\n" +
 	"\rBatchGetUsers\x12,.velony.identity.api.v1.BatchGetUsersRequest\x1a-.velony.identity.api.v1.BatchGetUsersResponse\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/users:batchGet\x12\x80\x01\n" +
@@ -1260,9 +1260,9 @@ const file_velony_identity_api_v1_identity_proto_rawDesc = "" +
 	"\x17RequestUserAvatarChange\x126.velony.identity.api.v1.RequestUserAvatarChangeRequest\x1a7.velony.identity.api.v1.RequestUserAvatarChangeResponse\"1\x82\xd3\xe4\x93\x02+:\x01*\"&/v1/{name=users/*}:requestAvatarChange\x12\x8d\x01\n" +
 	"\x10RemoveUserAvatar\x12/.velony.identity.api.v1.RemoveUserAvatarRequest\x1a\x1c.velony.identity.api.v1.User\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/{name=users/*}:removeAvatar\x12\x9c\x01\n" +
 	"\fRegisterUser\x12+.velony.identity.api.v1.RegisterUserRequest\x1a,.velony.identity.api.v1.RegisterUserResponse\"1\xdaA\x11username,password\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/v1/users:register\x12\x90\x01\n" +
-	"\tLoginUser\x12(.velony.identity.api.v1.LoginUserRequest\x1a).velony.identity.api.v1.LoginUserResponse\".\xdaA\x11username,password\x82\xd3\xe4\x93\x02\x14:\x01*\"\x0f/v1/users:login\x12\x94\x01\n" +
+	"\tLoginUser\x12(.velony.identity.api.v1.LoginUserRequest\x1a).velony.identity.api.v1.LoginUserResponse\".\xdaA\x11identity,password\x82\xd3\xe4\x93\x02\x14:\x01*\"\x0f/v1/users:login\x12\x80\x01\n" +
 	"\n" +
-	"LogoutUser\x12).velony.identity.api.v1.LogoutUserRequest\x1a*.velony.identity.api.v1.LogoutUserResponse\"/\xdaA\x11username,password\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/v1/users:logout\x12\xb0\x01\n" +
+	"LogoutUser\x12).velony.identity.api.v1.LogoutUserRequest\x1a*.velony.identity.api.v1.LogoutUserResponse\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/v1/users:logout\x12\xb0\x01\n" +
 	"\x12RefreshUserSession\x121.velony.identity.api.v1.RefreshUserSessionRequest\x1a2.velony.identity.api.v1.RefreshUserSessionResponse\"3\xdaA\rrefresh_token\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/v1/users:refreshSession\x1a\x11\xcaA\x0eapi.velony.appB0Z.github.com/velonyapp/identity/gen/api/v1;apiv1b\x06proto3"
 
 var (

@@ -115,7 +115,7 @@ service IdentityService {
       post: "/v1/users:login"
       body: "*"
     };
-    option (google.api.method_signature) = "username,password";
+    option (google.api.method_signature) = "identity,password";
   }
 
   // Logs out a user by invalidating the current session.
@@ -124,7 +124,6 @@ service IdentityService {
       post: "/v1/users:logout"
       body: "*"
     };
-    option (google.api.method_signature) = "username,password";
   }
 
   // Renews a user session using a refresh token.
