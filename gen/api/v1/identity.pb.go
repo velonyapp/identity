@@ -839,9 +839,13 @@ type RegisterUserResponse struct {
 	// The access token used to authenticate API requests.
 	AccessToken string `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
 	// The refresh token used to renew the user session.
-	RefreshToken  string `protobuf:"bytes,2,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	RefreshToken string `protobuf:"bytes,2,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
+	// The time when the access token expires.
+	AccessTokenExpireTime *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=access_token_expire_time,json=accessTokenExpireTime,proto3" json:"access_token_expire_time,omitempty"`
+	// The time when the refresh token expires.
+	RefreshTokenExpireTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=refresh_token_expire_time,json=refreshTokenExpireTime,proto3" json:"refresh_token_expire_time,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *RegisterUserResponse) Reset() {
@@ -886,6 +890,20 @@ func (x *RegisterUserResponse) GetRefreshToken() string {
 		return x.RefreshToken
 	}
 	return ""
+}
+
+func (x *RegisterUserResponse) GetAccessTokenExpireTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.AccessTokenExpireTime
+	}
+	return nil
+}
+
+func (x *RegisterUserResponse) GetRefreshTokenExpireTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.RefreshTokenExpireTime
+	}
+	return nil
 }
 
 type LoginUserRequest struct {
@@ -947,9 +965,13 @@ type LoginUserResponse struct {
 	// The access token used to authenticate API requests.
 	AccessToken string `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
 	// The refresh token used to renew the user session.
-	RefreshToken  string `protobuf:"bytes,2,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	RefreshToken string `protobuf:"bytes,2,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
+	// The time when the access token expires.
+	AccessTokenExpireTime *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=access_token_expire_time,json=accessTokenExpireTime,proto3" json:"access_token_expire_time,omitempty"`
+	// The time when the refresh token expires.
+	RefreshTokenExpireTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=refresh_token_expire_time,json=refreshTokenExpireTime,proto3" json:"refresh_token_expire_time,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *LoginUserResponse) Reset() {
@@ -994,6 +1016,20 @@ func (x *LoginUserResponse) GetRefreshToken() string {
 		return x.RefreshToken
 	}
 	return ""
+}
+
+func (x *LoginUserResponse) GetAccessTokenExpireTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.AccessTokenExpireTime
+	}
+	return nil
+}
+
+func (x *LoginUserResponse) GetRefreshTokenExpireTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.RefreshTokenExpireTime
+	}
+	return nil
 }
 
 type LogoutUserRequest struct {
@@ -1118,9 +1154,13 @@ type RefreshUserSessionResponse struct {
 	// The new access token used to authenticate API requests.
 	AccessToken string `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
 	// The new refresh token used to renew the session.
-	RefreshToken  string `protobuf:"bytes,2,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	RefreshToken string `protobuf:"bytes,2,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
+	// The time when the new access token expires.
+	AccessTokenExpireTime *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=access_token_expire_time,json=accessTokenExpireTime,proto3" json:"access_token_expire_time,omitempty"`
+	// The time when the new refresh token expires.
+	RefreshTokenExpireTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=refresh_token_expire_time,json=refreshTokenExpireTime,proto3" json:"refresh_token_expire_time,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *RefreshUserSessionResponse) Reset() {
@@ -1165,6 +1205,20 @@ func (x *RefreshUserSessionResponse) GetRefreshToken() string {
 		return x.RefreshToken
 	}
 	return ""
+}
+
+func (x *RefreshUserSessionResponse) GetAccessTokenExpireTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.AccessTokenExpireTime
+	}
+	return nil
+}
+
+func (x *RefreshUserSessionResponse) GetRefreshTokenExpireTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.RefreshTokenExpireTime
+	}
+	return nil
 }
 
 var File_velony_identity_api_v1_identity_proto protoreflect.FileDescriptor
@@ -1230,23 +1284,29 @@ const file_velony_identity_api_v1_identity_proto_rawDesc = "" +
 	"\x13api.velony.app/UserR\x04name\"W\n" +
 	"\x13RegisterUserRequest\x12\x1f\n" +
 	"\busername\x18\x01 \x01(\tB\x03\xe0A\x02R\busername\x12\x1f\n" +
-	"\bpassword\x18\x02 \x01(\tB\x03\xe0A\x02R\bpassword\"^\n" +
+	"\bpassword\x18\x02 \x01(\tB\x03\xe0A\x02R\bpassword\"\x8a\x02\n" +
 	"\x14RegisterUserResponse\x12!\n" +
 	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\x12#\n" +
-	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken\"T\n" +
+	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken\x12S\n" +
+	"\x18access_token_expire_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x15accessTokenExpireTime\x12U\n" +
+	"\x19refresh_token_expire_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\x16refreshTokenExpireTime\"T\n" +
 	"\x10LoginUserRequest\x12\x1f\n" +
 	"\bidentity\x18\x01 \x01(\tB\x03\xe0A\x02R\bidentity\x12\x1f\n" +
-	"\bpassword\x18\x02 \x01(\tB\x03\xe0A\x02R\bpassword\"[\n" +
+	"\bpassword\x18\x02 \x01(\tB\x03\xe0A\x02R\bpassword\"\x87\x02\n" +
 	"\x11LoginUserResponse\x12!\n" +
 	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\x12#\n" +
-	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken\"\x13\n" +
+	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken\x12S\n" +
+	"\x18access_token_expire_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x15accessTokenExpireTime\x12U\n" +
+	"\x19refresh_token_expire_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\x16refreshTokenExpireTime\"\x13\n" +
 	"\x11LogoutUserRequest\"\x14\n" +
 	"\x12LogoutUserResponse\"E\n" +
 	"\x19RefreshUserSessionRequest\x12(\n" +
-	"\rrefresh_token\x18\x01 \x01(\tB\x03\xe0A\x02R\frefreshToken\"d\n" +
+	"\rrefresh_token\x18\x01 \x01(\tB\x03\xe0A\x02R\frefreshToken\"\x90\x02\n" +
 	"\x1aRefreshUserSessionResponse\x12!\n" +
 	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\x12#\n" +
-	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken2\xd3\x10\n" +
+	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken\x12S\n" +
+	"\x18access_token_expire_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x15accessTokenExpireTime\x12U\n" +
+	"\x19refresh_token_expire_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\x16refreshTokenExpireTime2\xd3\x10\n" +
 	"\x0fIdentityService\x12r\n" +
 	"\aGetUser\x12&.velony.identity.api.v1.GetUserRequest\x1a\x1c.velony.identity.api.v1.User\"!\xdaA\x04name\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/{name=users/*}\x12\x88\x01\n" +
 	"\rBatchGetUsers\x12,.velony.identity.api.v1.BatchGetUsersRequest\x1a-.velony.identity.api.v1.BatchGetUsersResponse\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/users:batchGet\x12\x80\x01\n" +
@@ -1310,40 +1370,46 @@ var file_velony_identity_api_v1_identity_proto_depIdxs = []int32{
 	24, // 0: velony.identity.api.v1.User.create_time:type_name -> google.protobuf.Timestamp
 	0,  // 1: velony.identity.api.v1.BatchGetUsersResponse.users:type_name -> velony.identity.api.v1.User
 	23, // 2: velony.identity.api.v1.LookupUsersResponse.users:type_name -> velony.identity.api.v1.LookupUsersResponse.UsersEntry
-	0,  // 3: velony.identity.api.v1.LookupUsersResponse.UsersEntry.value:type_name -> velony.identity.api.v1.User
-	1,  // 4: velony.identity.api.v1.IdentityService.GetUser:input_type -> velony.identity.api.v1.GetUserRequest
-	2,  // 5: velony.identity.api.v1.IdentityService.BatchGetUsers:input_type -> velony.identity.api.v1.BatchGetUsersRequest
-	4,  // 6: velony.identity.api.v1.IdentityService.LookupUsers:input_type -> velony.identity.api.v1.LookupUsersRequest
-	6,  // 7: velony.identity.api.v1.IdentityService.DeleteUser:input_type -> velony.identity.api.v1.DeleteUserRequest
-	7,  // 8: velony.identity.api.v1.IdentityService.ChangeUserUsername:input_type -> velony.identity.api.v1.ChangeUserUsernameRequest
-	8,  // 9: velony.identity.api.v1.IdentityService.RequestUserEmailChange:input_type -> velony.identity.api.v1.RequestUserEmailChangeRequest
-	10, // 10: velony.identity.api.v1.IdentityService.ConfirmUserEmailChange:input_type -> velony.identity.api.v1.ConfirmUserEmailChangeRequest
-	11, // 11: velony.identity.api.v1.IdentityService.RemoveUserEmail:input_type -> velony.identity.api.v1.RemoveUserEmailRequest
-	12, // 12: velony.identity.api.v1.IdentityService.RequestUserAvatarChange:input_type -> velony.identity.api.v1.RequestUserAvatarChangeRequest
-	14, // 13: velony.identity.api.v1.IdentityService.RemoveUserAvatar:input_type -> velony.identity.api.v1.RemoveUserAvatarRequest
-	15, // 14: velony.identity.api.v1.IdentityService.RegisterUser:input_type -> velony.identity.api.v1.RegisterUserRequest
-	17, // 15: velony.identity.api.v1.IdentityService.LoginUser:input_type -> velony.identity.api.v1.LoginUserRequest
-	19, // 16: velony.identity.api.v1.IdentityService.LogoutUser:input_type -> velony.identity.api.v1.LogoutUserRequest
-	21, // 17: velony.identity.api.v1.IdentityService.RefreshUserSession:input_type -> velony.identity.api.v1.RefreshUserSessionRequest
-	0,  // 18: velony.identity.api.v1.IdentityService.GetUser:output_type -> velony.identity.api.v1.User
-	3,  // 19: velony.identity.api.v1.IdentityService.BatchGetUsers:output_type -> velony.identity.api.v1.BatchGetUsersResponse
-	5,  // 20: velony.identity.api.v1.IdentityService.LookupUsers:output_type -> velony.identity.api.v1.LookupUsersResponse
-	25, // 21: velony.identity.api.v1.IdentityService.DeleteUser:output_type -> google.protobuf.Empty
-	0,  // 22: velony.identity.api.v1.IdentityService.ChangeUserUsername:output_type -> velony.identity.api.v1.User
-	9,  // 23: velony.identity.api.v1.IdentityService.RequestUserEmailChange:output_type -> velony.identity.api.v1.RequestUserEmailChangeResponse
-	0,  // 24: velony.identity.api.v1.IdentityService.ConfirmUserEmailChange:output_type -> velony.identity.api.v1.User
-	0,  // 25: velony.identity.api.v1.IdentityService.RemoveUserEmail:output_type -> velony.identity.api.v1.User
-	13, // 26: velony.identity.api.v1.IdentityService.RequestUserAvatarChange:output_type -> velony.identity.api.v1.RequestUserAvatarChangeResponse
-	0,  // 27: velony.identity.api.v1.IdentityService.RemoveUserAvatar:output_type -> velony.identity.api.v1.User
-	16, // 28: velony.identity.api.v1.IdentityService.RegisterUser:output_type -> velony.identity.api.v1.RegisterUserResponse
-	18, // 29: velony.identity.api.v1.IdentityService.LoginUser:output_type -> velony.identity.api.v1.LoginUserResponse
-	20, // 30: velony.identity.api.v1.IdentityService.LogoutUser:output_type -> velony.identity.api.v1.LogoutUserResponse
-	22, // 31: velony.identity.api.v1.IdentityService.RefreshUserSession:output_type -> velony.identity.api.v1.RefreshUserSessionResponse
-	18, // [18:32] is the sub-list for method output_type
-	4,  // [4:18] is the sub-list for method input_type
-	4,  // [4:4] is the sub-list for extension type_name
-	4,  // [4:4] is the sub-list for extension extendee
-	0,  // [0:4] is the sub-list for field type_name
+	24, // 3: velony.identity.api.v1.RegisterUserResponse.access_token_expire_time:type_name -> google.protobuf.Timestamp
+	24, // 4: velony.identity.api.v1.RegisterUserResponse.refresh_token_expire_time:type_name -> google.protobuf.Timestamp
+	24, // 5: velony.identity.api.v1.LoginUserResponse.access_token_expire_time:type_name -> google.protobuf.Timestamp
+	24, // 6: velony.identity.api.v1.LoginUserResponse.refresh_token_expire_time:type_name -> google.protobuf.Timestamp
+	24, // 7: velony.identity.api.v1.RefreshUserSessionResponse.access_token_expire_time:type_name -> google.protobuf.Timestamp
+	24, // 8: velony.identity.api.v1.RefreshUserSessionResponse.refresh_token_expire_time:type_name -> google.protobuf.Timestamp
+	0,  // 9: velony.identity.api.v1.LookupUsersResponse.UsersEntry.value:type_name -> velony.identity.api.v1.User
+	1,  // 10: velony.identity.api.v1.IdentityService.GetUser:input_type -> velony.identity.api.v1.GetUserRequest
+	2,  // 11: velony.identity.api.v1.IdentityService.BatchGetUsers:input_type -> velony.identity.api.v1.BatchGetUsersRequest
+	4,  // 12: velony.identity.api.v1.IdentityService.LookupUsers:input_type -> velony.identity.api.v1.LookupUsersRequest
+	6,  // 13: velony.identity.api.v1.IdentityService.DeleteUser:input_type -> velony.identity.api.v1.DeleteUserRequest
+	7,  // 14: velony.identity.api.v1.IdentityService.ChangeUserUsername:input_type -> velony.identity.api.v1.ChangeUserUsernameRequest
+	8,  // 15: velony.identity.api.v1.IdentityService.RequestUserEmailChange:input_type -> velony.identity.api.v1.RequestUserEmailChangeRequest
+	10, // 16: velony.identity.api.v1.IdentityService.ConfirmUserEmailChange:input_type -> velony.identity.api.v1.ConfirmUserEmailChangeRequest
+	11, // 17: velony.identity.api.v1.IdentityService.RemoveUserEmail:input_type -> velony.identity.api.v1.RemoveUserEmailRequest
+	12, // 18: velony.identity.api.v1.IdentityService.RequestUserAvatarChange:input_type -> velony.identity.api.v1.RequestUserAvatarChangeRequest
+	14, // 19: velony.identity.api.v1.IdentityService.RemoveUserAvatar:input_type -> velony.identity.api.v1.RemoveUserAvatarRequest
+	15, // 20: velony.identity.api.v1.IdentityService.RegisterUser:input_type -> velony.identity.api.v1.RegisterUserRequest
+	17, // 21: velony.identity.api.v1.IdentityService.LoginUser:input_type -> velony.identity.api.v1.LoginUserRequest
+	19, // 22: velony.identity.api.v1.IdentityService.LogoutUser:input_type -> velony.identity.api.v1.LogoutUserRequest
+	21, // 23: velony.identity.api.v1.IdentityService.RefreshUserSession:input_type -> velony.identity.api.v1.RefreshUserSessionRequest
+	0,  // 24: velony.identity.api.v1.IdentityService.GetUser:output_type -> velony.identity.api.v1.User
+	3,  // 25: velony.identity.api.v1.IdentityService.BatchGetUsers:output_type -> velony.identity.api.v1.BatchGetUsersResponse
+	5,  // 26: velony.identity.api.v1.IdentityService.LookupUsers:output_type -> velony.identity.api.v1.LookupUsersResponse
+	25, // 27: velony.identity.api.v1.IdentityService.DeleteUser:output_type -> google.protobuf.Empty
+	0,  // 28: velony.identity.api.v1.IdentityService.ChangeUserUsername:output_type -> velony.identity.api.v1.User
+	9,  // 29: velony.identity.api.v1.IdentityService.RequestUserEmailChange:output_type -> velony.identity.api.v1.RequestUserEmailChangeResponse
+	0,  // 30: velony.identity.api.v1.IdentityService.ConfirmUserEmailChange:output_type -> velony.identity.api.v1.User
+	0,  // 31: velony.identity.api.v1.IdentityService.RemoveUserEmail:output_type -> velony.identity.api.v1.User
+	13, // 32: velony.identity.api.v1.IdentityService.RequestUserAvatarChange:output_type -> velony.identity.api.v1.RequestUserAvatarChangeResponse
+	0,  // 33: velony.identity.api.v1.IdentityService.RemoveUserAvatar:output_type -> velony.identity.api.v1.User
+	16, // 34: velony.identity.api.v1.IdentityService.RegisterUser:output_type -> velony.identity.api.v1.RegisterUserResponse
+	18, // 35: velony.identity.api.v1.IdentityService.LoginUser:output_type -> velony.identity.api.v1.LoginUserResponse
+	20, // 36: velony.identity.api.v1.IdentityService.LogoutUser:output_type -> velony.identity.api.v1.LogoutUserResponse
+	22, // 37: velony.identity.api.v1.IdentityService.RefreshUserSession:output_type -> velony.identity.api.v1.RefreshUserSessionResponse
+	24, // [24:38] is the sub-list for method output_type
+	10, // [10:24] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_velony_identity_api_v1_identity_proto_init() }

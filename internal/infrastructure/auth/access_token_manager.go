@@ -29,15 +29,16 @@ func NewAccessTokenManager(
 	}
 }
 
-func (p *accessTokenManager) Generate(ctx context.Context, userID vo.UserID, sessionID vo.SessionID) (string, error) {
-	now := time.Now()
+func (p *accessTokenManager) Generate(ctx context.Context, userID vo.UserID, sessionID vo.SessionID) (string, time.Time, error) {
+	now := time.Now().UTC()
+	expireTime := now.Add(p.c.AccessToken.Ttl.AsDuration()).Truncate(time.Second)
 
 	claims := jwt.MapClaims{
 		"sid": sessionID.String(),
 		"sub": userID.String(),
 		"iat": now.Unix(),
 		"nbf": now.Unix(),
-		"exp": now.Add(p.c.AccessToken.Ttl.AsDuration()).Unix(),
+		"exp": expireTime.Unix(),
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
@@ -49,8 +50,8 @@ func (p *accessTokenManager) Generate(ctx context.Context, userID vo.UserID, ses
 			slog.String("user_id", userID.String()),
 			slog.Any("error", err),
 		)
-		return "", err
+		return "", time.Time{}, err
 	}
 
-	return signedToken, nil
+	return signedToken, expireTime, nil
 }

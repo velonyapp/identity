@@ -415,8 +415,10 @@ func (s *API) RegisterUser(ctx context.Context, req *v1.RegisterUserRequest) (*v
 	}
 
 	return &v1.RegisterUserResponse{
-		AccessToken:  result.AccessToken,
-		RefreshToken: result.RefreshToken,
+		AccessToken:            result.AccessToken,
+		RefreshToken:           result.RefreshToken,
+		AccessTokenExpireTime:  timestamppb.New(result.AccessTokenExpireTime),
+		RefreshTokenExpireTime: timestamppb.New(result.RefreshTokenExpireTime),
 	}, nil
 }
 
@@ -430,8 +432,10 @@ func (s *API) LoginUser(ctx context.Context, req *v1.LoginUserRequest) (*v1.Logi
 	}
 
 	return &v1.LoginUserResponse{
-		AccessToken:  result.AccessToken,
-		RefreshToken: result.RefreshToken,
+		AccessToken:            result.AccessToken,
+		RefreshToken:           result.RefreshToken,
+		AccessTokenExpireTime:  timestamppb.New(result.AccessTokenExpireTime),
+		RefreshTokenExpireTime: timestamppb.New(result.RefreshTokenExpireTime),
 	}, nil
 }
 
@@ -459,8 +463,10 @@ func (s *API) RefreshUserSession(ctx context.Context, req *v1.RefreshUserSession
 	}
 
 	return &v1.RefreshUserSessionResponse{
-		AccessToken:  result.AccessToken,
-		RefreshToken: result.RefreshToken,
+		AccessToken:            result.AccessToken,
+		RefreshToken:           result.RefreshToken,
+		AccessTokenExpireTime:  timestamppb.New(result.AccessTokenExpireTime),
+		RefreshTokenExpireTime: timestamppb.New(result.RefreshTokenExpireTime),
 	}, nil
 }
 

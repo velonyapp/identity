@@ -346,6 +346,12 @@ message RegisterUserResponse {
 
   // The refresh token used to renew the user session.
   string refresh_token = 2;
+
+  // The time when the access token expires.
+  google.protobuf.Timestamp access_token_expire_time = 3;
+
+  // The time when the refresh token expires.
+  google.protobuf.Timestamp refresh_token_expire_time = 4;
 }
 
 message LoginUserRequest {
@@ -366,6 +372,12 @@ message LoginUserResponse {
 
   // The refresh token used to renew the user session.
   string refresh_token = 2;
+
+  // The time when the access token expires.
+  google.protobuf.Timestamp access_token_expire_time = 3;
+
+  // The time when the refresh token expires.
+  google.protobuf.Timestamp refresh_token_expire_time = 4;
 }
 
 message LogoutUserRequest {}
@@ -385,4 +397,10 @@ message RefreshUserSessionResponse {
 
   // The new refresh token used to renew the session.
   string refresh_token = 2;
+
+  // The time when the new access token expires.
+  google.protobuf.Timestamp access_token_expire_time = 3;
+
+  // The time when the new refresh token expires.
+  google.protobuf.Timestamp refresh_token_expire_time = 4;
 }

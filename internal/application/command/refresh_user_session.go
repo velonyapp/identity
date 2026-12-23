@@ -19,8 +19,10 @@ type RefreshUserSession struct {
 }
 
 type RefreshUserSessionResult struct {
-	AccessToken  string
-	RefreshToken string
+	AccessToken            string
+	RefreshToken           string
+	AccessTokenExpireTime  time.Time
+	RefreshTokenExpireTime time.Time
 }
 
 func (RefreshUserSession) resultType() RefreshUserSessionResult {
@@ -90,7 +92,7 @@ func (h *refreshUserSessionHandler) Handle(
 		return RefreshUserSessionResult{}, ErrInvalidRefreshToken
 	}
 
-	newAccessToken, err := h.accessTokenManager.Generate(ctx, session.UserID(), session.ID())
+	newAccessToken, accessTokenExpireTime, err := h.accessTokenManager.Generate(ctx, session.UserID(), session.ID())
 	if err != nil {
 		return RefreshUserSessionResult{}, err
 	}
@@ -111,7 +113,9 @@ func (h *refreshUserSessionHandler) Handle(
 	}
 
 	return RefreshUserSessionResult{
-		AccessToken:  newAccessToken,
-		RefreshToken: newRefreshToken,
+		AccessToken:            newAccessToken,
+		RefreshToken:           newRefreshToken,
+		AccessTokenExpireTime:  accessTokenExpireTime,
+		RefreshTokenExpireTime: session.ExpireTime(),
 	}, nil
 }

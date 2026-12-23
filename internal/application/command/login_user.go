@@ -21,8 +21,10 @@ type LoginUser struct {
 }
 
 type LoginUserResult struct {
-	AccessToken  string
-	RefreshToken string
+	AccessToken            string
+	RefreshToken           string
+	AccessTokenExpireTime  time.Time
+	RefreshTokenExpireTime time.Time
 }
 
 func (LoginUser) resultType() LoginUserResult {
@@ -106,11 +108,11 @@ func (h *loginUserHandler) Handle(
 		now,
 	)
 
-	accessToken, err := h.accessTokenManager.Generate(ctx, user.ID(), session.ID())
+	accessToken, accessTokenExpireTime, err := h.accessTokenManager.Generate(ctx, user.ID(), session.ID())
 	if err != nil {
 		return LoginUserResult{}, err
 	}
-	refeshToken := sessionToken.String()
+	refreshToken := sessionToken.String()
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
 		if err := h.sessionRepo.Save(ctx, session); err != nil {
@@ -127,7 +129,9 @@ func (h *loginUserHandler) Handle(
 	}
 
 	return LoginUserResult{
-		AccessToken:  accessToken,
-		RefreshToken: refeshToken,
+		AccessToken:            accessToken,
+		RefreshToken:           refreshToken,
+		AccessTokenExpireTime:  accessTokenExpireTime,
+		RefreshTokenExpireTime: session.ExpireTime(),
 	}, nil
 }

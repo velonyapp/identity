@@ -374,6 +374,14 @@ components:
                 refreshToken:
                     type: string
                     description: The refresh token used to renew the user session.
+                accessTokenExpireTime:
+                    type: string
+                    description: The time when the access token expires.
+                    format: date-time
+                refreshTokenExpireTime:
+                    type: string
+                    description: The time when the refresh token expires.
+                    format: date-time
         velony.identity.api.v1.LogoutUserRequest:
             type: object
             properties: {}
@@ -405,6 +413,14 @@ components:
                 refreshToken:
                     type: string
                     description: The new refresh token used to renew the session.
+                accessTokenExpireTime:
+                    type: string
+                    description: The time when the new access token expires.
+                    format: date-time
+                refreshTokenExpireTime:
+                    type: string
+                    description: The time when the new refresh token expires.
+                    format: date-time
         velony.identity.api.v1.RegisterUserRequest:
             required:
                 - username
@@ -426,6 +442,14 @@ components:
                 refreshToken:
                     type: string
                     description: The refresh token used to renew the user session.
+                accessTokenExpireTime:
+                    type: string
+                    description: The time when the access token expires.
+                    format: date-time
+                refreshTokenExpireTime:
+                    type: string
+                    description: The time when the refresh token expires.
+                    format: date-time
         velony.identity.api.v1.RemoveUserAvatarRequest:
             required:
                 - name
