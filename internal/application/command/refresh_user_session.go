@@ -15,7 +15,6 @@ import (
 var ErrInvalidRefreshToken = errors.New("invalid refresh token")
 
 type RefreshUserSession struct {
-	SessionID    string
 	RefreshToken string
 }
 
@@ -32,7 +31,6 @@ type RefreshUserSessionHandler Handler[RefreshUserSession, RefreshUserSessionRes
 
 type refreshUserSessionHandler struct {
 	c                   *conf.Auth
-	userRepo            repo.User
 	sessionRepo         repo.Session
 	unitOfWork          port.UnitOfWork
 	accessTokenManager  port.AccessTokenManager
@@ -41,7 +39,6 @@ type refreshUserSessionHandler struct {
 
 func NewRefreshUserSessionHandler(
 	c *conf.Auth,
-	userRepo repo.User,
 	sessionRepo repo.Session,
 	unitOfWork port.UnitOfWork,
 	accessTokenManager port.AccessTokenManager,
@@ -49,7 +46,6 @@ func NewRefreshUserSessionHandler(
 ) RefreshUserSessionHandler {
 	return &refreshUserSessionHandler{
 		c:                   c,
-		userRepo:            userRepo,
 		sessionRepo:         sessionRepo,
 		unitOfWork:          unitOfWork,
 		accessTokenManager:  accessTokenManager,
@@ -63,19 +59,21 @@ func (h *refreshUserSessionHandler) Handle(
 ) (RefreshUserSessionResult, error) {
 	now := time.Now().UTC()
 
-	sessionID, _ := vo.NewSessionID(cmd.SessionID)
+	token, err := vo.NewSessionToken(cmd.RefreshToken)
+	if err != nil {
+		return RefreshUserSessionResult{}, ErrInvalidRefreshToken
+	}
 
-	session, err := h.sessionRepo.FindByID(ctx, sessionID)
+	tokenHash, err := h.sessionTokenManager.Hash(ctx, token)
+	if err != nil {
+		return RefreshUserSessionResult{}, err
+	}
+
+	session, err := h.sessionRepo.FindByTokenHash(ctx, tokenHash)
 	if err != nil {
 		return RefreshUserSessionResult{}, err
 	}
 	if session == nil {
-		return RefreshUserSessionResult{}, ErrInvalidRefreshToken
-	}
-
-	token, _ := vo.NewSessionToken(cmd.RefreshToken)
-
-	if err := h.sessionTokenManager.Verify(ctx, token, session.TokenHash()); err != nil {
 		return RefreshUserSessionResult{}, ErrInvalidRefreshToken
 	}
 
@@ -96,7 +94,7 @@ func (h *refreshUserSessionHandler) Handle(
 	if err != nil {
 		return RefreshUserSessionResult{}, err
 	}
-	newRefeshToken := newSessionToken.String()
+	newRefreshToken := newSessionToken.String()
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
 		if err := h.sessionRepo.Save(ctx, session); err != nil {
@@ -114,6 +112,6 @@ func (h *refreshUserSessionHandler) Handle(
 
 	return RefreshUserSessionResult{
 		AccessToken:  newAccessToken,
-		RefreshToken: newRefeshToken,
+		RefreshToken: newRefreshToken,
 	}, nil
 }

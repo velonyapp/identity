@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
-	"crypto/subtle"
 	"encoding/base64"
 	"log/slog"
 
@@ -62,14 +61,4 @@ func (m *sessionTokenManager) Hash(ctx context.Context, token vo.SessionToken) (
 	}
 
 	return sessionTokenHash, nil
-}
-
-func (m *sessionTokenManager) Verify(ctx context.Context, token vo.SessionToken, hash vo.SessionTokenHash) error {
-	computedHash := sha256.Sum256([]byte(token.String()))
-
-	if subtle.ConstantTimeCompare(computedHash[:], hash.Bytes()) != 1 {
-		return port.ErrSessionTokenInvalid
-	}
-
-	return nil
 }

@@ -66,7 +66,7 @@ func wireApp(confAuth *conf.Auth, confTransport *conf.Transport, data *conf.Data
 	registerUserHandler := command.NewRegisterUserHandler(confAuth, user, session, unitOfWork, passwordManager, accessTokenManager, sessionTokenManager)
 	loginUserHandler := command.NewLoginUserHandler(confAuth, user, session, unitOfWork, passwordManager, accessTokenManager, sessionTokenManager)
 	logoutUserHandler := command.NewLogoutUserHandler(confAuth, session, unitOfWork)
-	refreshUserSessionHandler := command.NewRefreshUserSessionHandler(confAuth, user, session, unitOfWork, accessTokenManager, sessionTokenManager)
+	refreshUserSessionHandler := command.NewRefreshUserSessionHandler(confAuth, session, unitOfWork, accessTokenManager, sessionTokenManager)
 	bus := command.NewBus(changeUsernameHandler, requestEmailChangeHandler, confirmEmailChangeHandler, removeEmailHandler, requestAvatarChangeHandler, confirmAvatarChangeHandler, removeAvatarHandler, deleteUserHandler, registerUserHandler, loginUserHandler, logoutUserHandler, refreshUserSessionHandler)
 	queryUser := mysql.NewUserQuery(db, logger)
 	getUserHandler := query.NewGetUserHandler(queryUser)
