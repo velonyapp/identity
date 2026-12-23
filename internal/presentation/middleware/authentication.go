@@ -22,6 +22,7 @@ func NewAuthentication(c *conf.Auth) (Authentication, error) {
 		"/velony.identity.api.v1.IdentityService/RemoveUserEmail":         {},
 		"/velony.identity.api.v1.IdentityService/RequestUserAvatarChange": {},
 		"/velony.identity.api.v1.IdentityService/RemoveUserAvatar":        {},
+		"/velony.identity.api.v1.IdentityService/LogoutUser":              {},
 	}
 	optional := map[string]struct{}{
 		"/velony.identity.api.v1.IdentityService/GetUser":       {},
