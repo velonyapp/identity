@@ -281,6 +281,16 @@ func (r *userRepo) Save(ctx context.Context, user *entity.User) error {
 				user.Version()-1,
 			)
 			if err != nil {
+				var mysqlErr *mysql.MySQLError
+				if errors.As(err, &mysqlErr) && mysqlErr.Number == 1062 {
+					switch {
+					case strings.Contains(mysqlErr.Message, "uq_users_username"):
+						return repo.ErrUsernameAlreadyExists
+					case strings.Contains(mysqlErr.Message, "uq_users_email"):
+						return repo.ErrEmailAlreadyExists
+					}
+				}
+
 				r.log.ErrorContext(ctx,
 					"failed to update user",
 					slog.String("user_id", user.ID().String()),
