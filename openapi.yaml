@@ -707,7 +707,7 @@ components:
             properties:
                 name:
                     type: string
-                    description: "The user whose email change is being requested.\r\n Use `me` as the user ID to refer to the currently authenticated user.\r\n\r\n Format: `users/{user}`"
+                    description: "The user whose avatar change is being requested.\r\n Use `me` as the user ID to refer to the currently authenticated user.\r\n\r\n Format: `users/{user}`"
         velony.identity.api.v1.RequestUserAvatarChangeResponse:
             type: object
             properties:

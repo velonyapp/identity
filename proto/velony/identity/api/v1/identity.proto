@@ -7,7 +7,6 @@ import "google/api/client.proto";
 import "google/api/field_behavior.proto";
 import "google/api/resource.proto";
 import "google/protobuf/empty.proto";
-import "google/protobuf/field_mask.proto";
 import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/velonyapp/identity/gen/api/v1;apiv1";
@@ -432,7 +431,7 @@ message RemoveUserEmailRequest {
 }
 
 message RequestUserAvatarChangeRequest {
-  // The user whose email change is being requested.
+  // The user whose avatar change is being requested.
   // Use `me` as the user ID to refer to the currently authenticated user.
   //
   // Format: `users/{user}`

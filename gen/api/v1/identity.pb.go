@@ -11,7 +11,6 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
-	_ "google.golang.org/protobuf/types/known/fieldmaskpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
@@ -846,7 +845,7 @@ func (x *RemoveUserEmailRequest) GetName() string {
 
 type RequestUserAvatarChangeRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The user whose email change is being requested.
+	// The user whose avatar change is being requested.
 	// Use `me` as the user ID to refer to the currently authenticated user.
 	//
 	// Format: `users/{user}`
@@ -2009,7 +2008,7 @@ var File_velony_identity_api_v1_identity_proto protoreflect.FileDescriptor
 
 const file_velony_identity_api_v1_identity_proto_rawDesc = "" +
 	"\n" +
-	"%velony/identity/api/v1/identity.proto\x12\x16velony.identity.api.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x99\x02\n" +
+	"%velony/identity/api/v1/identity.proto\x12\x16velony.identity.api.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x99\x02\n" +
 	"\x04User\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12\x1f\n" +
 	"\busername\x18\x02 \x01(\tB\x03\xe0A\x03R\busername\x12\x1e\n" +
