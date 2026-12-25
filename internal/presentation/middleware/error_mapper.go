@@ -71,10 +71,6 @@ func NewErrorMapper() ErrorMapper {
 					return reply, kerrors.Conflict(apiv1.ErrorReason_EMAIL_ALREADY_EXISTS.String(),
 						applicationcommon.ErrEmailAlreadyExists.Error(),
 					)
-				case errors.Is(err, applicationcommon.ErrAvatarAlreadyExists):
-					return reply, kerrors.Conflict("",
-						applicationcommon.ErrAvatarAlreadyExists.Error(),
-					)
 				case errors.Is(err, applicationcommon.ErrRateLimitExceeded):
 					return reply, kerrors.New(429, "",
 						applicationcommon.ErrRateLimitExceeded.Error(),
