@@ -2354,10 +2354,9 @@ const file_velony_identity_api_v1_identity_proto_rawDesc = "" +
 	"\x0eLogoutResponse\"G\n" +
 	"\x11GetSessionRequest\x122\n" +
 	"\x04name\x18\x01 \x01(\tB\x1e\xe0A\x02\xfaA\x18\n" +
-	"\x16api.velony.app/SessionR\x04name\"J\n" +
-	"\x13ListSessionsRequest\x123\n" +
-	"\x06parent\x18\x01 \x01(\tB\x1b\xe0A\x02\xfaA\x15\n" +
-	"\x13api.velony.app/UserR\x06parent\"S\n" +
+	"\x16api.velony.app/SessionR\x04name\"M\n" +
+	"\x13ListSessionsRequest\x126\n" +
+	"\x06parent\x18\x01 \x01(\tB\x1e\xe0A\x02\xfaA\x18\x12\x16api.velony.app/SessionR\x06parent\"S\n" +
 	"\x14ListSessionsResponse\x12;\n" +
 	"\bsessions\x18\x01 \x03(\v2\x1f.velony.identity.api.v1.SessionR\bsessions\"u\n" +
 	"\x15RefreshSessionRequest\x122\n" +
