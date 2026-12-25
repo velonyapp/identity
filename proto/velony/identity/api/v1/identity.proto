@@ -129,6 +129,23 @@ service IdentityService {
     };
   }
 
+  // Links an OAuth 2.0 provider to a user's authentication configuration.
+  rpc LinkAuthenticationOAuthProvider(LinkAuthenticationOAuthProviderRequest) returns (UserAuthentication) {
+    option (google.api.http) = {
+      post: "/v1/{name=users/*/authentication}:linkOAuthProvider"
+      body: "*"
+    };
+  }
+
+  // Unlinks an OAuth 2.0 provider from a user's authentication configuration.
+  // Requires the user to have at least one other authentication method.
+  rpc UnlinkAuthenticationOAuthProvider(UnlinkAuthenticationOAuthProviderRequest) returns (UserAuthentication) {
+    option (google.api.http) = {
+      post: "/v1/{name=users/*/authentication}:unlinkOAuthProvider"
+      body: "*"
+    };
+  }
+
   // Registers a new user account, creates a session, and returns authentication tokens.
   rpc Register(RegisterRequest) returns (RegisterResponse) {
     option (google.api.http) = {
@@ -145,6 +162,17 @@ service IdentityService {
       body: "*"
     };
     option (google.api.method_signature) = "identity,password";
+  }
+
+  // Authenticates a user via an OAuth 2.0 provider using an authorization code.
+  // Creates a new user account if the provider identity is not yet registered,
+  // creates a session, and returns authentication tokens.
+  rpc Authenticate(AuthenticateRequest) returns (AuthenticateResponse) {
+    option (google.api.http) = {
+      post: "/v1:authenticate"
+      body: "*"
+    };
+    option (google.api.method_signature) = "provider,code,redirect_uri";
   }
 
   // Logs out the current user by revoking the active session.
@@ -226,6 +254,14 @@ message User {
   ];
 }
 
+enum OAuthProvider {
+  // Unspecified OAuth provider.
+  OAUTH_PROVIDER_UNSPECIFIED = 0;
+
+  // Google OAuth 2.0.
+  OAUTH_PROVIDER_GOOGLE = 1;
+}
+
 message UserAuthentication {
   option (google.api.resource) = {
     type    : "api.velony.app/UserAuthentication"
@@ -234,14 +270,6 @@ message UserAuthentication {
     plural  : "userAuthentications"
   };
 
-  enum Strategy {
-    // Unspecified authentication strategy.
-    STRATEGY_UNSPECIFIED = 0;
-
-    // Password-based local authentication.
-    LOCAL = 1;
-  }
-
   // The resource name of the user authentication.
   //
   // Format: `users/{user}/authentication`
@@ -249,8 +277,13 @@ message UserAuthentication {
     (google.api.field_behavior) = IDENTIFIER
   ];
 
-  // The authentication strategies enabled for the user.
-  repeated Strategy strategies = 2 [
+  // True if a password is set for the user.
+  bool password_set = 2 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  // The OAuth 2.0 providers linked to the user.
+  repeated OAuthProvider oauth_providers = 3 [
     (google.api.field_behavior) = OUTPUT_ONLY
   ];
 }
@@ -541,6 +574,57 @@ message RemoveUserPasswordRequest {
 
 message RemoveUserPasswordResponse {}
 
+message LinkAuthenticationOAuthProviderRequest {
+  // The user authentication to link the OAuth 2.0 provider to.
+  // Use `me` as the user ID to refer to the currently authenticated user.
+  //
+  // Format: `users/{user}/authentication`
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/UserAuthentication"
+    }
+  ];
+
+  // The OAuth 2.0 provider to link.
+  OAuthProvider provider = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // The authorization code returned by the provider's OAuth 2.0 callback.
+  string code = 3 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // The redirect URI used in the OAuth 2.0 authorization request.
+  string redirect_uri = 4 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // The PKCE code verifier corresponding to the code challenge.
+  string code_verifier = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message UnlinkAuthenticationOAuthProviderRequest {
+  // The user authentication to unlink the OAuth 2.0 provider from.
+  // Use `me` as the user ID to refer to the currently authenticated user.
+  //
+  // Format: `users/{user}/authentication`
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/UserAuthentication"
+    }
+  ];
+
+  // The OAuth 2.0 provider to unlink.
+  OAuthProvider provider = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
 message RegisterRequest {
   // The username, 3–31 characters long, containing only letters, numbers, and underscores.
   string username = 1 [
@@ -610,6 +694,54 @@ message LoginResponse {
 
   // The time when the refresh token expires.
   google.protobuf.Timestamp refresh_token_expire_time = 5;
+}
+
+message AuthenticateRequest {
+  // The OAuth 2.0 provider.
+  OAuthProvider provider = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // The authorization code returned by the provider's OAuth 2.0 callback.
+  string code = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // The redirect URI used in the OAuth 2.0 authorization request.
+  string redirect_uri = 3 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // The PKCE code verifier corresponding to the code challenge.
+  string code_verifier = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message AuthenticateResponse {
+  // The resource name of the created session.
+  //
+  // Format: `users/{user}/sessions/{session}`
+  string session = 1 [
+    (google.api.resource_reference) = {
+      type: "api.velony.app/Session"
+    }
+  ];
+
+  // The access token used to authenticate API requests.
+  string access_token = 2;
+
+  // The refresh token used to obtain a new access token for the session.
+  string refresh_token = 3;
+
+  // The time when the access token expires.
+  google.protobuf.Timestamp access_token_expire_time = 4;
+
+  // The time when the refresh token expires.
+  google.protobuf.Timestamp refresh_token_expire_time = 5;
+
+  // True if a new user account was created during this authentication.
+  bool new_user = 6;
 }
 
 message LogoutRequest {}

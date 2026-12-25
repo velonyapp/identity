@@ -20,27 +20,30 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	IdentityService_GetUser_FullMethodName                 = "/velony.identity.api.v1.IdentityService/GetUser"
-	IdentityService_BatchGetUsers_FullMethodName           = "/velony.identity.api.v1.IdentityService/BatchGetUsers"
-	IdentityService_LookupUsers_FullMethodName             = "/velony.identity.api.v1.IdentityService/LookupUsers"
-	IdentityService_DeleteUser_FullMethodName              = "/velony.identity.api.v1.IdentityService/DeleteUser"
-	IdentityService_ChangeUserUsername_FullMethodName      = "/velony.identity.api.v1.IdentityService/ChangeUserUsername"
-	IdentityService_RequestUserEmailChange_FullMethodName  = "/velony.identity.api.v1.IdentityService/RequestUserEmailChange"
-	IdentityService_ConfirmUserEmailChange_FullMethodName  = "/velony.identity.api.v1.IdentityService/ConfirmUserEmailChange"
-	IdentityService_RemoveUserEmail_FullMethodName         = "/velony.identity.api.v1.IdentityService/RemoveUserEmail"
-	IdentityService_RequestUserAvatarChange_FullMethodName = "/velony.identity.api.v1.IdentityService/RequestUserAvatarChange"
-	IdentityService_RemoveUserAvatar_FullMethodName        = "/velony.identity.api.v1.IdentityService/RemoveUserAvatar"
-	IdentityService_GetUserAuthentication_FullMethodName   = "/velony.identity.api.v1.IdentityService/GetUserAuthentication"
-	IdentityService_SetUserPassword_FullMethodName         = "/velony.identity.api.v1.IdentityService/SetUserPassword"
-	IdentityService_ChangeUserPassword_FullMethodName      = "/velony.identity.api.v1.IdentityService/ChangeUserPassword"
-	IdentityService_RemoveUserPassword_FullMethodName      = "/velony.identity.api.v1.IdentityService/RemoveUserPassword"
-	IdentityService_Register_FullMethodName                = "/velony.identity.api.v1.IdentityService/Register"
-	IdentityService_Login_FullMethodName                   = "/velony.identity.api.v1.IdentityService/Login"
-	IdentityService_Logout_FullMethodName                  = "/velony.identity.api.v1.IdentityService/Logout"
-	IdentityService_GetSession_FullMethodName              = "/velony.identity.api.v1.IdentityService/GetSession"
-	IdentityService_ListSessions_FullMethodName            = "/velony.identity.api.v1.IdentityService/ListSessions"
-	IdentityService_RefreshSession_FullMethodName          = "/velony.identity.api.v1.IdentityService/RefreshSession"
-	IdentityService_RevokeSession_FullMethodName           = "/velony.identity.api.v1.IdentityService/RevokeSession"
+	IdentityService_GetUser_FullMethodName                           = "/velony.identity.api.v1.IdentityService/GetUser"
+	IdentityService_BatchGetUsers_FullMethodName                     = "/velony.identity.api.v1.IdentityService/BatchGetUsers"
+	IdentityService_LookupUsers_FullMethodName                       = "/velony.identity.api.v1.IdentityService/LookupUsers"
+	IdentityService_DeleteUser_FullMethodName                        = "/velony.identity.api.v1.IdentityService/DeleteUser"
+	IdentityService_ChangeUserUsername_FullMethodName                = "/velony.identity.api.v1.IdentityService/ChangeUserUsername"
+	IdentityService_RequestUserEmailChange_FullMethodName            = "/velony.identity.api.v1.IdentityService/RequestUserEmailChange"
+	IdentityService_ConfirmUserEmailChange_FullMethodName            = "/velony.identity.api.v1.IdentityService/ConfirmUserEmailChange"
+	IdentityService_RemoveUserEmail_FullMethodName                   = "/velony.identity.api.v1.IdentityService/RemoveUserEmail"
+	IdentityService_RequestUserAvatarChange_FullMethodName           = "/velony.identity.api.v1.IdentityService/RequestUserAvatarChange"
+	IdentityService_RemoveUserAvatar_FullMethodName                  = "/velony.identity.api.v1.IdentityService/RemoveUserAvatar"
+	IdentityService_GetUserAuthentication_FullMethodName             = "/velony.identity.api.v1.IdentityService/GetUserAuthentication"
+	IdentityService_SetUserPassword_FullMethodName                   = "/velony.identity.api.v1.IdentityService/SetUserPassword"
+	IdentityService_ChangeUserPassword_FullMethodName                = "/velony.identity.api.v1.IdentityService/ChangeUserPassword"
+	IdentityService_RemoveUserPassword_FullMethodName                = "/velony.identity.api.v1.IdentityService/RemoveUserPassword"
+	IdentityService_LinkAuthenticationOAuthProvider_FullMethodName   = "/velony.identity.api.v1.IdentityService/LinkAuthenticationOAuthProvider"
+	IdentityService_UnlinkAuthenticationOAuthProvider_FullMethodName = "/velony.identity.api.v1.IdentityService/UnlinkAuthenticationOAuthProvider"
+	IdentityService_Register_FullMethodName                          = "/velony.identity.api.v1.IdentityService/Register"
+	IdentityService_Login_FullMethodName                             = "/velony.identity.api.v1.IdentityService/Login"
+	IdentityService_Authenticate_FullMethodName                      = "/velony.identity.api.v1.IdentityService/Authenticate"
+	IdentityService_Logout_FullMethodName                            = "/velony.identity.api.v1.IdentityService/Logout"
+	IdentityService_GetSession_FullMethodName                        = "/velony.identity.api.v1.IdentityService/GetSession"
+	IdentityService_ListSessions_FullMethodName                      = "/velony.identity.api.v1.IdentityService/ListSessions"
+	IdentityService_RefreshSession_FullMethodName                    = "/velony.identity.api.v1.IdentityService/RefreshSession"
+	IdentityService_RevokeSession_FullMethodName                     = "/velony.identity.api.v1.IdentityService/RevokeSession"
 )
 
 // IdentityServiceClient is the client API for IdentityService service.
@@ -81,10 +84,19 @@ type IdentityServiceClient interface {
 	// Removes the password associated with a user.
 	// Requires the user to have at least one other authentication method.
 	RemoveUserPassword(ctx context.Context, in *RemoveUserPasswordRequest, opts ...grpc.CallOption) (*RemoveUserPasswordResponse, error)
+	// Links an OAuth 2.0 provider to a user's authentication configuration.
+	LinkAuthenticationOAuthProvider(ctx context.Context, in *LinkAuthenticationOAuthProviderRequest, opts ...grpc.CallOption) (*UserAuthentication, error)
+	// Unlinks an OAuth 2.0 provider from a user's authentication configuration.
+	// Requires the user to have at least one other authentication method.
+	UnlinkAuthenticationOAuthProvider(ctx context.Context, in *UnlinkAuthenticationOAuthProviderRequest, opts ...grpc.CallOption) (*UserAuthentication, error)
 	// Registers a new user account, creates a session, and returns authentication tokens.
 	Register(ctx context.Context, in *RegisterRequest, opts ...grpc.CallOption) (*RegisterResponse, error)
 	// Authenticates a user using a username or email address and password, creating a new session.
 	Login(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*LoginResponse, error)
+	// Authenticates a user via an OAuth 2.0 provider using an authorization code.
+	// Creates a new user account if the provider identity is not yet registered,
+	// creates a session, and returns authentication tokens.
+	Authenticate(ctx context.Context, in *AuthenticateRequest, opts ...grpc.CallOption) (*AuthenticateResponse, error)
 	// Logs out the current user by revoking the active session.
 	Logout(ctx context.Context, in *LogoutRequest, opts ...grpc.CallOption) (*LogoutResponse, error)
 	// Retrieves a session by resource name.
@@ -245,6 +257,26 @@ func (c *identityServiceClient) RemoveUserPassword(ctx context.Context, in *Remo
 	return out, nil
 }
 
+func (c *identityServiceClient) LinkAuthenticationOAuthProvider(ctx context.Context, in *LinkAuthenticationOAuthProviderRequest, opts ...grpc.CallOption) (*UserAuthentication, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UserAuthentication)
+	err := c.cc.Invoke(ctx, IdentityService_LinkAuthenticationOAuthProvider_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *identityServiceClient) UnlinkAuthenticationOAuthProvider(ctx context.Context, in *UnlinkAuthenticationOAuthProviderRequest, opts ...grpc.CallOption) (*UserAuthentication, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UserAuthentication)
+	err := c.cc.Invoke(ctx, IdentityService_UnlinkAuthenticationOAuthProvider_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *identityServiceClient) Register(ctx context.Context, in *RegisterRequest, opts ...grpc.CallOption) (*RegisterResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(RegisterResponse)
@@ -259,6 +291,16 @@ func (c *identityServiceClient) Login(ctx context.Context, in *LoginRequest, opt
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(LoginResponse)
 	err := c.cc.Invoke(ctx, IdentityService_Login_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *identityServiceClient) Authenticate(ctx context.Context, in *AuthenticateRequest, opts ...grpc.CallOption) (*AuthenticateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AuthenticateResponse)
+	err := c.cc.Invoke(ctx, IdentityService_Authenticate_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -353,10 +395,19 @@ type IdentityServiceServer interface {
 	// Removes the password associated with a user.
 	// Requires the user to have at least one other authentication method.
 	RemoveUserPassword(context.Context, *RemoveUserPasswordRequest) (*RemoveUserPasswordResponse, error)
+	// Links an OAuth 2.0 provider to a user's authentication configuration.
+	LinkAuthenticationOAuthProvider(context.Context, *LinkAuthenticationOAuthProviderRequest) (*UserAuthentication, error)
+	// Unlinks an OAuth 2.0 provider from a user's authentication configuration.
+	// Requires the user to have at least one other authentication method.
+	UnlinkAuthenticationOAuthProvider(context.Context, *UnlinkAuthenticationOAuthProviderRequest) (*UserAuthentication, error)
 	// Registers a new user account, creates a session, and returns authentication tokens.
 	Register(context.Context, *RegisterRequest) (*RegisterResponse, error)
 	// Authenticates a user using a username or email address and password, creating a new session.
 	Login(context.Context, *LoginRequest) (*LoginResponse, error)
+	// Authenticates a user via an OAuth 2.0 provider using an authorization code.
+	// Creates a new user account if the provider identity is not yet registered,
+	// creates a session, and returns authentication tokens.
+	Authenticate(context.Context, *AuthenticateRequest) (*AuthenticateResponse, error)
 	// Logs out the current user by revoking the active session.
 	Logout(context.Context, *LogoutRequest) (*LogoutResponse, error)
 	// Retrieves a session by resource name.
@@ -419,11 +470,20 @@ func (UnimplementedIdentityServiceServer) ChangeUserPassword(context.Context, *C
 func (UnimplementedIdentityServiceServer) RemoveUserPassword(context.Context, *RemoveUserPasswordRequest) (*RemoveUserPasswordResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RemoveUserPassword not implemented")
 }
+func (UnimplementedIdentityServiceServer) LinkAuthenticationOAuthProvider(context.Context, *LinkAuthenticationOAuthProviderRequest) (*UserAuthentication, error) {
+	return nil, status.Error(codes.Unimplemented, "method LinkAuthenticationOAuthProvider not implemented")
+}
+func (UnimplementedIdentityServiceServer) UnlinkAuthenticationOAuthProvider(context.Context, *UnlinkAuthenticationOAuthProviderRequest) (*UserAuthentication, error) {
+	return nil, status.Error(codes.Unimplemented, "method UnlinkAuthenticationOAuthProvider not implemented")
+}
 func (UnimplementedIdentityServiceServer) Register(context.Context, *RegisterRequest) (*RegisterResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Register not implemented")
 }
 func (UnimplementedIdentityServiceServer) Login(context.Context, *LoginRequest) (*LoginResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Login not implemented")
+}
+func (UnimplementedIdentityServiceServer) Authenticate(context.Context, *AuthenticateRequest) (*AuthenticateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Authenticate not implemented")
 }
 func (UnimplementedIdentityServiceServer) Logout(context.Context, *LogoutRequest) (*LogoutResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Logout not implemented")
@@ -713,6 +773,42 @@ func _IdentityService_RemoveUserPassword_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _IdentityService_LinkAuthenticationOAuthProvider_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(LinkAuthenticationOAuthProviderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IdentityServiceServer).LinkAuthenticationOAuthProvider(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IdentityService_LinkAuthenticationOAuthProvider_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IdentityServiceServer).LinkAuthenticationOAuthProvider(ctx, req.(*LinkAuthenticationOAuthProviderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _IdentityService_UnlinkAuthenticationOAuthProvider_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UnlinkAuthenticationOAuthProviderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IdentityServiceServer).UnlinkAuthenticationOAuthProvider(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IdentityService_UnlinkAuthenticationOAuthProvider_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IdentityServiceServer).UnlinkAuthenticationOAuthProvider(ctx, req.(*UnlinkAuthenticationOAuthProviderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _IdentityService_Register_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(RegisterRequest)
 	if err := dec(in); err != nil {
@@ -745,6 +841,24 @@ func _IdentityService_Login_Handler(srv interface{}, ctx context.Context, dec fu
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(IdentityServiceServer).Login(ctx, req.(*LoginRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _IdentityService_Authenticate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AuthenticateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IdentityServiceServer).Authenticate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IdentityService_Authenticate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IdentityServiceServer).Authenticate(ctx, req.(*AuthenticateRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -903,12 +1017,24 @@ var IdentityService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _IdentityService_RemoveUserPassword_Handler,
 		},
 		{
+			MethodName: "LinkAuthenticationOAuthProvider",
+			Handler:    _IdentityService_LinkAuthenticationOAuthProvider_Handler,
+		},
+		{
+			MethodName: "UnlinkAuthenticationOAuthProvider",
+			Handler:    _IdentityService_UnlinkAuthenticationOAuthProvider_Handler,
+		},
+		{
 			MethodName: "Register",
 			Handler:    _IdentityService_Register_Handler,
 		},
 		{
 			MethodName: "Login",
 			Handler:    _IdentityService_Login_Handler,
+		},
+		{
+			MethodName: "Authenticate",
+			Handler:    _IdentityService_Authenticate_Handler,
 		},
 		{
 			MethodName: "Logout",

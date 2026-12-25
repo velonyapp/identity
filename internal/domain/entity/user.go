@@ -2,6 +2,8 @@ package entity
 
 import (
 	"errors"
+	"slices"
+	"strings"
 	"time"
 
 	"github.com/velonyapp/identity/internal/domain/event"
@@ -24,7 +26,8 @@ var (
 	ErrAvatarChangeRequestExpired           = errors.New("avatar change request expired")
 	ErrLocalAuthStrategyAlreadySet          = errors.New("local authentication strategy already set")
 	ErrLocalAuthStrategyNotSet              = errors.New("local authentication strategy not set")
-	ErrGoogleAuthStrategyNotSet             = errors.New("google authentication strategy not set")
+	ErrOAuthAuthStrategyAlreadySet          = errors.New("oauth authentication strategy already set")
+	ErrOAuthAuthStrategyNotSet              = errors.New("oauth authentication strategy not set")
 	ErrCannotRemoveLastAuthStrategy         = errors.New("cannot remove the last authentication strategy")
 )
 
@@ -39,7 +42,8 @@ type User struct {
 	emailChangeRequest  *vo.EmailChangeRequest
 	avatarChangeRequest *vo.AvatarChangeRequest
 
-	localAuthStrategy *vo.LocalAuthStrategy
+	localAuthStrategy   *vo.LocalAuthStrategy
+	oauthAuthStrategies map[vo.OAuthProvider]vo.OAuthAuthStrategy
 
 	nextUsernameChangeTime      time.Time
 	nextEmailChangeRequestTime  time.Time
@@ -60,6 +64,8 @@ func NewUser(
 		id:         vo.GenerateUserID(),
 		username:   username,
 		createTime: now,
+
+		oauthAuthStrategies: make(map[vo.OAuthProvider]vo.OAuthAuthStrategy),
 
 		nextUsernameChangeTime:      now,
 		nextEmailChangeRequestTime:  now,
@@ -92,6 +98,7 @@ func ReconstituteUser(
 	emailChangeRequest *vo.EmailChangeRequest,
 	avatarChangeRequest *vo.AvatarChangeRequest,
 	localAuthStrategy *vo.LocalAuthStrategy,
+	oauthAuthStrategies []vo.OAuthAuthStrategy,
 	nextUsernameChangeTime time.Time,
 	nextEmailChangeRequestTime time.Time,
 	nextAvatarChangeRequestTime time.Time,
@@ -101,6 +108,8 @@ func ReconstituteUser(
 		id:         id,
 		username:   username,
 		createTime: createTime,
+
+		oauthAuthStrategies: make(map[vo.OAuthProvider]vo.OAuthAuthStrategy, len(oauthAuthStrategies)),
 
 		nextUsernameChangeTime:      nextUsernameChangeTime,
 		nextEmailChangeRequestTime:  nextEmailChangeRequestTime,
@@ -132,6 +141,9 @@ func ReconstituteUser(
 	if localAuthStrategy != nil {
 		value := *localAuthStrategy
 		u.localAuthStrategy = &value
+	}
+	for _, strategy := range oauthAuthStrategies {
+		u.oauthAuthStrategies[strategy.Provider()] = strategy
 	}
 
 	return u
@@ -203,6 +215,19 @@ func (u *User) LocalAuthStrategy() *vo.LocalAuthStrategy {
 	return &value
 }
 
+func (u *User) OAuthAuthStrategies() []vo.OAuthAuthStrategy {
+	strategies := make([]vo.OAuthAuthStrategy, 0, len(u.oauthAuthStrategies))
+	for _, strategy := range u.oauthAuthStrategies {
+		strategies = append(strategies, strategy)
+	}
+
+	slices.SortFunc(strategies, func(a, b vo.OAuthAuthStrategy) int {
+		return strings.Compare(a.Provider().String(), b.Provider().String())
+	})
+
+	return strategies
+}
+
 func (u *User) NextUsernameChangeTime() time.Time {
 	return u.nextUsernameChangeTime
 }
@@ -235,12 +260,18 @@ func (u *User) HasLocalAuthStrategy() bool {
 	return u.localAuthStrategy != nil
 }
 
+func (u *User) HasOAuthAuthStrategy(provider vo.OAuthProvider) bool {
+	_, ok := u.oauthAuthStrategies[provider]
+	return ok
+}
+
 func (u *User) AuthStrategyCount() int {
 	count := 0
 
 	if u.localAuthStrategy != nil {
 		count++
 	}
+	count += len(u.oauthAuthStrategies)
 
 	return count
 }
@@ -488,6 +519,42 @@ func (u *User) RemoveLocalAuthStrategy() error {
 	}
 
 	u.localAuthStrategy = nil
+
+	u.markDirty()
+
+	return nil
+}
+
+func (u *User) LinkOAuthAuthStrategy(strategy vo.OAuthAuthStrategy) error {
+	if u.IsDeleted() {
+		return ErrUserDeleted
+	}
+	if u.HasOAuthAuthStrategy(strategy.Provider()) {
+		return ErrOAuthAuthStrategyAlreadySet
+	}
+
+	if u.oauthAuthStrategies == nil {
+		u.oauthAuthStrategies = make(map[vo.OAuthProvider]vo.OAuthAuthStrategy)
+	}
+	u.oauthAuthStrategies[strategy.Provider()] = strategy
+
+	u.markDirty()
+
+	return nil
+}
+
+func (u *User) UnlinkOAuthAuthStrategy(provider vo.OAuthProvider) error {
+	if u.IsDeleted() {
+		return ErrUserDeleted
+	}
+	if !u.HasOAuthAuthStrategy(provider) {
+		return ErrOAuthAuthStrategyNotSet
+	}
+	if u.AuthStrategyCount() == 1 {
+		return ErrCannotRemoveLastAuthStrategy
+	}
+
+	delete(u.oauthAuthStrategies, provider)
 
 	u.markDirty()
 

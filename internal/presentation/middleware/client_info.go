@@ -20,6 +20,7 @@ func NewClientInfo() ClientInfo {
 	operations := map[string]struct{}{
 		"/velony.identity.api.v1.IdentityService/Register":       {},
 		"/velony.identity.api.v1.IdentityService/Login":          {},
+		"/velony.identity.api.v1.IdentityService/Authenticate":   {},
 		"/velony.identity.api.v1.IdentityService/RefreshSession": {},
 	}
 

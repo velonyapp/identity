@@ -35,6 +35,8 @@ const (
 	ErrorReason_VERSION_CONFLICT                 ErrorReason = 8
 	ErrorReason_CURRENT_PASSWORD_INVALID         ErrorReason = 9
 	ErrorReason_CANNOT_REMOVE_LAST_AUTH_STRATEGY ErrorReason = 10
+	ErrorReason_OAUTH_PROVIDER_ALREADY_LINKED    ErrorReason = 11
+	ErrorReason_OAUTH_ACCOUNT_ALREADY_EXISTS     ErrorReason = 12
 )
 
 // Enum value maps for ErrorReason.
@@ -51,6 +53,8 @@ var (
 		8:  "VERSION_CONFLICT",
 		9:  "CURRENT_PASSWORD_INVALID",
 		10: "CANNOT_REMOVE_LAST_AUTH_STRATEGY",
+		11: "OAUTH_PROVIDER_ALREADY_LINKED",
+		12: "OAUTH_ACCOUNT_ALREADY_EXISTS",
 	}
 	ErrorReason_value = map[string]int32{
 		"ERROR_REASON_UNSPECIFIED":         0,
@@ -64,6 +68,8 @@ var (
 		"VERSION_CONFLICT":                 8,
 		"CURRENT_PASSWORD_INVALID":         9,
 		"CANNOT_REMOVE_LAST_AUTH_STRATEGY": 10,
+		"OAUTH_PROVIDER_ALREADY_LINKED":    11,
+		"OAUTH_ACCOUNT_ALREADY_EXISTS":     12,
 	}
 )
 
@@ -98,7 +104,7 @@ var File_velony_identity_api_v1_error_reason_proto protoreflect.FileDescriptor
 
 const file_velony_identity_api_v1_error_reason_proto_rawDesc = "" +
 	"\n" +
-	")velony/identity/api/v1/error_reason.proto\x12\x16velony.identity.api.v1*\xb9\x02\n" +
+	")velony/identity/api/v1/error_reason.proto\x12\x16velony.identity.api.v1*\xfe\x02\n" +
 	"\vErrorReason\x12\x1c\n" +
 	"\x18ERROR_REASON_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17USERNAME_ALREADY_EXISTS\x10\x01\x12\x18\n" +
@@ -111,7 +117,9 @@ const file_velony_identity_api_v1_error_reason_proto_rawDesc = "" +
 	"\x10VERSION_CONFLICT\x10\b\x12\x1c\n" +
 	"\x18CURRENT_PASSWORD_INVALID\x10\t\x12$\n" +
 	" CANNOT_REMOVE_LAST_AUTH_STRATEGY\x10\n" +
-	"B0Z.github.com/velonyapp/identity/gen/api/v1;apiv1b\x06proto3"
+	"\x12!\n" +
+	"\x1dOAUTH_PROVIDER_ALREADY_LINKED\x10\v\x12 \n" +
+	"\x1cOAUTH_ACCOUNT_ALREADY_EXISTS\x10\fB0Z.github.com/velonyapp/identity/gen/api/v1;apiv1b\x06proto3"
 
 var (
 	file_velony_identity_api_v1_error_reason_proto_rawDescOnce sync.Once

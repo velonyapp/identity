@@ -41,12 +41,35 @@ message Auth {
     ];
   }
 
+  message OAuth {
+    message Google {
+      string client_id = 1 [
+        (buf.validate.field).string.min_len = 1
+      ];
+
+      string client_secret = 2 [
+        (buf.validate.field).string.min_len = 1
+      ];
+
+      repeated string allowed_redirect_uris = 3 [
+        (buf.validate.field).repeated = {
+          min_items: 1
+          unique: true
+          items: { string: { min_len: 1 } }
+        }
+      ];
+    }
+
+    Google google = 1;
+  }
+
   AccessToken  access_token  = 1 [
     (buf.validate.field).required = true
   ];
   RefreshToken refresh_token = 2 [
     (buf.validate.field).required = true
   ];
+  OAuth        oauth         = 3;
 }
 
 message Transport {

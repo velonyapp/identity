@@ -18,9 +18,12 @@ func NewBus(
 	setPasswordHandler SetPasswordHandler,
 	changePasswordHandler ChangePasswordHandler,
 	removePasswordHandler RemovePasswordHandler,
+	linkOAuthProviderHandler LinkOAuthProviderHandler,
+	unlinkOAuthProviderHandler UnlinkOAuthProviderHandler,
 	deleteUserHandler DeleteUserHandler,
 	registerHandler RegisterHandler,
 	loginHandler LoginHandler,
+	authenticateHandler AuthenticateHandler,
 	logoutHandler LogoutHandler,
 	refreshSessionHandler RefreshSessionHandler,
 	revokeSessionHandler RevokeSessionHandler,
@@ -37,9 +40,12 @@ func NewBus(
 	register(bus, setPasswordHandler)
 	register(bus, changePasswordHandler)
 	register(bus, removePasswordHandler)
+	register(bus, linkOAuthProviderHandler)
+	register(bus, unlinkOAuthProviderHandler)
 	register(bus, deleteUserHandler)
 	register(bus, registerHandler)
 	register(bus, loginHandler)
+	register(bus, authenticateHandler)
 	register(bus, logoutHandler)
 	register(bus, refreshSessionHandler)
 	register(bus, revokeSessionHandler)

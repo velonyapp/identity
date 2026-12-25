@@ -131,6 +131,30 @@ func NewErrorMapper() ErrorMapper {
 					return reply, kerrors.BadRequest(apiv1.ErrorReason_REQUEST_TOKEN_INVALID.String(),
 						applicationcommon.ErrInvalidRequestToken.Error(),
 					)
+				case errors.Is(err, applicationcommon.ErrInvalidOAuthProvider):
+					return reply, kerrors.BadRequest("",
+						applicationcommon.ErrInvalidOAuthProvider.Error(),
+					)
+				case errors.Is(err, applicationcommon.ErrInvalidOAuthCode):
+					return reply, kerrors.BadRequest("",
+						applicationcommon.ErrInvalidOAuthCode.Error(),
+					)
+				case errors.Is(err, applicationcommon.ErrInvalidOAuthRedirectURI):
+					return reply, kerrors.BadRequest("",
+						applicationcommon.ErrInvalidOAuthRedirectURI.Error(),
+					)
+				case errors.Is(err, applicationcommon.ErrOAuthProviderAlreadyLinked):
+					return reply, kerrors.Conflict(apiv1.ErrorReason_OAUTH_PROVIDER_ALREADY_LINKED.String(),
+						applicationcommon.ErrOAuthProviderAlreadyLinked.Error(),
+					)
+				case errors.Is(err, applicationcommon.ErrOAuthProviderNotLinked):
+					return reply, kerrors.BadRequest("",
+						applicationcommon.ErrOAuthProviderNotLinked.Error(),
+					)
+				case errors.Is(err, applicationcommon.ErrOAuthAccountAlreadyExists):
+					return reply, kerrors.Conflict(apiv1.ErrorReason_OAUTH_ACCOUNT_ALREADY_EXISTS.String(),
+						applicationcommon.ErrOAuthAccountAlreadyExists.Error(),
+					)
 
 				default:
 					return reply, kerrors.InternalServer("",

@@ -73,7 +73,7 @@ func (r *userRepo) FindByID(ctx context.Context, userID vo.UserID) (*entity.User
 
 	row := executor(ctx, r.db).QueryRowContext(ctx, query, userID.String())
 
-	user, err := scanRepoUser(row)
+	userRow, err := scanRepoUserRow(row)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
@@ -87,7 +87,12 @@ func (r *userRepo) FindByID(ctx context.Context, userID vo.UserID) (*entity.User
 		return nil, err
 	}
 
-	return user, nil
+	oauthAuthStrategies, err := r.findOAuthAuthStrategies(ctx, userRow.id)
+	if err != nil {
+		return nil, err
+	}
+
+	return userRow.toEntity(oauthAuthStrategies), nil
 }
 
 func (r *userRepo) FindByUsername(ctx context.Context, username vo.Username) (*entity.User, error) {
@@ -124,7 +129,7 @@ func (r *userRepo) FindByUsername(ctx context.Context, username vo.Username) (*e
 
 	row := executor(ctx, r.db).QueryRowContext(ctx, query, username.String())
 
-	user, err := scanRepoUser(row)
+	userRow, err := scanRepoUserRow(row)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
@@ -137,7 +142,12 @@ func (r *userRepo) FindByUsername(ctx context.Context, username vo.Username) (*e
 		return nil, err
 	}
 
-	return user, nil
+	oauthAuthStrategies, err := r.findOAuthAuthStrategies(ctx, userRow.id)
+	if err != nil {
+		return nil, err
+	}
+
+	return userRow.toEntity(oauthAuthStrategies), nil
 }
 
 func (r *userRepo) FindByEmail(ctx context.Context, email vo.Email) (*entity.User, error) {
@@ -174,7 +184,7 @@ func (r *userRepo) FindByEmail(ctx context.Context, email vo.Email) (*entity.Use
 
 	row := executor(ctx, r.db).QueryRowContext(ctx, query, email.String())
 
-	user, err := scanRepoUser(row)
+	userRow, err := scanRepoUserRow(row)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
@@ -187,7 +197,125 @@ func (r *userRepo) FindByEmail(ctx context.Context, email vo.Email) (*entity.Use
 		return nil, err
 	}
 
-	return user, nil
+	oauthAuthStrategies, err := r.findOAuthAuthStrategies(ctx, userRow.id)
+	if err != nil {
+		return nil, err
+	}
+
+	return userRow.toEntity(oauthAuthStrategies), nil
+}
+
+func (r *userRepo) FindByOAuth(ctx context.Context, provider vo.OAuthProvider, subject string) (*entity.User, error) {
+	const query = `
+		SELECT
+			users.id,
+			users.username,
+			users.email,
+			users.avatar_id,
+			users.create_time,
+			users.next_username_change_time,
+			users.next_email_change_request_time,
+			users.next_avatar_change_request_time,
+			users.version,
+
+			email_change_requests.email,
+			email_change_requests.token,
+			email_change_requests.expire_time,
+
+			avatar_change_requests.avatar_id,
+			avatar_change_requests.expire_time,
+
+			local_auth_strategies.password_hash
+		FROM users
+		INNER JOIN oauth_auth_strategies
+			ON oauth_auth_strategies.user_id = users.id
+		LEFT JOIN email_change_requests
+			ON email_change_requests.user_id = users.id
+		LEFT JOIN avatar_change_requests
+			ON avatar_change_requests.user_id = users.id
+		LEFT JOIN local_auth_strategies
+			ON local_auth_strategies.user_id = users.id
+		WHERE oauth_auth_strategies.provider = ?
+			AND oauth_auth_strategies.subject = ?
+		LIMIT 1
+	`
+
+	row := executor(ctx, r.db).QueryRowContext(ctx, query, provider.String(), subject)
+
+	userRow, err := scanRepoUserRow(row)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, nil
+		}
+
+		r.log.ErrorContext(ctx,
+			"failed to find user by OAuth identity",
+			slog.String("provider", provider.String()),
+			slog.Any("error", err),
+		)
+		return nil, err
+	}
+
+	oauthAuthStrategies, err := r.findOAuthAuthStrategies(ctx, userRow.id)
+	if err != nil {
+		return nil, err
+	}
+
+	return userRow.toEntity(oauthAuthStrategies), nil
+}
+
+func (r *userRepo) findOAuthAuthStrategies(ctx context.Context, userID vo.UserID) ([]vo.OAuthAuthStrategy, error) {
+	const query = `
+		SELECT
+			provider,
+			subject
+		FROM oauth_auth_strategies
+		WHERE user_id = ?
+		ORDER BY provider ASC
+	`
+
+	rows, err := executor(ctx, r.db).QueryContext(ctx, query, userID.String())
+	if err != nil {
+		r.log.ErrorContext(ctx,
+			"failed to find user OAuth auth strategies",
+			slog.String("user_id", userID.String()),
+			slog.Any("error", err),
+		)
+		return nil, err
+	}
+	defer rows.Close()
+
+	var strategies []vo.OAuthAuthStrategy
+	for rows.Next() {
+		var (
+			providerRaw string
+			subjectRaw  string
+		)
+
+		if err := rows.Scan(&providerRaw, &subjectRaw); err != nil {
+			r.log.ErrorContext(ctx,
+				"failed to scan user OAuth auth strategy",
+				slog.String("user_id", userID.String()),
+				slog.Any("error", err),
+			)
+			return nil, err
+		}
+
+		provider, _ := vo.NewOAuthProvider(providerRaw)
+		strategy, _ := vo.NewOAuthAuthStrategy(provider, subjectRaw)
+		strategies = append(strategies, strategy)
+	}
+
+	if err := rows.Err(); err != nil {
+		r.log.ErrorContext(ctx,
+			"failed to iterate user OAuth auth strategies",
+			slog.String("user_id", userID.String()),
+			slog.Any("error", err),
+		)
+		return nil, err
+	}
+
+	return strategies, nil
 }
 
 func (r *userRepo) Save(ctx context.Context, user *entity.User) error {
@@ -321,6 +449,9 @@ func (r *userRepo) Save(ctx context.Context, user *entity.User) error {
 			return err
 		}
 		if err := r.saveLocalAuthStrategy(ctx, user); err != nil {
+			return err
+		}
+		if err := r.saveOAuthAuthStrategies(ctx, user); err != nil {
 			return err
 		}
 	}
@@ -501,7 +632,95 @@ func (r *userRepo) saveLocalAuthStrategy(ctx context.Context, user *entity.User)
 	return nil
 }
 
-func scanRepoUser(scanner repoUserScanner) (*entity.User, error) {
+func (r *userRepo) saveOAuthAuthStrategies(ctx context.Context, user *entity.User) error {
+	const deleteQuery = `
+		DELETE FROM oauth_auth_strategies
+		WHERE user_id = ?
+	`
+
+	if _, err := executor(ctx, r.db).ExecContext(ctx, deleteQuery, user.ID().String()); err != nil {
+		r.log.ErrorContext(ctx,
+			"failed to delete OAuth auth strategies",
+			slog.String("user_id", user.ID().String()),
+			slog.Any("error", err),
+		)
+		return err
+	}
+
+	strategies := user.OAuthAuthStrategies()
+	if len(strategies) == 0 {
+		return nil
+	}
+
+	const insertQuery = `
+		INSERT INTO oauth_auth_strategies (
+			user_id,
+			provider,
+			subject
+		)
+		VALUES (?, ?, ?)
+	`
+
+	for _, strategy := range strategies {
+		if _, err := executor(ctx, r.db).ExecContext(ctx, insertQuery,
+			user.ID().String(),
+			strategy.Provider().String(),
+			strategy.Subject(),
+		); err != nil {
+			var mysqlErr *mysql.MySQLError
+			if errors.As(err, &mysqlErr) && mysqlErr.Number == 1062 &&
+				strings.Contains(mysqlErr.Message, "uq_oauth_auth_strategies_provider_subject") {
+				return repo.ErrOAuthAccountAlreadyExists
+			}
+
+			r.log.ErrorContext(ctx,
+				"failed to save OAuth auth strategy",
+				slog.String("user_id", user.ID().String()),
+				slog.String("provider", strategy.Provider().String()),
+				slog.Any("error", err),
+			)
+			return err
+		}
+	}
+
+	return nil
+}
+
+type repoUserRow struct {
+	id                          vo.UserID
+	username                    vo.Username
+	email                       *vo.Email
+	avatarID                    *vo.AvatarID
+	createTime                  time.Time
+	emailChangeRequest          *vo.EmailChangeRequest
+	avatarChangeRequest         *vo.AvatarChangeRequest
+	localAuthStrategy           *vo.LocalAuthStrategy
+	nextUsernameChangeTime      time.Time
+	nextEmailChangeRequestTime  time.Time
+	nextAvatarChangeRequestTime time.Time
+	version                     uint32
+}
+
+func (u repoUserRow) toEntity(oauthAuthStrategies []vo.OAuthAuthStrategy) *entity.User {
+	return entity.ReconstituteUser(
+		u.id,
+		u.username,
+		u.email,
+		u.avatarID,
+		u.createTime,
+		nil,
+		u.emailChangeRequest,
+		u.avatarChangeRequest,
+		u.localAuthStrategy,
+		oauthAuthStrategies,
+		u.nextUsernameChangeTime,
+		u.nextEmailChangeRequestTime,
+		u.nextAvatarChangeRequestTime,
+		u.version,
+	)
+}
+
+func scanRepoUserRow(scanner repoUserScanner) (repoUserRow, error) {
 	var (
 		idRaw       string
 		usernameRaw string
@@ -544,7 +763,7 @@ func scanRepoUser(scanner repoUserScanner) (*entity.User, error) {
 
 		&passwordHashRaw,
 	); err != nil {
-		return nil, err
+		return repoUserRow{}, err
 	}
 
 	id, _ := vo.NewUserID(idRaw)
@@ -589,19 +808,18 @@ func scanRepoUser(scanner repoUserScanner) (*entity.User, error) {
 		localAuthStrategy = &value
 	}
 
-	return entity.ReconstituteUser(
-		id,
-		username,
-		email,
-		avatarID,
-		createTime,
-		nil,
-		emailChangeRequest,
-		avatarChangeRequest,
-		localAuthStrategy,
-		nextUsernameChangeTime,
-		nextEmailChangeRequestTime,
-		nextAvatarChangeRequestTime,
-		version,
-	), nil
+	return repoUserRow{
+		id:                          id,
+		username:                    username,
+		email:                       email,
+		avatarID:                    avatarID,
+		createTime:                  createTime,
+		emailChangeRequest:          emailChangeRequest,
+		avatarChangeRequest:         avatarChangeRequest,
+		localAuthStrategy:           localAuthStrategy,
+		nextUsernameChangeTime:      nextUsernameChangeTime,
+		nextEmailChangeRequestTime:  nextEmailChangeRequestTime,
+		nextAvatarChangeRequestTime: nextAvatarChangeRequestTime,
+		version:                     version,
+	}, nil
 }

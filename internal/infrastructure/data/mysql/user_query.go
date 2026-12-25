@@ -173,14 +173,52 @@ func (r *userQuery) FindAuthentication(ctx context.Context, userID vo.UserID) (*
 		return nil, err
 	}
 
-	var strategies []common.AuthStrategy
-	if hasLocal {
-		strategies = append(strategies, common.AuthStrategyLocal)
+	const oauthQuery = `
+		SELECT provider
+		FROM oauth_auth_strategies
+		WHERE user_id = ?
+		ORDER BY provider ASC
+	`
+
+	rows, err := executor(ctx, r.db).QueryContext(ctx, oauthQuery, id)
+	if err != nil {
+		r.log.ErrorContext(ctx,
+			"failed to find user OAuth providers",
+			slog.String("user_id", userID.String()),
+			slog.Any("error", err),
+		)
+		return nil, err
+	}
+	defer rows.Close()
+
+	var oauthProviders []string
+	for rows.Next() {
+		var provider string
+		if err := rows.Scan(&provider); err != nil {
+			r.log.ErrorContext(ctx,
+				"failed to scan user OAuth provider",
+				slog.String("user_id", userID.String()),
+				slog.Any("error", err),
+			)
+			return nil, err
+		}
+
+		oauthProviders = append(oauthProviders, provider)
+	}
+
+	if err := rows.Err(); err != nil {
+		r.log.ErrorContext(ctx,
+			"failed to iterate user OAuth providers",
+			slog.String("user_id", userID.String()),
+			slog.Any("error", err),
+		)
+		return nil, err
 	}
 
 	return &common.UserAuthenticationResult{
-		UserID:     id,
-		Strategies: strategies,
+		UserID:         id,
+		PasswordSet:    hasLocal,
+		OAuthProviders: oauthProviders,
 	}, nil
 }
 

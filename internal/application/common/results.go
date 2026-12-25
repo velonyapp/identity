@@ -10,15 +10,10 @@ type UserResult struct {
 	CreateTime time.Time
 }
 
-type AuthStrategy string
-
-const (
-	AuthStrategyLocal AuthStrategy = "LOCAL"
-)
-
 type UserAuthenticationResult struct {
-	UserID     string
-	Strategies []AuthStrategy
+	UserID         string
+	PasswordSet    bool
+	OAuthProviders []string
 }
 
 type SessionResult struct {

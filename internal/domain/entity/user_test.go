@@ -112,6 +112,7 @@ func TestUserChangeCooldowns(t *testing.T) {
 				user.EmailChangeRequest(),
 				user.AvatarChangeRequest(),
 				user.LocalAuthStrategy(),
+				user.OAuthAuthStrategies(),
 				user.NextUsernameChangeTime(),
 				user.NextEmailChangeRequestTime(),
 				user.NextAvatarChangeRequestTime(),
@@ -254,6 +255,7 @@ func TestUserEmailLifecycle(t *testing.T) {
 		&req,
 		nil,
 		nil,
+		nil,
 		now,
 		now,
 		now,
@@ -318,6 +320,7 @@ func TestUserAvatarLifecycle(t *testing.T) {
 		nil,
 		&req,
 		nil,
+		nil,
 		now,
 		now,
 		now,
@@ -371,6 +374,61 @@ func TestUserLocalAuthStrategy(t *testing.T) {
 	}
 }
 
+func TestUserOAuthAuthStrategy(t *testing.T) {
+	now := time.Date(2026, time.November, 4, 0, 0, 0, 0, time.UTC)
+	username, _ := vo.NewUsername("original")
+	hash, _ := vo.NewPasswordHash([]byte("hashed-password"))
+	localStrategy := vo.NewLocalAuthStrategy(hash)
+	googleStrategy, _ := vo.NewOAuthAuthStrategy(vo.OAuthProviderGoogle, "google-sub-123")
+
+	user := NewUser(username, now)
+
+	if err := user.UnlinkOAuthAuthStrategy(vo.OAuthProviderGoogle); !errors.Is(err, ErrOAuthAuthStrategyNotSet) {
+		t.Fatalf("expected %v, got %v", ErrOAuthAuthStrategyNotSet, err)
+	}
+	if err := user.LinkOAuthAuthStrategy(googleStrategy); err != nil {
+		t.Fatal(err)
+	}
+	if !user.HasOAuthAuthStrategy(vo.OAuthProviderGoogle) || user.AuthStrategyCount() != 1 {
+		t.Fatal("oauth auth strategy must be linked")
+	}
+	if strategies := user.OAuthAuthStrategies(); len(strategies) != 1 || !strategies[0].Equal(googleStrategy) {
+		t.Fatalf("expected linked google strategy, got %v", strategies)
+	}
+	if err := user.LinkOAuthAuthStrategy(googleStrategy); !errors.Is(err, ErrOAuthAuthStrategyAlreadySet) {
+		t.Fatalf("expected %v, got %v", ErrOAuthAuthStrategyAlreadySet, err)
+	}
+	if err := user.UnlinkOAuthAuthStrategy(vo.OAuthProviderGoogle); !errors.Is(err, ErrCannotRemoveLastAuthStrategy) {
+		t.Fatalf("expected %v, got %v", ErrCannotRemoveLastAuthStrategy, err)
+	}
+
+	if err := user.SetLocalAuthStrategy(localStrategy); err != nil {
+		t.Fatal(err)
+	}
+	if user.AuthStrategyCount() != 2 {
+		t.Fatalf("expected 2 auth strategies, got %d", user.AuthStrategyCount())
+	}
+	if err := user.UnlinkOAuthAuthStrategy(vo.OAuthProviderGoogle); err != nil {
+		t.Fatal(err)
+	}
+	if user.HasOAuthAuthStrategy(vo.OAuthProviderGoogle) || user.AuthStrategyCount() != 1 {
+		t.Fatal("oauth auth strategy must be unlinked")
+	}
+
+	if err := user.LinkOAuthAuthStrategy(googleStrategy); err != nil {
+		t.Fatal(err)
+	}
+	if err := user.RemoveLocalAuthStrategy(); err != nil {
+		t.Fatal(err)
+	}
+	if user.HasLocalAuthStrategy() || user.AuthStrategyCount() != 1 {
+		t.Fatal("local auth strategy must be removed while oauth strategy remains")
+	}
+	if err := user.UnlinkOAuthAuthStrategy(vo.OAuthProviderGoogle); !errors.Is(err, ErrCannotRemoveLastAuthStrategy) {
+		t.Fatalf("expected %v, got %v", ErrCannotRemoveLastAuthStrategy, err)
+	}
+}
+
 func TestUserDeleteBlocksAllMutations(t *testing.T) {
 	now := time.Date(2026, time.November, 4, 0, 0, 0, 0, time.UTC)
 	username, _ := vo.NewUsername("original")
@@ -379,6 +437,7 @@ func TestUserDeleteBlocksAllMutations(t *testing.T) {
 	token, _ := vo.NewEmailChangeRequestToken("123456")
 	hash, _ := vo.NewPasswordHash([]byte("hashed-password"))
 	strategy := vo.NewLocalAuthStrategy(hash)
+	oauthStrategy, _ := vo.NewOAuthAuthStrategy(vo.OAuthProviderGoogle, "google-sub-123")
 
 	user := NewUser(username, now)
 	user.PullEvents()
@@ -417,6 +476,8 @@ func TestUserDeleteBlocksAllMutations(t *testing.T) {
 		{"SetLocalAuthStrategy", func() error { return user.SetLocalAuthStrategy(strategy) }},
 		{"ChangeLocalAuthStrategy", func() error { return user.ChangeLocalAuthStrategy(strategy) }},
 		{"RemoveLocalAuthStrategy", func() error { return user.RemoveLocalAuthStrategy() }},
+		{"LinkOAuthAuthStrategy", func() error { return user.LinkOAuthAuthStrategy(oauthStrategy) }},
+		{"UnlinkOAuthAuthStrategy", func() error { return user.UnlinkOAuthAuthStrategy(vo.OAuthProviderGoogle) }},
 	}
 
 	for _, op := range ops {

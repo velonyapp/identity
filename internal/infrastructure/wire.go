@@ -25,6 +25,7 @@ var ProviderSet = wire.NewSet(
 	auth.NewEmailChangeRequestTokenManager,
 	auth.NewAccessTokenManager,
 	auth.NewSessionTokenManager,
+	auth.NewOAuthClient,
 	asset.NewClient,
 	asset.NewService,
 )

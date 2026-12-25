@@ -65,6 +65,58 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/velony.identity.api.v1.UserAuthentication'
+    /v1/users/{user}/authentication:linkOAuthProvider:
+        post:
+            tags:
+                - IdentityService
+            description: Links an OAuth 2.0 provider to a user's authentication configuration.
+            operationId: IdentityService_LinkAuthenticationOAuthProvider
+            parameters:
+                - name: user
+                  in: path
+                  description: The user id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/velony.identity.api.v1.LinkAuthenticationOAuthProviderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.identity.api.v1.UserAuthentication'
+    /v1/users/{user}/authentication:unlinkOAuthProvider:
+        post:
+            tags:
+                - IdentityService
+            description: "Unlinks an OAuth 2.0 provider from a user's authentication configuration.\r\n Requires the user to have at least one other authentication method."
+            operationId: IdentityService_UnlinkAuthenticationOAuthProvider
+            parameters:
+                - name: user
+                  in: path
+                  description: The user id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/velony.identity.api.v1.UnlinkAuthenticationOAuthProviderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.identity.api.v1.UserAuthentication'
     /v1/users/{user}/sessions:
         get:
             tags:
@@ -451,6 +503,25 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/velony.identity.api.v1.LookupUsersResponse'
+    /v1:authenticate:
+        post:
+            tags:
+                - IdentityService
+            description: "Authenticates a user via an OAuth 2.0 provider using an authorization code.\r\n Creates a new user account if the provider identity is not yet registered,\r\n creates a session, and returns authentication tokens."
+            operationId: IdentityService_Authenticate
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/velony.identity.api.v1.AuthenticateRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.identity.api.v1.AuthenticateResponse'
     /v1:login:
         post:
             tags:
@@ -510,6 +581,49 @@ paths:
                                 $ref: '#/components/schemas/velony.identity.api.v1.RegisterResponse'
 components:
     schemas:
+        velony.identity.api.v1.AuthenticateRequest:
+            required:
+                - provider
+                - code
+                - redirectUri
+            type: object
+            properties:
+                provider:
+                    type: integer
+                    description: The OAuth 2.0 provider.
+                    format: enum
+                code:
+                    type: string
+                    description: The authorization code returned by the provider's OAuth 2.0 callback.
+                redirectUri:
+                    type: string
+                    description: The redirect URI used in the OAuth 2.0 authorization request.
+                codeVerifier:
+                    type: string
+                    description: The PKCE code verifier corresponding to the code challenge.
+        velony.identity.api.v1.AuthenticateResponse:
+            type: object
+            properties:
+                session:
+                    type: string
+                    description: "The resource name of the created session.\r\n\r\n Format: `users/{user}/sessions/{session}`"
+                accessToken:
+                    type: string
+                    description: The access token used to authenticate API requests.
+                refreshToken:
+                    type: string
+                    description: The refresh token used to obtain a new access token for the session.
+                accessTokenExpireTime:
+                    type: string
+                    description: The time when the access token expires.
+                    format: date-time
+                refreshTokenExpireTime:
+                    type: string
+                    description: The time when the refresh token expires.
+                    format: date-time
+                newUser:
+                    type: boolean
+                    description: True if a new user account was created during this authentication.
         velony.identity.api.v1.BatchGetUsersResponse:
             type: object
             properties:
@@ -561,6 +675,30 @@ components:
                 token:
                     type: string
                     description: The token used to confirm the email change.
+        velony.identity.api.v1.LinkAuthenticationOAuthProviderRequest:
+            required:
+                - name
+                - provider
+                - code
+                - redirectUri
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: "The user authentication to link the OAuth 2.0 provider to.\r\n Use `me` as the user ID to refer to the currently authenticated user.\r\n\r\n Format: `users/{user}/authentication`"
+                provider:
+                    type: integer
+                    description: The OAuth 2.0 provider to link.
+                    format: enum
+                code:
+                    type: string
+                    description: The authorization code returned by the provider's OAuth 2.0 callback.
+                redirectUri:
+                    type: string
+                    description: The redirect URI used in the OAuth 2.0 authorization request.
+                codeVerifier:
+                    type: string
+                    description: The PKCE code verifier corresponding to the code challenge.
         velony.identity.api.v1.ListSessionsResponse:
             type: object
             properties:
@@ -784,6 +922,19 @@ components:
         velony.identity.api.v1.SetUserPasswordResponse:
             type: object
             properties: {}
+        velony.identity.api.v1.UnlinkAuthenticationOAuthProviderRequest:
+            required:
+                - name
+                - provider
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: "The user authentication to unlink the OAuth 2.0 provider from.\r\n Use `me` as the user ID to refer to the currently authenticated user.\r\n\r\n Format: `users/{user}/authentication`"
+                provider:
+                    type: integer
+                    description: The OAuth 2.0 provider to unlink.
+                    format: enum
         velony.identity.api.v1.User:
             type: object
             properties:
@@ -813,12 +964,16 @@ components:
                 name:
                     type: string
                     description: "The resource name of the user authentication.\r\n\r\n Format: `users/{user}/authentication`"
-                strategies:
+                passwordSet:
+                    readOnly: true
+                    type: boolean
+                    description: True if a password is set for the user.
+                oauthProviders:
                     readOnly: true
                     type: array
                     items:
                         type: integer
                         format: enum
-                    description: The authentication strategies enabled for the user.
+                    description: The OAuth 2.0 providers linked to the user.
 tags:
     - name: IdentityService

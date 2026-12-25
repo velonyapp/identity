@@ -437,18 +437,7 @@ func (s *API) GetUserAuthentication(ctx context.Context, req *v1.GetUserAuthenti
 		return nil, err
 	}
 
-	strategies := make([]v1.UserAuthentication_Strategy, 0, len(result.Authentication.Strategies))
-	for _, strategy := range result.Authentication.Strategies {
-		switch strategy {
-		case common.AuthStrategyLocal:
-			strategies = append(strategies, v1.UserAuthentication_LOCAL)
-		}
-	}
-
-	return &v1.UserAuthentication{
-		Name:       formatUserAuthenticationName(result.Authentication.UserID),
-		Strategies: strategies,
-	}, nil
+	return toProtoUserAuthentication(result.Authentication), nil
 }
 
 func (s *API) SetUserPassword(ctx context.Context, req *v1.SetUserPasswordRequest) (*v1.SetUserPasswordResponse, error) {
@@ -539,6 +528,69 @@ func (s *API) RemoveUserPassword(ctx context.Context, req *v1.RemoveUserPassword
 	return &v1.RemoveUserPasswordResponse{}, nil
 }
 
+func (s *API) LinkAuthenticationOAuthProvider(ctx context.Context, req *v1.LinkAuthenticationOAuthProviderRequest) (*v1.UserAuthentication, error) {
+	userID, err := parseUserAuthenticationName(req.Name)
+	if err != nil {
+		return nil, err
+	}
+
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if isSelf(userID) {
+		userID = subject
+	}
+
+	if userID != subject {
+		return nil, ErrForbidden
+	}
+
+	result, err := command.Send(ctx, s.commandBus, command.LinkOAuthProvider{
+		UserID:       userID,
+		Provider:     parseOAuthProvider(req.Provider),
+		Code:         req.Code,
+		RedirectURI:  req.RedirectUri,
+		CodeVerifier: req.CodeVerifier,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return toProtoUserAuthentication(result.Authentication), nil
+}
+
+func (s *API) UnlinkAuthenticationOAuthProvider(ctx context.Context, req *v1.UnlinkAuthenticationOAuthProviderRequest) (*v1.UserAuthentication, error) {
+	userID, err := parseUserAuthenticationName(req.Name)
+	if err != nil {
+		return nil, err
+	}
+
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if isSelf(userID) {
+		userID = subject
+	}
+
+	if userID != subject {
+		return nil, ErrForbidden
+	}
+
+	result, err := command.Send(ctx, s.commandBus, command.UnlinkOAuthProvider{
+		UserID:   userID,
+		Provider: parseOAuthProvider(req.Provider),
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return toProtoUserAuthentication(result.Authentication), nil
+}
+
 func (s *API) Register(ctx context.Context, req *v1.RegisterRequest) (*v1.RegisterResponse, error) {
 	result, err := command.Send(ctx, s.commandBus, command.Register{
 		Username:  req.Username,
@@ -576,6 +628,29 @@ func (s *API) Login(ctx context.Context, req *v1.LoginRequest) (*v1.LoginRespons
 		RefreshToken:           result.RefreshToken,
 		AccessTokenExpireTime:  timestamppb.New(result.AccessTokenExpireTime),
 		RefreshTokenExpireTime: timestamppb.New(result.RefreshTokenExpireTime),
+	}, nil
+}
+
+func (s *API) Authenticate(ctx context.Context, req *v1.AuthenticateRequest) (*v1.AuthenticateResponse, error) {
+	result, err := command.Send(ctx, s.commandBus, command.Authenticate{
+		Provider:     parseOAuthProvider(req.Provider),
+		Code:         req.Code,
+		RedirectURI:  req.RedirectUri,
+		CodeVerifier: req.CodeVerifier,
+		UserAgent:    parseUserAgent(ctx),
+		IPAddress:    parseIPAddress(ctx),
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return &v1.AuthenticateResponse{
+		Session:                formatSessionName(result.UserID, result.SessionID),
+		AccessToken:            result.AccessToken,
+		RefreshToken:           result.RefreshToken,
+		AccessTokenExpireTime:  timestamppb.New(result.AccessTokenExpireTime),
+		RefreshTokenExpireTime: timestamppb.New(result.RefreshTokenExpireTime),
+		NewUser:                result.NewUser,
 	}, nil
 }
 
@@ -824,4 +899,29 @@ func parseIPAddress(ctx context.Context) string {
 	}
 
 	return md.Get("x-client-ip")
+}
+
+func parseOAuthProvider(provider v1.OAuthProvider) string {
+	switch provider {
+	case v1.OAuthProvider_OAUTH_PROVIDER_GOOGLE:
+		return "google"
+	default:
+		return ""
+	}
+}
+
+func toProtoUserAuthentication(auth common.UserAuthenticationResult) *v1.UserAuthentication {
+	oauthProviders := make([]v1.OAuthProvider, 0, len(auth.OAuthProviders))
+	for _, provider := range auth.OAuthProviders {
+		switch provider {
+		case "google":
+			oauthProviders = append(oauthProviders, v1.OAuthProvider_OAUTH_PROVIDER_GOOGLE)
+		}
+	}
+
+	return &v1.UserAuthentication{
+		Name:           formatUserAuthenticationName(auth.UserID),
+		PasswordSet:    auth.PasswordSet,
+		OauthProviders: oauthProviders,
+	}
 }

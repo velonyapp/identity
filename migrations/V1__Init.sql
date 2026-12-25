@@ -67,6 +67,20 @@ CREATE TABLE local_auth_strategies (
         ON DELETE CASCADE
 ) ENGINE = InnoDB;
 
+CREATE TABLE oauth_auth_strategies (
+    user_id  CHAR(36) NOT NULL,
+    provider VARCHAR(32) NOT NULL,
+    subject  VARCHAR(255) NOT NULL,
+
+    PRIMARY KEY (user_id, provider),
+    UNIQUE KEY uq_oauth_auth_strategies_provider_subject (provider, subject),
+
+    CONSTRAINT fk_oauth_auth_strategies_user_id
+        FOREIGN KEY (user_id)
+        REFERENCES users (id)
+        ON DELETE CASCADE
+) ENGINE = InnoDB;
+
 CREATE TABLE sessions (
     id               CHAR(36) PRIMARY KEY,
     user_id          CHAR(36) NOT NULL,
