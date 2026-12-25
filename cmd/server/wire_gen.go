@@ -66,7 +66,7 @@ func wireApp(confAuth *conf.Auth, confTransport *conf.Transport, data *conf.Data
 	registerHandler := command.NewRegisterHandler(confAuth, user, session, unitOfWork, passwordManager, accessTokenManager, sessionTokenManager)
 	loginHandler := command.NewLoginHandler(confAuth, user, session, unitOfWork, passwordManager, accessTokenManager, sessionTokenManager)
 	logoutHandler := command.NewLogoutHandler(session, unitOfWork)
-	refreshSessionHandler := command.NewRefreshSessionHandler(session, accessTokenManager, sessionTokenManager)
+	refreshSessionHandler := command.NewRefreshSessionHandler(session, unitOfWork, accessTokenManager, sessionTokenManager)
 	revokeSessionHandler := command.NewRevokeSessionHandler(session, unitOfWork)
 	bus := command.NewBus(changeUsernameHandler, requestEmailChangeHandler, confirmEmailChangeHandler, removeEmailHandler, requestAvatarChangeHandler, confirmAvatarChangeHandler, removeAvatarHandler, deleteUserHandler, registerHandler, loginHandler, logoutHandler, refreshSessionHandler, revokeSessionHandler)
 	queryUser := mysql.NewUserQuery(db, logger)
@@ -91,8 +91,9 @@ func wireApp(confAuth *conf.Auth, confTransport *conf.Transport, data *conf.Data
 		return nil, nil, err
 	}
 	validation := middleware.NewValidation()
-	server := transport.NewGRPCServer(confTransport, api, tracing, metrics, errorMapper, authentication, validation)
-	httpServer := transport.NewHTTPServer(confTransport, api, tracing, metrics, errorMapper, authentication, validation)
+	clientInfo := middleware.NewClientInfo()
+	server := transport.NewGRPCServer(confTransport, api, tracing, metrics, errorMapper, authentication, validation, clientInfo)
+	httpServer := transport.NewHTTPServer(confTransport, api, tracing, metrics, errorMapper, authentication, validation, clientInfo)
 	consumer := service.NewConsumer(bus)
 	kafkaConsumer := transport.NewKafkaConsumer(confTransport, consumer, logger)
 	app := newApp(logger, server, httpServer, kafkaConsumer)

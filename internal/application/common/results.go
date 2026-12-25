@@ -11,8 +11,11 @@ type UserResult struct {
 }
 
 type SessionResult struct {
-	ID         string
-	UserID     string
-	CreateTime time.Time
-	ExpireTime time.Time
+	ID             string
+	UserID         string
+	UserAgent      *string
+	IPAddress      *string
+	CreateTime     time.Time
+	LastActiveTime time.Time
+	ExpireTime     time.Time
 }

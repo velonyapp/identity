@@ -10,6 +10,7 @@ import (
 	"github.com/velonyapp/identity/internal/application/query"
 
 	kjwt "github.com/go-kratos/kratos/contrib/middleware/jwt/v3"
+	"github.com/go-kratos/kratos/v3/metadata"
 	"go.einride.tech/aip/resourcename"
 	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -409,8 +410,10 @@ func (s *API) RemoveUserAvatar(ctx context.Context, req *v1.RemoveUserAvatarRequ
 
 func (s *API) Register(ctx context.Context, req *v1.RegisterRequest) (*v1.RegisterResponse, error) {
 	result, err := command.Send(ctx, s.commandBus, command.Register{
-		Username: req.Username,
-		Password: req.Password,
+		Username:  req.Username,
+		Password:  req.Password,
+		UserAgent: parseUserAgent(ctx),
+		IPAddress: parseIPAddress(ctx),
 	})
 	if err != nil {
 		return nil, err
@@ -427,8 +430,10 @@ func (s *API) Register(ctx context.Context, req *v1.RegisterRequest) (*v1.Regist
 
 func (s *API) Login(ctx context.Context, req *v1.LoginRequest) (*v1.LoginResponse, error) {
 	result, err := command.Send(ctx, s.commandBus, command.Login{
-		Identity: req.Identity,
-		Password: req.Password,
+		Identity:  req.Identity,
+		Password:  req.Password,
+		UserAgent: parseUserAgent(ctx),
+		IPAddress: parseIPAddress(ctx),
 	})
 	if err != nil {
 		return nil, err
@@ -492,9 +497,12 @@ func (s *API) GetSession(ctx context.Context, req *v1.GetSessionRequest) (*v1.Se
 	}
 
 	return &v1.Session{
-		Name:       formatSessionName(result.Session.UserID, result.Session.ID),
-		CreateTime: timestamppb.New(result.Session.CreateTime),
-		ExpireTime: timestamppb.New(result.Session.ExpireTime),
+		Name:           formatSessionName(result.Session.UserID, result.Session.ID),
+		UserAgent:      result.Session.UserAgent,
+		IpAddress:      result.Session.IPAddress,
+		CreateTime:     timestamppb.New(result.Session.CreateTime),
+		LastActiveTime: timestamppb.New(result.Session.LastActiveTime),
+		ExpireTime:     timestamppb.New(result.Session.ExpireTime),
 	}, nil
 }
 
@@ -527,9 +535,12 @@ func (s *API) ListSessions(ctx context.Context, req *v1.ListSessionsRequest) (*v
 	sessions := make([]*v1.Session, len(result.Sessions))
 	for i, session := range result.Sessions {
 		sessions[i] = &v1.Session{
-			Name:       formatSessionName(session.UserID, session.ID),
-			CreateTime: timestamppb.New(session.CreateTime),
-			ExpireTime: timestamppb.New(session.ExpireTime),
+			Name:           formatSessionName(session.UserID, session.ID),
+			UserAgent:      session.UserAgent,
+			IpAddress:      session.IPAddress,
+			CreateTime:     timestamppb.New(session.CreateTime),
+			LastActiveTime: timestamppb.New(session.LastActiveTime),
+			ExpireTime:     timestamppb.New(session.ExpireTime),
 		}
 	}
 
@@ -548,6 +559,8 @@ func (s *API) RefreshSession(ctx context.Context, req *v1.RefreshSessionRequest)
 		UserID:       userID,
 		SessionID:    sessionID,
 		RefreshToken: req.RefreshToken,
+		UserAgent:    parseUserAgent(ctx),
+		IPAddress:    parseIPAddress(ctx),
 	})
 	if err != nil {
 		return nil, err
@@ -649,4 +662,22 @@ func parseSessionName(name string) (string, string, error) {
 
 func formatSessionName(userID, sessionID string) string {
 	return resourcename.Sprint(sessionResourcePattern, userID, sessionID)
+}
+
+func parseUserAgent(ctx context.Context) string {
+	md, ok := metadata.FromServerContext(ctx)
+	if !ok {
+		return ""
+	}
+
+	return md.Get("x-client-user-agent")
+}
+
+func parseIPAddress(ctx context.Context) string {
+	md, ok := metadata.FromServerContext(ctx)
+	if !ok {
+		return ""
+	}
+
+	return md.Get("x-client-ip")
 }

@@ -38,7 +38,10 @@ func (q *sessionQuery) Find(ctx context.Context, sessionID vo.SessionID, scope q
 		SELECT
 			id,
 			user_id,
+			user_agent,
+			ip_address,
 			create_time,
+			last_active_time,
 			expire_time
 		FROM sessions
 		WHERE id = ?
@@ -79,7 +82,10 @@ func (q *sessionQuery) List(ctx context.Context, scope query.SessionScope) ([]co
 		SELECT
 			id,
 			user_id,
+			user_agent,
+			ip_address,
 			create_time,
+			last_active_time,
 			expire_time
 		FROM sessions
 		WHERE user_id = ?
@@ -136,25 +142,46 @@ func (q *sessionQuery) List(ctx context.Context, scope query.SessionScope) ([]co
 
 func scanQuerySession(scanner querySessionScanner) (common.SessionResult, error) {
 	var (
-		id         string
-		userID     string
-		createTime time.Time
-		expireTime time.Time
+		id             string
+		userID         string
+		userAgentRaw   sql.NullString
+		ipAddressRaw   sql.NullString
+		createTime     time.Time
+		lastActiveTime time.Time
+		expireTime     time.Time
 	)
 
 	if err := scanner.Scan(
 		&id,
 		&userID,
+		&userAgentRaw,
+		&ipAddressRaw,
 		&createTime,
+		&lastActiveTime,
 		&expireTime,
 	); err != nil {
 		return common.SessionResult{}, err
 	}
 
+	var userAgent *string
+	if userAgentRaw.Valid {
+		value := userAgentRaw.String
+		userAgent = &value
+	}
+
+	var ipAddress *string
+	if ipAddressRaw.Valid {
+		value := ipAddressRaw.String
+		ipAddress = &value
+	}
+
 	return common.SessionResult{
-		ID:         id,
-		UserID:     userID,
-		CreateTime: createTime,
-		ExpireTime: expireTime,
+		ID:             id,
+		UserID:         userID,
+		UserAgent:      userAgent,
+		IPAddress:      ipAddress,
+		CreateTime:     createTime,
+		LastActiveTime: lastActiveTime,
+		ExpireTime:     expireTime,
 	}, nil
 }

@@ -18,6 +18,7 @@ func NewGRPCServer(
 	errorMapper middleware.ErrorMapper,
 	authentication middleware.Authentication,
 	validation middleware.Validation,
+	clientInfo middleware.ClientInfo,
 ) *grpc.Server {
 	opts := []grpc.ServerOption{
 		grpc.Address(c.Grpc.Address),
@@ -28,6 +29,7 @@ func NewGRPCServer(
 			errorMapper.Middleware(),
 			authentication.Middleware(),
 			validation.Middleware(),
+			clientInfo.Middleware(),
 		),
 	}
 

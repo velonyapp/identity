@@ -19,4 +19,5 @@ var ProviderSet = wire.NewSet(
 	middleware.NewErrorMapper,
 	middleware.NewAuthentication,
 	middleware.NewValidation,
+	middleware.NewClientInfo,
 )

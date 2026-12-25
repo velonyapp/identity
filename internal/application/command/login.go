@@ -16,8 +16,10 @@ import (
 var ErrInvalidCredentials = errors.New("invalid credentials")
 
 type Login struct {
-	Identity string
-	Password string
+	Identity  string
+	Password  string
+	UserAgent string
+	IPAddress string
 }
 
 type LoginResult struct {
@@ -103,9 +105,21 @@ func (h *loginHandler) Handle(
 		return LoginResult{}, err
 	}
 
+	var userAgent *vo.UserAgent
+	if value, err := vo.NewUserAgent(cmd.UserAgent); err == nil {
+		userAgent = &value
+	}
+
+	var ipAddress *vo.IPAddress
+	if value, err := vo.NewIPAddress(cmd.IPAddress); err == nil {
+		ipAddress = &value
+	}
+
 	session := entity.NewSession(
 		user.ID(),
 		sessionTokenHash,
+		userAgent,
+		ipAddress,
 		h.c.RefreshToken.Ttl.AsDuration(),
 		now,
 	)

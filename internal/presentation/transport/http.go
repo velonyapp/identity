@@ -19,6 +19,7 @@ func NewHTTPServer(
 	errorMapper middleware.ErrorMapper,
 	authentication middleware.Authentication,
 	validation middleware.Validation,
+	clientInfo middleware.ClientInfo,
 ) *http.Server {
 	opts := []http.ServerOption{
 		http.Address(c.Http.Address),
@@ -29,6 +30,7 @@ func NewHTTPServer(
 			errorMapper.Middleware(),
 			authentication.Middleware(),
 			validation.Middleware(),
+			clientInfo.Middleware(),
 		),
 	}
 

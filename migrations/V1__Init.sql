@@ -68,18 +68,23 @@ CREATE TABLE local_auth_strategies (
 ) ENGINE = InnoDB;
 
 CREATE TABLE sessions (
-    id          CHAR(36) PRIMARY KEY,
-    user_id     CHAR(36) NOT NULL,
-    token_hash  BINARY(32) NOT NULL,
-    create_time TIMESTAMP(6) NOT NULL,
-    expire_time TIMESTAMP(6) NOT NULL,
-    revoke_time TIMESTAMP(6),
-    version     INT NOT NULL,
+    id               CHAR(36) PRIMARY KEY,
+    user_id          CHAR(36) NOT NULL,
+    token_hash       BINARY(32) NOT NULL,
+    user_agent       VARCHAR(512),
+    ip_address       VARCHAR(45),
+    create_time      TIMESTAMP(6) NOT NULL,
+    last_active_time TIMESTAMP(6) NOT NULL,
+    expire_time      TIMESTAMP(6) NOT NULL,
+    revoke_time      TIMESTAMP(6),
+    version          INT NOT NULL,
 
     CONSTRAINT fk_sessions_user_id
         FOREIGN KEY (user_id)
         REFERENCES users (id)
-        ON DELETE CASCADE
+        ON DELETE CASCADE,
+
+    INDEX idx_sessions_user_id_create_time_id (user_id, create_time, id)
 ) ENGINE = InnoDB;
 
 CREATE TABLE outbox_events (

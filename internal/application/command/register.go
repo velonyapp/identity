@@ -14,8 +14,10 @@ import (
 )
 
 type Register struct {
-	Username string
-	Password string
+	Username  string
+	Password  string
+	UserAgent string
+	IPAddress string
 }
 
 type RegisterResult struct {
@@ -101,9 +103,21 @@ func (h *registerHandler) Handle(
 		return RegisterResult{}, err
 	}
 
+	var userAgent *vo.UserAgent
+	if value, err := vo.NewUserAgent(cmd.UserAgent); err == nil {
+		userAgent = &value
+	}
+
+	var ipAddress *vo.IPAddress
+	if value, err := vo.NewIPAddress(cmd.IPAddress); err == nil {
+		ipAddress = &value
+	}
+
 	session := entity.NewSession(
 		user.ID(),
 		sessionTokenHash,
+		userAgent,
+		ipAddress,
 		h.c.RefreshToken.Ttl.AsDuration(),
 		now,
 	)

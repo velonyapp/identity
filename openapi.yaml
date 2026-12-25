@@ -614,10 +614,23 @@ components:
                 name:
                     type: string
                     description: "The resource name of the session.\r\n\r\n Format: `users/{user}/sessions/{session}`"
+                userAgent:
+                    readOnly: true
+                    type: string
+                    description: The user agent of the client associated with the session, if available.
+                ipAddress:
+                    readOnly: true
+                    type: string
+                    description: The IP address of the client associated with the session, if available.
                 createTime:
                     readOnly: true
                     type: string
                     description: The time when the session was created.
+                    format: date-time
+                lastActiveTime:
+                    readOnly: true
+                    type: string
+                    description: The time when the session was last active.
                     format: date-time
                 expireTime:
                     readOnly: true

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/velonyapp/identity/internal/application/common"
 	"github.com/velonyapp/identity/internal/application/port"
 	"github.com/velonyapp/identity/internal/domain/repo"
 	"github.com/velonyapp/identity/internal/domain/vo"
@@ -16,6 +17,8 @@ type RefreshSession struct {
 	UserID       string
 	SessionID    string
 	RefreshToken string
+	UserAgent    string
+	IPAddress    string
 }
 
 type RefreshSessionResult struct {
@@ -31,17 +34,20 @@ type RefreshSessionHandler Handler[RefreshSession, RefreshSessionResult]
 
 type refreshSessionHandler struct {
 	sessionRepo         repo.Session
+	unitOfWork          port.UnitOfWork
 	accessTokenManager  port.AccessTokenManager
 	sessionTokenManager port.SessionTokenManager
 }
 
 func NewRefreshSessionHandler(
 	sessionRepo repo.Session,
+	unitOfWork port.UnitOfWork,
 	accessTokenManager port.AccessTokenManager,
 	sessionTokenManager port.SessionTokenManager,
 ) RefreshSessionHandler {
 	return &refreshSessionHandler{
 		sessionRepo:         sessionRepo,
+		unitOfWork:          unitOfWork,
 		accessTokenManager:  accessTokenManager,
 		sessionTokenManager: sessionTokenManager,
 	}
@@ -70,12 +76,36 @@ func (h *refreshSessionHandler) Handle(
 		return RefreshSessionResult{}, ErrInvalidRefreshToken
 	}
 
-	if err := session.Validate(now); err != nil {
+	var userAgent *vo.UserAgent
+	if value, err := vo.NewUserAgent(cmd.UserAgent); err == nil {
+		userAgent = &value
+	}
+
+	var ipAddress *vo.IPAddress
+	if value, err := vo.NewIPAddress(cmd.IPAddress); err == nil {
+		ipAddress = &value
+	}
+
+	if err := session.Refresh(userAgent, ipAddress, now); err != nil {
 		return RefreshSessionResult{}, ErrInvalidRefreshToken
 	}
 
 	newAccessToken, accessTokenExpireTime, err := h.accessTokenManager.Generate(ctx, session.UserID(), session.ID())
 	if err != nil {
+		return RefreshSessionResult{}, err
+	}
+
+	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
+		if err := h.sessionRepo.Save(ctx, session); err != nil {
+			if errors.Is(err, repo.ErrSessionVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		return nil
+	}); err != nil {
 		return RefreshSessionResult{}, err
 	}
 

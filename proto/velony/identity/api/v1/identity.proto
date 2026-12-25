@@ -212,13 +212,28 @@ message Session {
     (google.api.field_behavior) = IDENTIFIER
   ];
 
+  // The user agent of the client associated with the session, if available.
+  optional string user_agent = 2 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  // The IP address of the client associated with the session, if available.
+  optional string ip_address = 3 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
   // The time when the session was created.
-  google.protobuf.Timestamp create_time = 2 [
+  google.protobuf.Timestamp create_time = 4 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  // The time when the session was last active.
+  google.protobuf.Timestamp last_active_time = 5 [
     (google.api.field_behavior) = OUTPUT_ONLY
   ];
 
   // The time when the session expires.
-  google.protobuf.Timestamp expire_time = 3 [
+  google.protobuf.Timestamp expire_time = 6 [
     (google.api.field_behavior) = OUTPUT_ONLY
   ];
 }

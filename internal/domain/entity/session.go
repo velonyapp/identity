@@ -13,12 +13,15 @@ var (
 )
 
 type Session struct {
-	id         vo.SessionID
-	userID     vo.UserID
-	tokenHash  vo.SessionTokenHash
-	createTime time.Time
-	expireTime time.Time
-	revokeTime *time.Time
+	id             vo.SessionID
+	userID         vo.UserID
+	tokenHash      vo.SessionTokenHash
+	userAgent      *vo.UserAgent
+	ipAddress      *vo.IPAddress
+	createTime     time.Time
+	lastActiveTime time.Time
+	expireTime     time.Time
+	revokeTime     *time.Time
 
 	version uint32
 	isNew   bool
@@ -28,40 +31,66 @@ type Session struct {
 func NewSession(
 	userID vo.UserID,
 	tokenHash vo.SessionTokenHash,
+	userAgent *vo.UserAgent,
+	ipAddress *vo.IPAddress,
 	ttl time.Duration,
 	now time.Time,
 ) *Session {
-	return &Session{
-		id:         vo.GenerateSessionID(),
-		userID:     userID,
-		tokenHash:  tokenHash,
-		createTime: now,
-		expireTime: now.Add(ttl),
+	s := &Session{
+		id:             vo.GenerateSessionID(),
+		userID:         userID,
+		tokenHash:      tokenHash,
+		createTime:     now,
+		lastActiveTime: now,
+		expireTime:     now.Add(ttl),
 
 		version: 0,
 		isNew:   true,
 		isDirty: true,
 	}
+
+	if userAgent != nil {
+		value := *userAgent
+		s.userAgent = &value
+	}
+	if ipAddress != nil {
+		value := *ipAddress
+		s.ipAddress = &value
+	}
+
+	return s
 }
 
 func ReconstituteSession(
 	id vo.SessionID,
 	userID vo.UserID,
 	tokenHash vo.SessionTokenHash,
+	userAgent *vo.UserAgent,
+	ipAddress *vo.IPAddress,
 	createTime time.Time,
+	lastActiveTime time.Time,
 	expireTime time.Time,
 	revokeTime *time.Time,
 	version uint32,
 ) *Session {
 	s := &Session{
-		id:         id,
-		userID:     userID,
-		tokenHash:  tokenHash,
-		createTime: createTime,
-		expireTime: expireTime,
-		version:    version,
+		id:             id,
+		userID:         userID,
+		tokenHash:      tokenHash,
+		createTime:     createTime,
+		lastActiveTime: lastActiveTime,
+		expireTime:     expireTime,
+		version:        version,
 	}
 
+	if userAgent != nil {
+		value := *userAgent
+		s.userAgent = &value
+	}
+	if ipAddress != nil {
+		value := *ipAddress
+		s.ipAddress = &value
+	}
 	if revokeTime != nil {
 		value := *revokeTime
 		s.revokeTime = &value
@@ -82,8 +111,30 @@ func (s *Session) TokenHash() vo.SessionTokenHash {
 	return s.tokenHash
 }
 
+func (s *Session) UserAgent() *vo.UserAgent {
+	if s.userAgent == nil {
+		return nil
+	}
+
+	value := *s.userAgent
+	return &value
+}
+
+func (s *Session) IPAddress() *vo.IPAddress {
+	if s.ipAddress == nil {
+		return nil
+	}
+
+	value := *s.ipAddress
+	return &value
+}
+
 func (s *Session) CreateTime() time.Time {
 	return s.createTime
+}
+
+func (s *Session) LastActiveTime() time.Time {
+	return s.lastActiveTime
 }
 
 func (s *Session) ExpireTime() time.Time {
@@ -99,6 +150,14 @@ func (s *Session) RevokeTime() *time.Time {
 	return &value
 }
 
+func (s *Session) HasUserAgent() bool {
+	return s.userAgent != nil
+}
+
+func (s *Session) HasIPAddress() bool {
+	return s.ipAddress != nil
+}
+
 func (s *Session) IsRevoked() bool {
 	return s.revokeTime != nil
 }
@@ -107,13 +166,29 @@ func (s *Session) IsExpired(now time.Time) bool {
 	return !now.Before(s.expireTime)
 }
 
-func (s *Session) Validate(now time.Time) error {
+func (s *Session) Refresh(
+	userAgent *vo.UserAgent,
+	ipAddress *vo.IPAddress,
+	now time.Time,
+) error {
 	if s.IsRevoked() {
 		return ErrSessionRevoked
 	}
 	if s.IsExpired(now) {
 		return ErrSessionExpired
 	}
+
+	if userAgent != nil {
+		value := *userAgent
+		s.userAgent = &value
+	}
+	if ipAddress != nil {
+		value := *ipAddress
+		s.ipAddress = &value
+	}
+	s.lastActiveTime = now
+
+	s.markDirty()
 
 	return nil
 }
