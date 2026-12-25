@@ -54,11 +54,11 @@ func NewErrorMapper() ErrorMapper {
 
 				// Application Command
 				case errors.Is(err, applicationcommand.ErrInvalidCredentials):
-					return reply, kerrors.Unauthorized(apiv1.ErrorReason_LOGIN_CREDENTIALS_INVALID.String(),
+					return reply, kerrors.Unauthorized("",
 						applicationcommand.ErrInvalidCredentials.Error(),
 					)
 				case errors.Is(err, applicationcommand.ErrInvalidRefreshToken):
-					return reply, kerrors.Unauthorized(apiv1.ErrorReason_REFRESH_TOKEN_INVALID.String(),
+					return reply, kerrors.Unauthorized("",
 						applicationcommand.ErrInvalidRefreshToken.Error(),
 					)
 
@@ -76,7 +76,7 @@ func NewErrorMapper() ErrorMapper {
 						applicationcommon.ErrAvatarAlreadyExists.Error(),
 					)
 				case errors.Is(err, applicationcommon.ErrRateLimitExceeded):
-					return reply, kerrors.New(429, apiv1.ErrorReason_RATE_LIMIT_EXCEEDED.String(),
+					return reply, kerrors.New(429, "",
 						applicationcommon.ErrRateLimitExceeded.Error(),
 					)
 				case errors.Is(err, applicationcommon.ErrVersionConflict):
@@ -92,11 +92,11 @@ func NewErrorMapper() ErrorMapper {
 						applicationcommon.ErrChangeRequestExpired.Error(),
 					)
 				case errors.Is(err, applicationcommon.ErrUserNotFound):
-					return reply, kerrors.NotFound(apiv1.ErrorReason_USER_NOT_FOUND.String(),
+					return reply, kerrors.NotFound("",
 						applicationcommon.ErrUserNotFound.Error(),
 					)
 				case errors.Is(err, applicationcommon.ErrSessionNotFound):
-					return reply, kerrors.NotFound(apiv1.ErrorReason_SESSION_NOT_FOUND.String(),
+					return reply, kerrors.NotFound("",
 						applicationcommon.ErrSessionNotFound.Error(),
 					)
 				case errors.Is(err, applicationcommon.ErrInvalidUsername):
@@ -104,7 +104,7 @@ func NewErrorMapper() ErrorMapper {
 						applicationcommon.ErrInvalidUsername.Error(),
 					)
 				case errors.Is(err, applicationcommon.ErrInvalidEmail):
-					return reply, kerrors.BadRequest(apiv1.ErrorReason_EMAIL_INVALID.String(),
+					return reply, kerrors.BadRequest("",
 						applicationcommon.ErrInvalidEmail.Error(),
 					)
 				case errors.Is(err, applicationcommon.ErrInvalidPassword):
