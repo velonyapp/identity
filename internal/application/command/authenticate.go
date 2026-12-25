@@ -45,6 +45,7 @@ type AuthenticateHandler Handler[Authenticate, AuthenticateResult]
 type authenticateHandler struct {
 	c                   *conf.Auth
 	userRepo            repo.User
+	authenticationRepo  repo.Authentication
 	sessionRepo         repo.Session
 	unitOfWork          port.UnitOfWork
 	oauthClient         port.OAuthClient
@@ -55,6 +56,7 @@ type authenticateHandler struct {
 func NewAuthenticateHandler(
 	c *conf.Auth,
 	userRepo repo.User,
+	authenticationRepo repo.Authentication,
 	sessionRepo repo.Session,
 	unitOfWork port.UnitOfWork,
 	oauthClient port.OAuthClient,
@@ -64,6 +66,7 @@ func NewAuthenticateHandler(
 	return &authenticateHandler{
 		c:                   c,
 		userRepo:            userRepo,
+		authenticationRepo:  authenticationRepo,
 		sessionRepo:         sessionRepo,
 		unitOfWork:          unitOfWork,
 		oauthClient:         oauthClient,
@@ -117,113 +120,113 @@ func (h *authenticateHandler) Handle(
 	if value, err := vo.NewUserAgent(cmd.UserAgent); err == nil {
 		userAgent = &value
 	}
-
 	var ipAddress *vo.IPAddress
 	if value, err := vo.NewIPAddress(cmd.IPAddress); err == nil {
 		ipAddress = &value
 	}
 
-	user, err := h.userRepo.FindByOAuth(ctx, identity.Provider, identity.Subject)
+	authentication, err := h.authenticationRepo.FindByOAuthSubject(ctx, identity.Provider, identity.Subject)
 	if err != nil {
 		return AuthenticateResult{}, err
 	}
-	if user != nil {
-		return h.createSession(ctx, user.ID(), sessionToken, sessionTokenHash, userAgent, ipAddress, now)
-	}
 
-	oauthStrategy, err := vo.NewOAuthAuthStrategy(identity.Provider, identity.Subject)
-	if err != nil {
-		return AuthenticateResult{}, common.ErrInvalidOAuthCode
-	}
-
-	for range maxUsernameGenerateAttempts {
-		username, err := generateRandomUsername()
+	if authentication == nil {
+		oauthStrategy, err := vo.NewOAuthStrategy(identity.Provider, identity.Subject)
 		if err != nil {
-			return AuthenticateResult{}, err
+			return AuthenticateResult{}, common.ErrInvalidOAuthCode
 		}
 
-		newUser := entity.NewUser(username, now)
-		if err := newUser.LinkOAuthAuthStrategy(oauthStrategy); err != nil {
-			return AuthenticateResult{}, err
-		}
+		for range maxUsernameGenerateAttempts {
+			b := make([]byte, 8)
+			if _, err := rand.Read(b); err != nil {
+				return AuthenticateResult{}, err
+			}
+			username, err := vo.NewUsername("user_" + hex.EncodeToString(b))
+			if err != nil {
+				return AuthenticateResult{}, err
+			}
 
-		session := entity.NewSession(
-			newUser.ID(),
-			sessionTokenHash,
-			userAgent,
-			ipAddress,
-			h.c.RefreshToken.Ttl.AsDuration(),
-			now,
-		)
+			newUser := entity.NewUser(username, now)
+			newAuthentication := entity.NewAuthenticationWithOAuthStrategy(newUser.ID(), oauthStrategy)
 
-		accessToken, accessTokenExpireTime, err := h.accessTokenManager.Generate(ctx, newUser.ID(), session.ID())
-		if err != nil {
-			return AuthenticateResult{}, err
-		}
+			session := entity.NewSession(
+				newUser.ID(),
+				sessionTokenHash,
+				userAgent,
+				ipAddress,
+				h.c.RefreshToken.Ttl.AsDuration(),
+				now,
+			)
 
-		err = h.unitOfWork.Do(ctx, func(ctx context.Context) error {
-			if err := h.userRepo.Save(ctx, newUser); err != nil {
-				if errors.Is(err, repo.ErrUserVersionConflict) {
-					return common.ErrVersionConflict
+			accessToken, accessTokenExpireTime, err := h.accessTokenManager.Generate(ctx, newUser.ID(), session.ID())
+			if err != nil {
+				return AuthenticateResult{}, err
+			}
+
+			err = h.unitOfWork.Do(ctx, func(ctx context.Context) error {
+				if err := h.userRepo.Save(ctx, newUser); err != nil {
+					if errors.Is(err, repo.ErrUserVersionConflict) {
+						return common.ErrVersionConflict
+					}
+
+					return err
 				}
 
-				return err
-			}
+				if err := h.authenticationRepo.Save(ctx, newAuthentication); err != nil {
+					if errors.Is(err, repo.ErrAuthenticationVersionConflict) {
+						return common.ErrVersionConflict
+					}
 
-			if err := h.sessionRepo.Save(ctx, session); err != nil {
-				if errors.Is(err, repo.ErrSessionVersionConflict) {
-					return common.ErrVersionConflict
+					return err
 				}
 
-				return err
+				if err := h.sessionRepo.Save(ctx, session); err != nil {
+					if errors.Is(err, repo.ErrSessionVersionConflict) {
+						return common.ErrVersionConflict
+					}
+
+					return err
+				}
+
+				return nil
+			})
+			if err == nil {
+				return AuthenticateResult{
+					UserID:                 newUser.ID().String(),
+					SessionID:              session.ID().String(),
+					AccessToken:            accessToken,
+					RefreshToken:           sessionToken.String(),
+					AccessTokenExpireTime:  accessTokenExpireTime,
+					RefreshTokenExpireTime: session.ExpireTime(),
+					NewUser:                true,
+				}, nil
 			}
 
-			return nil
-		})
-		if err == nil {
-			return AuthenticateResult{
-				UserID:                 newUser.ID().String(),
-				SessionID:              session.ID().String(),
-				AccessToken:            accessToken,
-				RefreshToken:           sessionToken.String(),
-				AccessTokenExpireTime:  accessTokenExpireTime,
-				RefreshTokenExpireTime: session.ExpireTime(),
-				NewUser:                true,
-			}, nil
-		}
-
-		if errors.Is(err, repo.ErrUsernameAlreadyExists) {
-			continue
-		}
-		if errors.Is(err, repo.ErrOAuthAccountAlreadyExists) {
-			existingUser, findErr := h.userRepo.FindByOAuth(ctx, identity.Provider, identity.Subject)
-			if findErr != nil {
-				return AuthenticateResult{}, findErr
+			if errors.Is(err, repo.ErrUsernameAlreadyExists) {
+				continue
 			}
-			if existingUser == nil {
-				return AuthenticateResult{}, common.ErrOAuthAccountAlreadyExists
+			if errors.Is(err, repo.ErrOAuthAccountAlreadyExists) {
+				authentication, err = h.authenticationRepo.FindByOAuthSubject(ctx, identity.Provider, identity.Subject)
+				if err != nil {
+					return AuthenticateResult{}, err
+				}
+				if authentication == nil {
+					return AuthenticateResult{}, common.ErrOAuthAccountAlreadyExists
+				}
+
+				break
 			}
 
-			return h.createSession(ctx, existingUser.ID(), sessionToken, sessionTokenHash, userAgent, ipAddress, now)
+			return AuthenticateResult{}, err
 		}
 
-		return AuthenticateResult{}, err
+		if authentication == nil {
+			return AuthenticateResult{}, common.ErrUsernameAlreadyExists
+		}
 	}
 
-	return AuthenticateResult{}, common.ErrUsernameAlreadyExists
-}
-
-func (h *authenticateHandler) createSession(
-	ctx context.Context,
-	userID vo.UserID,
-	sessionToken vo.SessionToken,
-	sessionTokenHash vo.SessionTokenHash,
-	userAgent *vo.UserAgent,
-	ipAddress *vo.IPAddress,
-	now time.Time,
-) (AuthenticateResult, error) {
 	session := entity.NewSession(
-		userID,
+		authentication.UserID(),
 		sessionTokenHash,
 		userAgent,
 		ipAddress,
@@ -231,7 +234,7 @@ func (h *authenticateHandler) createSession(
 		now,
 	)
 
-	accessToken, accessTokenExpireTime, err := h.accessTokenManager.Generate(ctx, userID, session.ID())
+	accessToken, accessTokenExpireTime, err := h.accessTokenManager.Generate(ctx, authentication.UserID(), session.ID())
 	if err != nil {
 		return AuthenticateResult{}, err
 	}
@@ -251,7 +254,7 @@ func (h *authenticateHandler) createSession(
 	}
 
 	return AuthenticateResult{
-		UserID:                 userID.String(),
+		UserID:                 authentication.UserID().String(),
 		SessionID:              session.ID().String(),
 		AccessToken:            accessToken,
 		RefreshToken:           sessionToken.String(),
@@ -259,13 +262,4 @@ func (h *authenticateHandler) createSession(
 		RefreshTokenExpireTime: session.ExpireTime(),
 		NewUser:                false,
 	}, nil
-}
-
-func generateRandomUsername() (vo.Username, error) {
-	b := make([]byte, 8)
-	if _, err := rand.Read(b); err != nil {
-		return vo.Username{}, err
-	}
-
-	return vo.NewUsername("user_" + hex.EncodeToString(b))
 }

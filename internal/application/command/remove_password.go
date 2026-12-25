@@ -27,20 +27,20 @@ func (RemovePassword) resultType() RemovePasswordResult {
 type RemovePasswordHandler Handler[RemovePassword, RemovePasswordResult]
 
 type removePasswordHandler struct {
-	userRepo        repo.User
-	unitOfWork      port.UnitOfWork
-	passwordManager port.PasswordManager
+	authenticationRepo repo.Authentication
+	unitOfWork         port.UnitOfWork
+	passwordManager    port.PasswordManager
 }
 
 func NewRemovePasswordHandler(
-	userRepo repo.User,
+	authenticationRepo repo.Authentication,
 	unitOfWork port.UnitOfWork,
 	passwordManager port.PasswordManager,
 ) RemovePasswordHandler {
 	return &removePasswordHandler{
-		userRepo:        userRepo,
-		unitOfWork:      unitOfWork,
-		passwordManager: passwordManager,
+		authenticationRepo: authenticationRepo,
+		unitOfWork:         unitOfWork,
+		passwordManager:    passwordManager,
 	}
 }
 
@@ -50,14 +50,14 @@ func (h *removePasswordHandler) Handle(
 ) (RemovePasswordResult, error) {
 	userID, _ := vo.NewUserID(cmd.UserID)
 
-	user, err := h.userRepo.FindByID(ctx, userID)
+	authentication, err := h.authenticationRepo.FindByUserID(ctx, userID)
 	if err != nil {
 		return RemovePasswordResult{}, err
 	}
-	if user == nil {
+	if authentication == nil {
 		return RemovePasswordResult{}, common.ErrUserNotFound
 	}
-	if !user.HasLocalAuthStrategy() {
+	if !authentication.HasLocalStrategy() {
 		return RemovePasswordResult{}, common.ErrPasswordNotSet
 	}
 
@@ -66,7 +66,7 @@ func (h *removePasswordHandler) Handle(
 		return RemovePasswordResult{}, common.ErrInvalidCurrentPassword
 	}
 
-	if err := h.passwordManager.Verify(ctx, currentPassword, user.LocalAuthStrategy().PasswordHash()); err != nil {
+	if err := h.passwordManager.Verify(ctx, currentPassword, authentication.LocalStrategy().PasswordHash()); err != nil {
 		if errors.Is(err, port.ErrPasswordMismatch) {
 			return RemovePasswordResult{}, common.ErrInvalidCurrentPassword
 		}
@@ -74,11 +74,11 @@ func (h *removePasswordHandler) Handle(
 		return RemovePasswordResult{}, err
 	}
 
-	if err := user.RemoveLocalAuthStrategy(); err != nil {
-		if errors.Is(err, entity.ErrLocalAuthStrategyNotSet) {
+	if err := authentication.RemoveLocalStrategy(); err != nil {
+		if errors.Is(err, entity.ErrLocalStrategyNotSet) {
 			return RemovePasswordResult{}, common.ErrPasswordNotSet
 		}
-		if errors.Is(err, entity.ErrCannotRemoveLastAuthStrategy) {
+		if errors.Is(err, entity.ErrCannotRemoveLastStrategy) {
 			return RemovePasswordResult{}, common.ErrCannotRemoveLastAuthStrategy
 		}
 
@@ -86,8 +86,8 @@ func (h *removePasswordHandler) Handle(
 	}
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
-		if err := h.userRepo.Save(ctx, user); err != nil {
-			if errors.Is(err, repo.ErrUserVersionConflict) {
+		if err := h.authenticationRepo.Save(ctx, authentication); err != nil {
+			if errors.Is(err, repo.ErrAuthenticationVersionConflict) {
 				return common.ErrVersionConflict
 			}
 
@@ -99,7 +99,7 @@ func (h *removePasswordHandler) Handle(
 		return RemovePasswordResult{}, err
 	}
 
-	oauthStrategies := user.OAuthAuthStrategies()
+	oauthStrategies := authentication.OAuthStrategies()
 	oauthProviders := make([]string, len(oauthStrategies))
 	for i, s := range oauthStrategies {
 		oauthProviders[i] = s.Provider().String()
@@ -107,8 +107,8 @@ func (h *removePasswordHandler) Handle(
 
 	return RemovePasswordResult{
 		Authentication: common.AuthenticationResult{
-			UserID:         user.ID().String(),
-			PasswordSet:    user.HasLocalAuthStrategy(),
+			UserID:         authentication.UserID().String(),
+			PasswordSet:    authentication.HasLocalStrategy(),
 			OAuthProviders: oauthProviders,
 		},
 	}, nil

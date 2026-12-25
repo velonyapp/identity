@@ -22,14 +22,14 @@ func (GetAuthentication) resultType() GetAuthenticationResult {
 type GetAuthenticationHandler Handler[GetAuthentication, GetAuthenticationResult]
 
 type getAuthenticationHandler struct {
-	userQuery User
+	authenticationQuery Authentication
 }
 
 func NewGetAuthenticationHandler(
-	userQuery User,
+	authenticationQuery Authentication,
 ) GetAuthenticationHandler {
 	return &getAuthenticationHandler{
-		userQuery: userQuery,
+		authenticationQuery: authenticationQuery,
 	}
 }
 
@@ -39,7 +39,11 @@ func (h *getAuthenticationHandler) Handle(
 ) (GetAuthenticationResult, error) {
 	userID, _ := vo.NewUserID(qry.UserID)
 
-	authentication, err := h.userQuery.FindAuthentication(ctx, userID)
+	authentication, err := h.authenticationQuery.Find(ctx,
+		AuthenticationScope{
+			UserID: userID,
+		},
+	)
 	if err != nil {
 		return GetAuthenticationResult{}, err
 	}

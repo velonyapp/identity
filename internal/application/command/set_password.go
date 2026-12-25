@@ -27,20 +27,20 @@ func (SetPassword) resultType() SetPasswordResult {
 type SetPasswordHandler Handler[SetPassword, SetPasswordResult]
 
 type setPasswordHandler struct {
-	userRepo        repo.User
-	unitOfWork      port.UnitOfWork
-	passwordManager port.PasswordManager
+	authenticationRepo repo.Authentication
+	unitOfWork         port.UnitOfWork
+	passwordManager    port.PasswordManager
 }
 
 func NewSetPasswordHandler(
-	userRepo repo.User,
+	authenticationRepo repo.Authentication,
 	unitOfWork port.UnitOfWork,
 	passwordManager port.PasswordManager,
 ) SetPasswordHandler {
 	return &setPasswordHandler{
-		userRepo:        userRepo,
-		unitOfWork:      unitOfWork,
-		passwordManager: passwordManager,
+		authenticationRepo: authenticationRepo,
+		unitOfWork:         unitOfWork,
+		passwordManager:    passwordManager,
 	}
 }
 
@@ -50,14 +50,14 @@ func (h *setPasswordHandler) Handle(
 ) (SetPasswordResult, error) {
 	userID, _ := vo.NewUserID(cmd.UserID)
 
-	user, err := h.userRepo.FindByID(ctx, userID)
+	authentication, err := h.authenticationRepo.FindByUserID(ctx, userID)
 	if err != nil {
 		return SetPasswordResult{}, err
 	}
-	if user == nil {
+	if authentication == nil {
 		return SetPasswordResult{}, common.ErrUserNotFound
 	}
-	if user.HasLocalAuthStrategy() {
+	if authentication.HasLocalStrategy() {
 		return SetPasswordResult{}, common.ErrPasswordAlreadySet
 	}
 
@@ -71,9 +71,9 @@ func (h *setPasswordHandler) Handle(
 		return SetPasswordResult{}, err
 	}
 
-	localAuthStrategy := vo.NewLocalAuthStrategy(passwordHash)
-	if err := user.SetLocalAuthStrategy(localAuthStrategy); err != nil {
-		if errors.Is(err, entity.ErrLocalAuthStrategyAlreadySet) {
+	localStrategy := vo.NewLocalStrategy(passwordHash)
+	if err := authentication.SetLocalStrategy(localStrategy); err != nil {
+		if errors.Is(err, entity.ErrLocalStrategyAlreadySet) {
 			return SetPasswordResult{}, common.ErrPasswordAlreadySet
 		}
 
@@ -81,8 +81,8 @@ func (h *setPasswordHandler) Handle(
 	}
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
-		if err := h.userRepo.Save(ctx, user); err != nil {
-			if errors.Is(err, repo.ErrUserVersionConflict) {
+		if err := h.authenticationRepo.Save(ctx, authentication); err != nil {
+			if errors.Is(err, repo.ErrAuthenticationVersionConflict) {
 				return common.ErrVersionConflict
 			}
 
@@ -94,7 +94,7 @@ func (h *setPasswordHandler) Handle(
 		return SetPasswordResult{}, err
 	}
 
-	oauthStrategies := user.OAuthAuthStrategies()
+	oauthStrategies := authentication.OAuthStrategies()
 	oauthProviders := make([]string, len(oauthStrategies))
 	for i, s := range oauthStrategies {
 		oauthProviders[i] = s.Provider().String()
@@ -102,8 +102,8 @@ func (h *setPasswordHandler) Handle(
 
 	return SetPasswordResult{
 		Authentication: common.AuthenticationResult{
-			UserID:         user.ID().String(),
-			PasswordSet:    user.HasLocalAuthStrategy(),
+			UserID:         authentication.UserID().String(),
+			PasswordSet:    authentication.HasLocalStrategy(),
 			OAuthProviders: oauthProviders,
 		},
 	}, nil

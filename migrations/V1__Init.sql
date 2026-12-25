@@ -57,27 +57,37 @@ CREATE TABLE avatar_change_requests (
     INDEX idx_avatar_change_requests_expire_time (expire_time)
 ) ENGINE = InnoDB;
 
-CREATE TABLE local_auth_strategies (
-    user_id       CHAR(36) PRIMARY KEY,
-    password_hash TEXT NOT NULL,
+CREATE TABLE authentications (
+    user_id CHAR(36) PRIMARY KEY,
+    version INT NOT NULL,
 
-    CONSTRAINT fk_local_auth_strategies_user_id
+    CONSTRAINT fk_authentications_user_id
         FOREIGN KEY (user_id)
         REFERENCES users (id)
         ON DELETE CASCADE
 ) ENGINE = InnoDB;
 
-CREATE TABLE oauth_auth_strategies (
+CREATE TABLE local_strategies (
+    user_id       CHAR(36) PRIMARY KEY,
+    password_hash TEXT NOT NULL,
+
+    CONSTRAINT fk_local_strategies_user_id
+        FOREIGN KEY (user_id)
+        REFERENCES authentications (user_id)
+        ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+CREATE TABLE oauth_strategies (
     user_id  CHAR(36) NOT NULL,
     provider VARCHAR(32) NOT NULL,
     subject  VARCHAR(255) NOT NULL,
 
     PRIMARY KEY (user_id, provider),
-    UNIQUE KEY uq_oauth_auth_strategies_provider_subject (provider, subject),
+    UNIQUE KEY uq_oauth_strategies_provider_subject (provider, subject),
 
-    CONSTRAINT fk_oauth_auth_strategies_user_id
+    CONSTRAINT fk_oauth_strategies_user_id
         FOREIGN KEY (user_id)
-        REFERENCES users (id)
+        REFERENCES authentications (user_id)
         ON DELETE CASCADE
 ) ENGINE = InnoDB;
 

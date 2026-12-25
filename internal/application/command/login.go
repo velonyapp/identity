@@ -40,6 +40,7 @@ type LoginHandler Handler[Login, LoginResult]
 type loginHandler struct {
 	c                   *conf.Auth
 	userRepo            repo.User
+	authenticationRepo  repo.Authentication
 	sessionRepo         repo.Session
 	unitOfWork          port.UnitOfWork
 	passwordManager     port.PasswordManager
@@ -50,6 +51,7 @@ type loginHandler struct {
 func NewLoginHandler(
 	c *conf.Auth,
 	userRepo repo.User,
+	authenticationRepo repo.Authentication,
 	sessionRepo repo.Session,
 	unitOfWork port.UnitOfWork,
 	passwordManager port.PasswordManager,
@@ -59,6 +61,7 @@ func NewLoginHandler(
 	return &loginHandler{
 		c:                   c,
 		userRepo:            userRepo,
+		authenticationRepo:  authenticationRepo,
 		sessionRepo:         sessionRepo,
 		unitOfWork:          unitOfWork,
 		passwordManager:     passwordManager,
@@ -86,13 +89,21 @@ func (h *loginHandler) Handle(
 			return LoginResult{}, err
 		}
 	}
-	if user == nil || !user.HasLocalAuthStrategy() {
+	if user == nil {
+		return LoginResult{}, ErrInvalidCredentials
+	}
+
+	authentication, err := h.authenticationRepo.FindByUserID(ctx, user.ID())
+	if err != nil {
+		return LoginResult{}, err
+	}
+	if authentication == nil || !authentication.HasLocalStrategy() {
 		return LoginResult{}, ErrInvalidCredentials
 	}
 
 	password, _ := vo.NewPassword(cmd.Password)
 
-	if err := h.passwordManager.Verify(ctx, password, user.LocalAuthStrategy().PasswordHash()); err != nil {
+	if err := h.passwordManager.Verify(ctx, password, authentication.LocalStrategy().PasswordHash()); err != nil {
 		return LoginResult{}, ErrInvalidCredentials
 	}
 

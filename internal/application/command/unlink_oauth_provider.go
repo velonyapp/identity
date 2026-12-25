@@ -27,17 +27,17 @@ func (UnlinkOAuthProvider) resultType() UnlinkOAuthProviderResult {
 type UnlinkOAuthProviderHandler Handler[UnlinkOAuthProvider, UnlinkOAuthProviderResult]
 
 type unlinkOAuthProviderHandler struct {
-	userRepo   repo.User
-	unitOfWork port.UnitOfWork
+	authenticationRepo repo.Authentication
+	unitOfWork         port.UnitOfWork
 }
 
 func NewUnlinkOAuthProviderHandler(
-	userRepo repo.User,
+	authenticationRepo repo.Authentication,
 	unitOfWork port.UnitOfWork,
 ) UnlinkOAuthProviderHandler {
 	return &unlinkOAuthProviderHandler{
-		userRepo:   userRepo,
-		unitOfWork: unitOfWork,
+		authenticationRepo: authenticationRepo,
+		unitOfWork:         unitOfWork,
 	}
 }
 
@@ -52,19 +52,19 @@ func (h *unlinkOAuthProviderHandler) Handle(
 		return UnlinkOAuthProviderResult{}, common.ErrInvalidOAuthProvider
 	}
 
-	user, err := h.userRepo.FindByID(ctx, userID)
+	authentication, err := h.authenticationRepo.FindByUserID(ctx, userID)
 	if err != nil {
 		return UnlinkOAuthProviderResult{}, err
 	}
-	if user == nil {
+	if authentication == nil {
 		return UnlinkOAuthProviderResult{}, common.ErrUserNotFound
 	}
 
-	if err := user.UnlinkOAuthAuthStrategy(provider); err != nil {
-		if errors.Is(err, entity.ErrOAuthAuthStrategyNotSet) {
+	if err := authentication.UnlinkOAuthStrategy(provider); err != nil {
+		if errors.Is(err, entity.ErrOAuthStrategyNotSet) {
 			return UnlinkOAuthProviderResult{}, common.ErrOAuthProviderNotLinked
 		}
-		if errors.Is(err, entity.ErrCannotRemoveLastAuthStrategy) {
+		if errors.Is(err, entity.ErrCannotRemoveLastStrategy) {
 			return UnlinkOAuthProviderResult{}, common.ErrCannotRemoveLastAuthStrategy
 		}
 
@@ -72,8 +72,8 @@ func (h *unlinkOAuthProviderHandler) Handle(
 	}
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
-		if err := h.userRepo.Save(ctx, user); err != nil {
-			if errors.Is(err, repo.ErrUserVersionConflict) {
+		if err := h.authenticationRepo.Save(ctx, authentication); err != nil {
+			if errors.Is(err, repo.ErrAuthenticationVersionConflict) {
 				return common.ErrVersionConflict
 			}
 
@@ -85,7 +85,7 @@ func (h *unlinkOAuthProviderHandler) Handle(
 		return UnlinkOAuthProviderResult{}, err
 	}
 
-	oauthStrategies := user.OAuthAuthStrategies()
+	oauthStrategies := authentication.OAuthStrategies()
 	oauthProviders := make([]string, len(oauthStrategies))
 	for i, s := range oauthStrategies {
 		oauthProviders[i] = s.Provider().String()
@@ -93,8 +93,8 @@ func (h *unlinkOAuthProviderHandler) Handle(
 
 	return UnlinkOAuthProviderResult{
 		Authentication: common.AuthenticationResult{
-			UserID:         user.ID().String(),
-			PasswordSet:    user.HasLocalAuthStrategy(),
+			UserID:         authentication.UserID().String(),
+			PasswordSet:    authentication.HasLocalStrategy(),
 			OAuthProviders: oauthProviders,
 		},
 	}, nil

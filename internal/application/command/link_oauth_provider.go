@@ -30,20 +30,20 @@ func (LinkOAuthProvider) resultType() LinkOAuthProviderResult {
 type LinkOAuthProviderHandler Handler[LinkOAuthProvider, LinkOAuthProviderResult]
 
 type linkOAuthProviderHandler struct {
-	userRepo    repo.User
-	unitOfWork  port.UnitOfWork
-	oauthClient port.OAuthClient
+	authenticationRepo repo.Authentication
+	unitOfWork         port.UnitOfWork
+	oauthClient        port.OAuthClient
 }
 
 func NewLinkOAuthProviderHandler(
-	userRepo repo.User,
+	authenticationRepo repo.Authentication,
 	unitOfWork port.UnitOfWork,
 	oauthClient port.OAuthClient,
 ) LinkOAuthProviderHandler {
 	return &linkOAuthProviderHandler{
-		userRepo:    userRepo,
-		unitOfWork:  unitOfWork,
-		oauthClient: oauthClient,
+		authenticationRepo: authenticationRepo,
+		unitOfWork:         unitOfWork,
+		oauthClient:        oauthClient,
 	}
 }
 
@@ -58,14 +58,14 @@ func (h *linkOAuthProviderHandler) Handle(
 		return LinkOAuthProviderResult{}, common.ErrInvalidOAuthProvider
 	}
 
-	user, err := h.userRepo.FindByID(ctx, userID)
+	authentication, err := h.authenticationRepo.FindByUserID(ctx, userID)
 	if err != nil {
 		return LinkOAuthProviderResult{}, err
 	}
-	if user == nil {
+	if authentication == nil {
 		return LinkOAuthProviderResult{}, common.ErrUserNotFound
 	}
-	if user.HasOAuthAuthStrategy(provider) {
+	if authentication.HasOAuthStrategy(provider) {
 		return LinkOAuthProviderResult{}, common.ErrOAuthProviderAlreadyLinked
 	}
 
@@ -90,13 +90,13 @@ func (h *linkOAuthProviderHandler) Handle(
 		return LinkOAuthProviderResult{}, err
 	}
 
-	oauthStrategy, err := vo.NewOAuthAuthStrategy(identity.Provider, identity.Subject)
+	oauthStrategy, err := vo.NewOAuthStrategy(identity.Provider, identity.Subject)
 	if err != nil {
 		return LinkOAuthProviderResult{}, common.ErrInvalidOAuthCode
 	}
 
-	if err := user.LinkOAuthAuthStrategy(oauthStrategy); err != nil {
-		if errors.Is(err, entity.ErrOAuthAuthStrategyAlreadySet) {
+	if err := authentication.LinkOAuthStrategy(oauthStrategy); err != nil {
+		if errors.Is(err, entity.ErrOAuthStrategyAlreadySet) {
 			return LinkOAuthProviderResult{}, common.ErrOAuthProviderAlreadyLinked
 		}
 
@@ -104,11 +104,11 @@ func (h *linkOAuthProviderHandler) Handle(
 	}
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
-		if err := h.userRepo.Save(ctx, user); err != nil {
+		if err := h.authenticationRepo.Save(ctx, authentication); err != nil {
 			if errors.Is(err, repo.ErrOAuthAccountAlreadyExists) {
 				return common.ErrOAuthAccountAlreadyExists
 			}
-			if errors.Is(err, repo.ErrUserVersionConflict) {
+			if errors.Is(err, repo.ErrAuthenticationVersionConflict) {
 				return common.ErrVersionConflict
 			}
 
@@ -120,7 +120,7 @@ func (h *linkOAuthProviderHandler) Handle(
 		return LinkOAuthProviderResult{}, err
 	}
 
-	oauthStrategies := user.OAuthAuthStrategies()
+	oauthStrategies := authentication.OAuthStrategies()
 	oauthProviders := make([]string, len(oauthStrategies))
 	for i, s := range oauthStrategies {
 		oauthProviders[i] = s.Provider().String()
@@ -128,8 +128,8 @@ func (h *linkOAuthProviderHandler) Handle(
 
 	return LinkOAuthProviderResult{
 		Authentication: common.AuthenticationResult{
-			UserID:         user.ID().String(),
-			PasswordSet:    user.HasLocalAuthStrategy(),
+			UserID:         authentication.UserID().String(),
+			PasswordSet:    authentication.HasLocalStrategy(),
 			OAuthProviders: oauthProviders,
 		},
 	}, nil

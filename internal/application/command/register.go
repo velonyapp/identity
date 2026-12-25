@@ -38,6 +38,7 @@ type RegisterHandler Handler[Register, RegisterResult]
 type registerHandler struct {
 	c                   *conf.Auth
 	userRepo            repo.User
+	authenticationRepo  repo.Authentication
 	sessionRepo         repo.Session
 	unitOfWork          port.UnitOfWork
 	passwordManager     port.PasswordManager
@@ -48,6 +49,7 @@ type registerHandler struct {
 func NewRegisterHandler(
 	c *conf.Auth,
 	userRepo repo.User,
+	authenticationRepo repo.Authentication,
 	sessionRepo repo.Session,
 	unitOfWork port.UnitOfWork,
 	passwordManager port.PasswordManager,
@@ -57,6 +59,7 @@ func NewRegisterHandler(
 	return &registerHandler{
 		c:                   c,
 		userRepo:            userRepo,
+		authenticationRepo:  authenticationRepo,
 		sessionRepo:         sessionRepo,
 		unitOfWork:          unitOfWork,
 		passwordManager:     passwordManager,
@@ -89,10 +92,10 @@ func (h *registerHandler) Handle(
 		now,
 	)
 
-	localAuthStrategy := vo.NewLocalAuthStrategy(passwordHash)
-	if err := user.SetLocalAuthStrategy(localAuthStrategy); err != nil {
-		return RegisterResult{}, err
-	}
+	authentication := entity.NewAuthenticationWithLocalStrategy(
+		user.ID(),
+		vo.NewLocalStrategy(passwordHash),
+	)
 
 	sessionToken, err := h.sessionTokenManager.Generate(ctx)
 	if err != nil {
@@ -134,6 +137,14 @@ func (h *registerHandler) Handle(
 				return common.ErrUsernameAlreadyExists
 			}
 			if errors.Is(err, repo.ErrUserVersionConflict) {
+				return common.ErrVersionConflict
+			}
+
+			return err
+		}
+
+		if err := h.authenticationRepo.Save(ctx, authentication); err != nil {
+			if errors.Is(err, repo.ErrAuthenticationVersionConflict) {
 				return common.ErrVersionConflict
 			}
 
