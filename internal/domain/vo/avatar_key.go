@@ -27,7 +27,7 @@ func NewAvatarKey(value string) (AvatarKey, error) {
 		if !(unicode.IsLetter(c) ||
 			unicode.IsNumber(c) ||
 			c == '-' || c == '_' || c == '.' || c == '/') {
-			return AvatarKey{}, ErrUsernameInvalidCharacter
+			return AvatarKey{}, ErrAvatarKeyInvalidCharacter
 		}
 	}
 
