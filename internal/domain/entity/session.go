@@ -120,7 +120,10 @@ func (s *Session) Validate(now time.Time) error {
 
 func (s *Session) Revoke(now time.Time) error {
 	if s.IsRevoked() {
-		return nil
+		return ErrSessionRevoked
+	}
+	if s.IsExpired(now) {
+		return ErrSessionExpired
 	}
 
 	s.revokeTime = &now

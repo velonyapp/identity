@@ -7,6 +7,7 @@ import (
 
 	"github.com/velonyapp/identity/internal/application/common"
 	"github.com/velonyapp/identity/internal/application/port"
+	"github.com/velonyapp/identity/internal/domain/entity"
 	"github.com/velonyapp/identity/internal/domain/repo"
 	"github.com/velonyapp/identity/internal/domain/vo"
 )
@@ -57,6 +58,10 @@ func (h *revokeSessionHandler) Handle(
 	}
 
 	if err := session.Revoke(now); err != nil {
+		if errors.Is(err, entity.ErrSessionRevoked) || errors.Is(err, entity.ErrSessionExpired) {
+			return RevokeSessionResult{}, nil
+		}
+
 		return RevokeSessionResult{}, err
 	}
 

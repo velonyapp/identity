@@ -7,11 +7,10 @@ import (
 
 	"github.com/velonyapp/identity/internal/application/common"
 	"github.com/velonyapp/identity/internal/application/port"
+	"github.com/velonyapp/identity/internal/domain/entity"
 	"github.com/velonyapp/identity/internal/domain/repo"
 	"github.com/velonyapp/identity/internal/domain/vo"
 )
-
-// TODO: figure out how to handle the error
 
 type Logout struct {
 	UserID    string
@@ -54,11 +53,15 @@ func (h *logoutHandler) Handle(
 	if err != nil {
 		return LogoutResult{}, err
 	}
-	if session == nil || !session.UserID().Equal(userID) || session.IsExpired(now) {
+	if session == nil || !session.UserID().Equal(userID) {
 		return LogoutResult{}, nil
 	}
 
 	if err := session.Revoke(now); err != nil {
+		if errors.Is(err, entity.ErrSessionRevoked) || errors.Is(err, entity.ErrSessionExpired) {
+			return LogoutResult{}, nil
+		}
+
 		return LogoutResult{}, err
 	}
 
