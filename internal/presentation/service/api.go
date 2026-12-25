@@ -908,6 +908,10 @@ func parseOAuthProvider(provider v1.OAuthProvider) string {
 	switch provider {
 	case v1.OAuthProvider_OAUTH_PROVIDER_GOOGLE:
 		return "google"
+	case v1.OAuthProvider_OAUTH_PROVIDER_APPLE:
+		return "apple"
+	case v1.OAuthProvider_OAUTH_PROVIDER_META:
+		return "meta"
 	default:
 		return ""
 	}
@@ -919,6 +923,10 @@ func toProtoAuthentication(auth common.AuthenticationResult) *v1.Authentication 
 		switch provider {
 		case "google":
 			oauthProviders = append(oauthProviders, v1.OAuthProvider_OAUTH_PROVIDER_GOOGLE)
+		case "apple":
+			oauthProviders = append(oauthProviders, v1.OAuthProvider_OAUTH_PROVIDER_APPLE)
+		case "meta":
+			oauthProviders = append(oauthProviders, v1.OAuthProvider_OAUTH_PROVIDER_META)
 		}
 	}
 

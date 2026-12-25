@@ -31,6 +31,10 @@ const (
 	OAuthProvider_OAUTH_PROVIDER_UNSPECIFIED OAuthProvider = 0
 	// Google OAuth 2.0.
 	OAuthProvider_OAUTH_PROVIDER_GOOGLE OAuthProvider = 1
+	// Apple OAuth 2.0.
+	OAuthProvider_OAUTH_PROVIDER_APPLE OAuthProvider = 2
+	// Meta OAuth 2.0.
+	OAuthProvider_OAUTH_PROVIDER_META OAuthProvider = 3
 )
 
 // Enum value maps for OAuthProvider.
@@ -38,10 +42,14 @@ var (
 	OAuthProvider_name = map[int32]string{
 		0: "OAUTH_PROVIDER_UNSPECIFIED",
 		1: "OAUTH_PROVIDER_GOOGLE",
+		2: "OAUTH_PROVIDER_APPLE",
+		3: "OAUTH_PROVIDER_META",
 	}
 	OAuthProvider_value = map[string]int32{
 		"OAUTH_PROVIDER_UNSPECIFIED": 0,
 		"OAUTH_PROVIDER_GOOGLE":      1,
+		"OAUTH_PROVIDER_APPLE":       2,
+		"OAUTH_PROVIDER_META":        3,
 	}
 )
 
@@ -2369,10 +2377,12 @@ const file_velony_identity_api_v1_identity_proto_rawDesc = "" +
 	"\x14RevokeSessionRequest\x122\n" +
 	"\x04name\x18\x01 \x01(\tB\x1e\xe0A\x02\xfaA\x18\n" +
 	"\x16api.velony.app/SessionR\x04name\"\x17\n" +
-	"\x15RevokeSessionResponse*J\n" +
+	"\x15RevokeSessionResponse*}\n" +
 	"\rOAuthProvider\x12\x1e\n" +
 	"\x1aOAUTH_PROVIDER_UNSPECIFIED\x10\x00\x12\x19\n" +
-	"\x15OAUTH_PROVIDER_GOOGLE\x10\x012\x93\x1e\n" +
+	"\x15OAUTH_PROVIDER_GOOGLE\x10\x01\x12\x18\n" +
+	"\x14OAUTH_PROVIDER_APPLE\x10\x02\x12\x17\n" +
+	"\x13OAUTH_PROVIDER_META\x10\x032\x93\x1e\n" +
 	"\x0fIdentityService\x12r\n" +
 	"\aGetUser\x12&.velony.identity.api.v1.GetUserRequest\x1a\x1c.velony.identity.api.v1.User\"!\xdaA\x04name\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/{name=users/*}\x12\x88\x01\n" +
 	"\rBatchGetUsers\x12,.velony.identity.api.v1.BatchGetUsersRequest\x1a-.velony.identity.api.v1.BatchGetUsersResponse\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/users:batchGet\x12\x80\x01\n" +

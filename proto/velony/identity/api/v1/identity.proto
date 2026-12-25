@@ -260,6 +260,12 @@ enum OAuthProvider {
 
   // Google OAuth 2.0.
   OAUTH_PROVIDER_GOOGLE = 1;
+
+  // Apple OAuth 2.0.
+  OAUTH_PROVIDER_APPLE = 2;
+
+  // Meta OAuth 2.0.
+  OAUTH_PROVIDER_META = 3;
 }
 
 message Authentication {

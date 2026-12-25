@@ -60,7 +60,53 @@ message Auth {
       ];
     }
 
+    message Apple {
+      string client_id = 1 [
+        (buf.validate.field).string.min_len = 1
+      ];
+
+      string team_id = 2 [
+        (buf.validate.field).string.min_len = 1
+      ];
+
+      string key_id = 3 [
+        (buf.validate.field).string.min_len = 1
+      ];
+
+      string private_key = 4 [
+        (buf.validate.field).string.min_len = 1
+      ];
+
+      repeated string allowed_redirect_uris = 5 [
+        (buf.validate.field).repeated = {
+          min_items: 1
+          unique: true
+          items: { string: { min_len: 1 } }
+        }
+      ];
+    }
+
+    message Meta {
+      string client_id = 1 [
+        (buf.validate.field).string.min_len = 1
+      ];
+
+      string client_secret = 2 [
+        (buf.validate.field).string.min_len = 1
+      ];
+
+      repeated string allowed_redirect_uris = 3 [
+        (buf.validate.field).repeated = {
+          min_items: 1
+          unique: true
+          items: { string: { min_len: 1 } }
+        }
+      ];
+    }
+
     Google google = 1;
+    Apple  apple  = 2;
+    Meta   meta   = 3;
   }
 
   AccessToken  access_token  = 1 [

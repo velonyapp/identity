@@ -63,7 +63,11 @@ func wireApp(confAuth *conf.Auth, confTransport *conf.Transport, data *conf.Data
 	setPasswordHandler := command.NewSetPasswordHandler(authentication, unitOfWork, passwordManager)
 	changePasswordHandler := command.NewChangePasswordHandler(authentication, unitOfWork, passwordManager)
 	removePasswordHandler := command.NewRemovePasswordHandler(authentication, unitOfWork, passwordManager)
-	oAuthClient := auth.NewOAuthClient(confAuth, logger)
+	oAuthClient, err := auth.NewOAuthClient(confAuth, logger)
+	if err != nil {
+		cleanup()
+		return nil, nil, err
+	}
 	linkOAuthProviderHandler := command.NewLinkOAuthProviderHandler(authentication, unitOfWork, oAuthClient)
 	unlinkOAuthProviderHandler := command.NewUnlinkOAuthProviderHandler(authentication, unitOfWork)
 	deleteUserHandler := command.NewDeleteUserHandler(user, unitOfWork)

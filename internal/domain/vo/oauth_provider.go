@@ -15,6 +15,8 @@ type OAuthProvider struct {
 
 var (
 	OAuthProviderGoogle = OAuthProvider{value: "google"}
+	OAuthProviderApple  = OAuthProvider{value: "apple"}
+	OAuthProviderMeta   = OAuthProvider{value: "meta"}
 )
 
 func NewOAuthProvider(value string) (OAuthProvider, error) {
@@ -23,6 +25,10 @@ func NewOAuthProvider(value string) (OAuthProvider, error) {
 	switch value {
 	case OAuthProviderGoogle.value:
 		return OAuthProviderGoogle, nil
+	case OAuthProviderApple.value:
+		return OAuthProviderApple, nil
+	case OAuthProviderMeta.value:
+		return OAuthProviderMeta, nil
 	default:
 		return OAuthProvider{}, ErrOAuthProviderInvalid
 	}
