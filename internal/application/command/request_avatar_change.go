@@ -30,7 +30,6 @@ type requestAvatarChangeHandler struct {
 	userRepo     repo.User
 	avatarRepo   repo.Avatar
 	unitOfWork   port.UnitOfWork
-	jobPublisher port.JobPublisher
 	assetService port.AssetService
 }
 
@@ -38,14 +37,12 @@ func NewRequestAvatarChangeHandler(
 	userRepo repo.User,
 	avatarRepo repo.Avatar,
 	unitOfWork port.UnitOfWork,
-	jobPublisher port.JobPublisher,
 	assetService port.AssetService,
 ) RequestAvatarChangeHandler {
 	return &requestAvatarChangeHandler{
 		userRepo:     userRepo,
 		avatarRepo:   avatarRepo,
 		unitOfWork:   unitOfWork,
-		jobPublisher: jobPublisher,
 		assetService: assetService,
 	}
 }

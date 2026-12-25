@@ -55,7 +55,7 @@ func wireApp(confAuth *conf.Auth, confTransport *conf.Transport, data *conf.Data
 		return nil, nil, err
 	}
 	assetService := asset.NewService(assetServiceClient, logger)
-	requestAvatarChangeHandler := command.NewRequestAvatarChangeHandler(user, avatar, unitOfWork, jobPublisher, assetService)
+	requestAvatarChangeHandler := command.NewRequestAvatarChangeHandler(user, avatar, unitOfWork, assetService)
 	confirmAvatarChangeHandler := command.NewConfirmAvatarChangeHandler(user, avatar, unitOfWork, jobPublisher)
 	removeAvatarHandler := command.NewRemoveAvatarHandler(user, avatar, unitOfWork, jobPublisher)
 	passwordManager := auth.NewPasswordManager(logger)
