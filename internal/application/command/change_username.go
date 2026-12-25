@@ -68,7 +68,28 @@ func (h *changeUsernameHandler) Handle(
 
 	if err := user.ChangeUsername(newUsername, common.UsernameChangeCooldown, now); err != nil {
 		if errors.Is(err, entity.ErrUsernameAlreadySet) {
-			return ChangeUsernameResult{}, common.ErrUsernameAlreadyExists
+			userResult := common.UserResult{
+				ID:         user.ID().String(),
+				Username:   user.Username().String(),
+				CreateTime: user.CreateTime(),
+			}
+			if user.HasEmail() {
+				value := user.Email().String()
+				userResult.Email = &value
+			}
+			if user.HasAvatar() {
+				avatar, err := h.avatarRepo.FindByID(ctx, *user.AvatarID())
+				if err != nil {
+					return ChangeUsernameResult{}, err
+				}
+
+				value := avatar.Key().String()
+				userResult.AvatarKey = &value
+			}
+
+			return ChangeUsernameResult{
+				User: userResult,
+			}, nil
 		}
 		if errors.Is(err, entity.ErrUsernameChangeRateLimitExceeded) {
 			return ChangeUsernameResult{}, common.ErrRateLimitExceeded

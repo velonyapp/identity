@@ -71,7 +71,19 @@ func (h *removeAvatarHandler) Handle(
 
 	if err := user.RemoveAvatar(); err != nil {
 		if errors.Is(err, entity.ErrAvatarNotSet) {
-			return RemoveAvatarResult{}, common.ErrAvatarNotSet
+			userResult := common.UserResult{
+				ID:         user.ID().String(),
+				Username:   user.Username().String(),
+				CreateTime: user.CreateTime(),
+			}
+			if user.HasEmail() {
+				value := user.Email().String()
+				userResult.Email = &value
+			}
+
+			return RemoveAvatarResult{
+				User: userResult,
+			}, nil
 		}
 
 		return RemoveAvatarResult{}, err

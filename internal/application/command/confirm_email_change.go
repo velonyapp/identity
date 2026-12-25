@@ -87,7 +87,28 @@ func (h *confirmEmailChangeHandler) Handle(
 			return ConfirmEmailChangeResult{}, common.ErrChangeRequestExpired
 		}
 		if errors.Is(err, entity.ErrEmailAlreadySet) {
-			return ConfirmEmailChangeResult{}, common.ErrEmailAlreadyExists
+			userResult := common.UserResult{
+				ID:         user.ID().String(),
+				Username:   user.Username().String(),
+				CreateTime: user.CreateTime(),
+			}
+			if user.HasEmail() {
+				value := user.Email().String()
+				userResult.Email = &value
+			}
+			if user.HasAvatar() {
+				avatar, err := h.avatarRepo.FindByID(ctx, *user.AvatarID())
+				if err != nil {
+					return ConfirmEmailChangeResult{}, err
+				}
+
+				value := avatar.Key().String()
+				userResult.AvatarKey = &value
+			}
+
+			return ConfirmEmailChangeResult{
+				User: userResult,
+			}, nil
 		}
 
 		return ConfirmEmailChangeResult{}, err

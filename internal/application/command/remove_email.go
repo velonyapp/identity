@@ -59,7 +59,15 @@ func (h *removeEmailHandler) Handle(
 
 	if err := user.RemoveEmail(now); err != nil {
 		if errors.Is(err, entity.ErrEmailNotSet) {
-			return RemoveEmailResult{}, common.ErrEmailNotSet
+			userResult := common.UserResult{
+				ID:         user.ID().String(),
+				Username:   user.Username().String(),
+				CreateTime: user.CreateTime(),
+			}
+
+			return RemoveEmailResult{
+				User: userResult,
+			}, nil
 		}
 
 		return RemoveEmailResult{}, err

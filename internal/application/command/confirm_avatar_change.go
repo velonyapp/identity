@@ -77,7 +77,28 @@ func (h *confirmAvatarChangeHandler) Handle(
 			return ConfirmAvatarChangeResult{}, common.ErrChangeRequestExpired
 		}
 		if errors.Is(err, entity.ErrAvatarAlreadySet) {
-			return ConfirmAvatarChangeResult{}, common.ErrAvatarAlreadyExists
+			userResult := common.UserResult{
+				ID:         user.ID().String(),
+				Username:   user.Username().String(),
+				CreateTime: user.CreateTime(),
+			}
+			if user.HasEmail() {
+				value := user.Email().String()
+				userResult.Email = &value
+			}
+			if user.HasAvatar() {
+				avatar, err := h.avatarRepo.FindByID(ctx, *user.AvatarID())
+				if err != nil {
+					return ConfirmAvatarChangeResult{}, err
+				}
+
+				value := avatar.Key().String()
+				userResult.AvatarKey = &value
+			}
+
+			return ConfirmAvatarChangeResult{
+				User: userResult,
+			}, nil
 		}
 
 		return ConfirmAvatarChangeResult{}, err
