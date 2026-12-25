@@ -8,6 +8,7 @@ import (
 	"github.com/velonyapp/identity/internal/application/common"
 	"github.com/velonyapp/identity/internal/application/job"
 	"github.com/velonyapp/identity/internal/application/port"
+	"github.com/velonyapp/identity/internal/domain/entity"
 	"github.com/velonyapp/identity/internal/domain/repo"
 	"github.com/velonyapp/identity/internal/domain/vo"
 )
@@ -69,6 +70,10 @@ func (h *removeAvatarHandler) Handle(
 	}
 
 	if err := user.RemoveAvatar(); err != nil {
+		if errors.Is(err, entity.ErrAvatarNotSet) {
+			return RemoveAvatarResult{}, common.ErrAvatarNotSet
+		}
+
 		return RemoveAvatarResult{}, err
 	}
 

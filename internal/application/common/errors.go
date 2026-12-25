@@ -5,7 +5,9 @@ import "errors"
 var (
 	ErrUsernameAlreadyExists = errors.New("username already exists")
 	ErrEmailAlreadyExists    = errors.New("email already exists")
+	ErrEmailNotSet           = errors.New("email not set")
 	ErrAvatarAlreadyExists   = errors.New("avatar already exists")
+	ErrAvatarNotSet          = errors.New("avatar not set")
 	ErrVersionConflict       = errors.New("version conflict")
 	ErrRateLimitExceeded     = errors.New("rate limit exceeded")
 	ErrChangeNotRequested    = errors.New("change not requested")

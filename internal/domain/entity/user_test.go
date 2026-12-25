@@ -6,8 +6,42 @@ import (
 	"testing"
 	"time"
 
+	"github.com/velonyapp/identity/internal/domain/event"
 	"github.com/velonyapp/identity/internal/domain/vo"
 )
+
+func TestNewUser(t *testing.T) {
+	now := time.Date(2026, time.November, 4, 0, 0, 0, 0, time.UTC)
+	username, _ := vo.NewUsername("original")
+
+	user := NewUser(username, now)
+
+	if !user.IsNew() || !user.IsDirty() {
+		t.Fatal("new user must be marked new and dirty")
+	}
+	if user.Version() != 0 {
+		t.Fatalf("expected version 0, got %d", user.Version())
+	}
+	if !user.CreateTime().Equal(now) {
+		t.Fatal("create time must match supplied time")
+	}
+
+	events := user.PullEvents()
+	if len(events) != 1 {
+		t.Fatalf("expected 1 event, got %d", len(events))
+	}
+	if _, ok := events[0].(event.UserCreated); !ok {
+		t.Fatalf("expected UserCreated event, got %T", events[0])
+	}
+	if len(user.PullEvents()) != 0 {
+		t.Fatal("PullEvents must clear recorded events")
+	}
+
+	user.MarkPersisted()
+	if user.IsNew() || user.IsDirty() {
+		t.Fatal("MarkPersisted must clear new and dirty flags")
+	}
+}
 
 func TestUserChangeCooldowns(t *testing.T) {
 	now := time.Date(2026, time.November, 4, 0, 0, 0, 0, time.UTC)
@@ -100,7 +134,7 @@ func TestUserChangeCooldowns(t *testing.T) {
 	}
 }
 
-func TestUserChangeCooldownsAreIndependent(t *testing.T) {
+func TestUserChangeCooldownsAndAlreadySetPrecedence(t *testing.T) {
 	now := time.Date(2026, time.November, 4, 0, 0, 0, 0, time.UTC)
 	username, _ := vo.NewUsername("original")
 	user := NewUser(username, now)
@@ -123,34 +157,264 @@ func TestUserChangeCooldownsAreIndependent(t *testing.T) {
 		t.Fatal("each action must maintain its own cooldown")
 	}
 
+	user.PullEvents()
+	user.MarkPersisted()
+
 	before := *user
-	if err := user.ChangeUsername(newUsername, time.Hour, now.Add(time.Second)); !errors.Is(err, ErrUsernameChangeRateLimitExceeded) {
-		t.Fatalf("expected username rate limit error for the same username, got %v", err)
+	if err := user.ChangeUsername(newUsername, time.Hour, now.Add(time.Second)); !errors.Is(err, ErrUsernameAlreadySet) {
+		t.Fatalf("expected %v during cooldown, got %v", ErrUsernameAlreadySet, err)
 	}
-	if err := user.ChangeUsername(newUsername, time.Hour, now.Add(time.Minute)); err != nil {
-		t.Fatal(err)
+	if err := user.ChangeUsername(newUsername, time.Hour, now.Add(time.Minute)); !errors.Is(err, ErrUsernameAlreadySet) {
+		t.Fatalf("expected %v after cooldown, got %v", ErrUsernameAlreadySet, err)
 	}
 	if !reflect.DeepEqual(before, *user) {
-		t.Fatal("unchanged username must not advance the cooldown or record an event")
+		t.Fatal("rejected username change must preserve user state")
 	}
 
 	if err := user.ConfirmEmailChange(now); err != nil {
 		t.Fatal(err)
 	}
-	if err := user.RequestEmailChange(email, token, 15*time.Minute, time.Minute, now.Add(time.Second)); !errors.Is(err, ErrEmailChangeRequestRateLimitExceeded) {
-		t.Fatalf("expected email rate limit error for the same email, got %v", err)
+	before = *user
+	if err := user.RequestEmailChange(email, token, 15*time.Minute, time.Minute, now.Add(time.Second)); !errors.Is(err, ErrEmailAlreadySet) {
+		t.Fatalf("expected %v during cooldown, got %v", ErrEmailAlreadySet, err)
 	}
 	if err := user.RequestEmailChange(email, token, 15*time.Minute, time.Minute, now.Add(2*time.Minute)); !errors.Is(err, ErrEmailAlreadySet) {
-		t.Fatalf("expected email already set after cooldown, got %v", err)
+		t.Fatalf("expected %v after cooldown, got %v", ErrEmailAlreadySet, err)
+	}
+	if !reflect.DeepEqual(before, *user) {
+		t.Fatal("rejected email change request must preserve user state")
 	}
 
 	if err := user.ConfirmAvatarChange(now); err != nil {
 		t.Fatal(err)
 	}
-	if err := user.RequestAvatarChange(*user.AvatarID(), 30*time.Second, time.Minute, now.Add(time.Second)); !errors.Is(err, ErrAvatarChangeRequestRateLimitExceeded) {
-		t.Fatalf("expected avatar rate limit error for the same avatar, got %v", err)
+	before = *user
+	if err := user.RequestAvatarChange(*user.AvatarID(), 30*time.Second, time.Minute, now.Add(time.Second)); !errors.Is(err, ErrAvatarAlreadySet) {
+		t.Fatalf("expected %v during cooldown, got %v", ErrAvatarAlreadySet, err)
 	}
 	if err := user.RequestAvatarChange(*user.AvatarID(), 30*time.Second, time.Minute, now.Add(3*time.Minute)); !errors.Is(err, ErrAvatarAlreadySet) {
-		t.Fatalf("expected avatar already set after cooldown, got %v", err)
+		t.Fatalf("expected %v after cooldown, got %v", ErrAvatarAlreadySet, err)
+	}
+	if !reflect.DeepEqual(before, *user) {
+		t.Fatal("rejected avatar change request must preserve user state")
+	}
+}
+
+func TestUserEmailLifecycle(t *testing.T) {
+	now := time.Date(2026, time.November, 4, 0, 0, 0, 0, time.UTC)
+	username, _ := vo.NewUsername("original")
+	email, _ := vo.NewEmail("user@example.com")
+	token, _ := vo.NewEmailChangeRequestToken("123456")
+
+	user := NewUser(username, now)
+	user.PullEvents()
+	user.MarkPersisted()
+
+	if err := user.ConfirmEmailChange(now); !errors.Is(err, ErrEmailChangeNotRequested) {
+		t.Fatalf("expected %v, got %v", ErrEmailChangeNotRequested, err)
+	}
+	if err := user.RemoveEmail(now); !errors.Is(err, ErrEmailNotSet) {
+		t.Fatalf("expected %v, got %v", ErrEmailNotSet, err)
+	}
+
+	if err := user.RequestEmailChange(email, token, 15*time.Minute, time.Minute, now); err != nil {
+		t.Fatal(err)
+	}
+	if err := user.ConfirmEmailChange(now.Add(15 * time.Minute)); !errors.Is(err, ErrEmailChangeRequestExpired) {
+		t.Fatalf("expected %v at expiry boundary, got %v", ErrEmailChangeRequestExpired, err)
+	}
+
+	if err := user.ConfirmEmailChange(now.Add(15*time.Minute - time.Nanosecond)); err != nil {
+		t.Fatal(err)
+	}
+	if !user.HasEmail() || !user.Email().Equal(email) {
+		t.Fatal("email must be updated after confirmation")
+	}
+	if user.HasEmailChangeRequest() {
+		t.Fatal("pending email change request must be cleared after confirmation")
+	}
+
+	events := user.PullEvents()
+	if len(events) != 1 {
+		t.Fatalf("expected 1 UserUpdated event, got %d", len(events))
+	}
+	if _, ok := events[0].(event.UserUpdated); !ok {
+		t.Fatalf("expected UserUpdated event, got %T", events[0])
+	}
+
+	// Reconstituted with a pending request matching the already-set email
+	req := vo.NewEmailChangeRequest(email, token, now.Add(30*time.Minute))
+	userWithSameReq := ReconstituteUser(
+		user.ID(),
+		user.Username(),
+		user.Email(),
+		user.AvatarID(),
+		user.CreateTime(),
+		user.DeleteTime(),
+		&req,
+		nil,
+		nil,
+		now,
+		now,
+		now,
+		user.Version(),
+	)
+	if err := userWithSameReq.ConfirmEmailChange(now); !errors.Is(err, ErrEmailAlreadySet) {
+		t.Fatalf("expected %v, got %v", ErrEmailAlreadySet, err)
+	}
+
+	if err := user.RemoveEmail(now); err != nil {
+		t.Fatal(err)
+	}
+	if user.HasEmail() {
+		t.Fatal("email must be cleared after removal")
+	}
+	if err := user.RemoveEmail(now); !errors.Is(err, ErrEmailNotSet) {
+		t.Fatalf("expected %v on second removal, got %v", ErrEmailNotSet, err)
+	}
+}
+
+func TestUserAvatarLifecycle(t *testing.T) {
+	now := time.Date(2026, time.November, 4, 0, 0, 0, 0, time.UTC)
+	username, _ := vo.NewUsername("original")
+	avatarID := vo.GenerateAvatarID()
+
+	user := NewUser(username, now)
+	user.PullEvents()
+	user.MarkPersisted()
+
+	if err := user.ConfirmAvatarChange(now); !errors.Is(err, ErrAvatarChangeNotRequested) {
+		t.Fatalf("expected %v, got %v", ErrAvatarChangeNotRequested, err)
+	}
+	if err := user.RemoveAvatar(); !errors.Is(err, ErrAvatarNotSet) {
+		t.Fatalf("expected %v, got %v", ErrAvatarNotSet, err)
+	}
+
+	if err := user.RequestAvatarChange(avatarID, 30*time.Second, time.Minute, now); err != nil {
+		t.Fatal(err)
+	}
+	if err := user.ConfirmAvatarChange(now.Add(30 * time.Second)); !errors.Is(err, ErrAvatarChangeRequestExpired) {
+		t.Fatalf("expected %v at expiry boundary, got %v", ErrAvatarChangeRequestExpired, err)
+	}
+
+	if err := user.ConfirmAvatarChange(now.Add(30*time.Second - time.Nanosecond)); err != nil {
+		t.Fatal(err)
+	}
+	if !user.HasAvatar() || !user.AvatarID().Equal(avatarID) {
+		t.Fatal("avatar must be updated after confirmation")
+	}
+	if user.HasAvatarChangeRequest() {
+		t.Fatal("pending avatar change request must be cleared after confirmation")
+	}
+
+	req := vo.NewAvatarChangeRequest(avatarID, now.Add(time.Minute))
+	userWithSameReq := ReconstituteUser(
+		user.ID(),
+		user.Username(),
+		user.Email(),
+		user.AvatarID(),
+		user.CreateTime(),
+		user.DeleteTime(),
+		nil,
+		&req,
+		nil,
+		now,
+		now,
+		now,
+		user.Version(),
+	)
+	if err := userWithSameReq.ConfirmAvatarChange(now); !errors.Is(err, ErrAvatarAlreadySet) {
+		t.Fatalf("expected %v, got %v", ErrAvatarAlreadySet, err)
+	}
+
+	if err := user.RemoveAvatar(); err != nil {
+		t.Fatal(err)
+	}
+	if user.HasAvatar() {
+		t.Fatal("avatar must be cleared after removal")
+	}
+	if err := user.RemoveAvatar(); !errors.Is(err, ErrAvatarNotSet) {
+		t.Fatalf("expected %v on second removal, got %v", ErrAvatarNotSet, err)
+	}
+}
+
+func TestUserLocalAuthStrategy(t *testing.T) {
+	now := time.Date(2026, time.November, 4, 0, 0, 0, 0, time.UTC)
+	username, _ := vo.NewUsername("original")
+	hash, _ := vo.NewPasswordHash([]byte("hashed-password"))
+	strategy := vo.NewLocalAuthStrategy(hash)
+
+	user := NewUser(username, now)
+
+	if err := user.RemoveLocalAuthStrategy(); !errors.Is(err, ErrLocalAuthStrategyNotSet) {
+		t.Fatalf("expected %v, got %v", ErrLocalAuthStrategyNotSet, err)
+	}
+	if err := user.ChangeLocalAuthStrategy(strategy); err != nil {
+		t.Fatal(err)
+	}
+	if !user.HasLocalAuthStrategy() || user.AuthStrategyCount() != 1 {
+		t.Fatal("local auth strategy must be set")
+	}
+	if err := user.RemoveLocalAuthStrategy(); !errors.Is(err, ErrCannotRemoveLastAuthStrategy) {
+		t.Fatalf("expected %v, got %v", ErrCannotRemoveLastAuthStrategy, err)
+	}
+}
+
+func TestUserDeleteBlocksAllMutations(t *testing.T) {
+	now := time.Date(2026, time.November, 4, 0, 0, 0, 0, time.UTC)
+	username, _ := vo.NewUsername("original")
+	newUsername, _ := vo.NewUsername("changed")
+	email, _ := vo.NewEmail("user@example.com")
+	token, _ := vo.NewEmailChangeRequestToken("123456")
+	hash, _ := vo.NewPasswordHash([]byte("hashed-password"))
+	strategy := vo.NewLocalAuthStrategy(hash)
+
+	user := NewUser(username, now)
+	user.PullEvents()
+	user.MarkPersisted()
+
+	if err := user.Delete(now); err != nil {
+		t.Fatal(err)
+	}
+	if !user.IsDeleted() || !user.DeleteTime().Equal(now) {
+		t.Fatal("user must be marked deleted with supplied time")
+	}
+
+	events := user.PullEvents()
+	if len(events) != 1 {
+		t.Fatalf("expected 1 UserDeleted event, got %d", len(events))
+	}
+	if _, ok := events[0].(event.UserDeleted); !ok {
+		t.Fatalf("expected UserDeleted event, got %T", events[0])
+	}
+
+	user.MarkPersisted()
+	before := *user
+
+	ops := []struct {
+		name string
+		fn   func() error
+	}{
+		{"Delete", func() error { return user.Delete(now) }},
+		{"ChangeUsername", func() error { return user.ChangeUsername(newUsername, time.Minute, now) }},
+		{"RequestEmailChange", func() error { return user.RequestEmailChange(email, token, time.Minute, time.Minute, now) }},
+		{"ConfirmEmailChange", func() error { return user.ConfirmEmailChange(now) }},
+		{"RemoveEmail", func() error { return user.RemoveEmail(now) }},
+		{"RequestAvatarChange", func() error { return user.RequestAvatarChange(vo.GenerateAvatarID(), time.Minute, time.Minute, now) }},
+		{"ConfirmAvatarChange", func() error { return user.ConfirmAvatarChange(now) }},
+		{"RemoveAvatar", func() error { return user.RemoveAvatar() }},
+		{"ChangeLocalAuthStrategy", func() error { return user.ChangeLocalAuthStrategy(strategy) }},
+		{"RemoveLocalAuthStrategy", func() error { return user.RemoveLocalAuthStrategy() }},
+	}
+
+	for _, op := range ops {
+		t.Run(op.name, func(t *testing.T) {
+			if err := op.fn(); !errors.Is(err, ErrUserDeleted) {
+				t.Fatalf("expected %v, got %v", ErrUserDeleted, err)
+			}
+			if !reflect.DeepEqual(before, *user) {
+				t.Fatal("deleted user state must not change")
+			}
+		})
 	}
 }

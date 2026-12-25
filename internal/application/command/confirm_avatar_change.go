@@ -76,6 +76,9 @@ func (h *confirmAvatarChangeHandler) Handle(
 		if errors.Is(err, entity.ErrAvatarChangeRequestExpired) {
 			return ConfirmAvatarChangeResult{}, common.ErrChangeRequestExpired
 		}
+		if errors.Is(err, entity.ErrAvatarAlreadySet) {
+			return ConfirmAvatarChangeResult{}, common.ErrAvatarAlreadyExists
+		}
 
 		return ConfirmAvatarChangeResult{}, err
 	}

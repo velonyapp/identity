@@ -13,10 +13,13 @@ var (
 	ErrUsernameChangeRateLimitExceeded      = errors.New("username change rate limit exceeded")
 	ErrEmailChangeRequestRateLimitExceeded  = errors.New("email change request rate limit exceeded")
 	ErrAvatarChangeRequestRateLimitExceeded = errors.New("avatar change request rate limit exceeded")
+	ErrUsernameAlreadySet                   = errors.New("username already set")
 	ErrEmailAlreadySet                      = errors.New("email already set")
+	ErrEmailNotSet                          = errors.New("email not set")
 	ErrEmailChangeNotRequested              = errors.New("email change not requested")
 	ErrEmailChangeRequestExpired            = errors.New("email change request expired")
 	ErrAvatarAlreadySet                     = errors.New("avatar already set")
+	ErrAvatarNotSet                         = errors.New("avatar not set")
 	ErrAvatarChangeNotRequested             = errors.New("avatar change not requested")
 	ErrAvatarChangeRequestExpired           = errors.New("avatar change request expired")
 	ErrLocalAuthStrategyNotSet              = errors.New("local authentication strategy not set")
@@ -249,11 +252,11 @@ func (u *User) ChangeUsername(newUsername vo.Username, cooldown time.Duration, n
 	if u.IsDeleted() {
 		return ErrUserDeleted
 	}
+	if newUsername.Equal(u.username) {
+		return ErrUsernameAlreadySet
+	}
 	if now.Before(u.nextUsernameChangeTime) {
 		return ErrUsernameChangeRateLimitExceeded
-	}
-	if newUsername.Equal(u.username) {
-		return nil
 	}
 
 	u.username = newUsername
@@ -278,11 +281,11 @@ func (u *User) RequestEmailChange(newEmail vo.Email, token vo.EmailChangeRequest
 	if u.IsDeleted() {
 		return ErrUserDeleted
 	}
-	if now.Before(u.nextEmailChangeRequestTime) {
-		return ErrEmailChangeRequestRateLimitExceeded
-	}
 	if u.HasEmail() && newEmail.Equal(*u.email) {
 		return ErrEmailAlreadySet
+	}
+	if now.Before(u.nextEmailChangeRequestTime) {
+		return ErrEmailChangeRequestRateLimitExceeded
 	}
 
 	value := vo.NewEmailChangeRequest(
@@ -309,7 +312,7 @@ func (u *User) ConfirmEmailChange(now time.Time) error {
 		return ErrEmailChangeRequestExpired
 	}
 	if u.HasEmail() && u.emailChangeRequest.Email().Equal(*u.email) {
-		return nil
+		return ErrEmailAlreadySet
 	}
 
 	value := u.emailChangeRequest.Email()
@@ -337,7 +340,7 @@ func (u *User) RemoveEmail(now time.Time) error {
 		return ErrUserDeleted
 	}
 	if !u.HasEmail() {
-		return nil
+		return ErrEmailNotSet
 	}
 
 	u.email = nil
@@ -361,11 +364,11 @@ func (u *User) RequestAvatarChange(newAvatarID vo.AvatarID, ttl time.Duration, c
 	if u.IsDeleted() {
 		return ErrUserDeleted
 	}
-	if now.Before(u.nextAvatarChangeRequestTime) {
-		return ErrAvatarChangeRequestRateLimitExceeded
-	}
 	if u.HasAvatar() && newAvatarID.Equal(*u.avatarID) {
 		return ErrAvatarAlreadySet
+	}
+	if now.Before(u.nextAvatarChangeRequestTime) {
+		return ErrAvatarChangeRequestRateLimitExceeded
 	}
 
 	value := vo.NewAvatarChangeRequest(
@@ -391,7 +394,7 @@ func (u *User) ConfirmAvatarChange(now time.Time) error {
 		return ErrAvatarChangeRequestExpired
 	}
 	if u.HasAvatar() && u.avatarChangeRequest.AvatarID().Equal(*u.avatarID) {
-		return nil
+		return ErrAvatarAlreadySet
 	}
 
 	value := u.avatarChangeRequest.AvatarID()
@@ -410,7 +413,7 @@ func (u *User) RemoveAvatar() error {
 	}
 
 	if !u.HasAvatar() {
-		return nil
+		return ErrAvatarNotSet
 	}
 
 	u.avatarID = nil
@@ -422,7 +425,7 @@ func (u *User) RemoveAvatar() error {
 
 func (u *User) Delete(now time.Time) error {
 	if u.IsDeleted() {
-		return nil
+		return ErrUserDeleted
 	}
 
 	u.deleteTime = &now

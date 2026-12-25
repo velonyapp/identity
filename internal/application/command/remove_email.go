@@ -7,6 +7,7 @@ import (
 
 	"github.com/velonyapp/identity/internal/application/common"
 	"github.com/velonyapp/identity/internal/application/port"
+	"github.com/velonyapp/identity/internal/domain/entity"
 	"github.com/velonyapp/identity/internal/domain/repo"
 	"github.com/velonyapp/identity/internal/domain/vo"
 )
@@ -57,6 +58,10 @@ func (h *removeEmailHandler) Handle(
 	}
 
 	if err := user.RemoveEmail(now); err != nil {
+		if errors.Is(err, entity.ErrEmailNotSet) {
+			return RemoveEmailResult{}, common.ErrEmailNotSet
+		}
+
 		return RemoveEmailResult{}, err
 	}
 

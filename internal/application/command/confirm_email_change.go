@@ -86,6 +86,9 @@ func (h *confirmEmailChangeHandler) Handle(
 		if errors.Is(err, entity.ErrEmailChangeRequestExpired) {
 			return ConfirmEmailChangeResult{}, common.ErrChangeRequestExpired
 		}
+		if errors.Is(err, entity.ErrEmailAlreadySet) {
+			return ConfirmEmailChangeResult{}, common.ErrEmailAlreadyExists
+		}
 
 		return ConfirmEmailChangeResult{}, err
 	}

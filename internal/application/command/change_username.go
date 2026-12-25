@@ -67,6 +67,9 @@ func (h *changeUsernameHandler) Handle(
 	}
 
 	if err := user.ChangeUsername(newUsername, common.UsernameChangeCooldown, now); err != nil {
+		if errors.Is(err, entity.ErrUsernameAlreadySet) {
+			return ChangeUsernameResult{}, common.ErrUsernameAlreadyExists
+		}
 		if errors.Is(err, entity.ErrUsernameChangeRateLimitExceeded) {
 			return ChangeUsernameResult{}, common.ErrRateLimitExceeded
 		}
