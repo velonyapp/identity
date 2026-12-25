@@ -107,22 +107,13 @@ func (s *Session) IsExpired(now time.Time) bool {
 	return !now.Before(s.expireTime)
 }
 
-func (s *Session) Refresh(
-	tokenHash vo.SessionTokenHash,
-	ttl time.Duration,
-	now time.Time,
-) error {
+func (s *Session) Validate(now time.Time) error {
 	if s.IsRevoked() {
 		return ErrSessionRevoked
 	}
 	if s.IsExpired(now) {
 		return ErrSessionExpired
 	}
-
-	s.tokenHash = tokenHash
-	s.expireTime = now.Add(ttl)
-
-	s.markDirty()
 
 	return nil
 }

@@ -16,10 +16,11 @@ func NewBus(
 	confirmAvatarChangeHandler ConfirmAvatarChangeHandler,
 	removeAvatarHandler RemoveAvatarHandler,
 	deleteUserHandler DeleteUserHandler,
-	registerUserHandler RegisterUserHandler,
-	loginUserHandler LoginUserHandler,
-	logoutUserHandler LogoutUserHandler,
-	refreshUserSessionHandler RefreshUserSessionHandler,
+	registerHandler RegisterHandler,
+	loginHandler LoginHandler,
+	logoutHandler LogoutHandler,
+	refreshSessionHandler RefreshSessionHandler,
+	revokeSessionHandler RevokeSessionHandler,
 ) *Bus {
 	bus := &Bus{}
 
@@ -31,10 +32,11 @@ func NewBus(
 	register(bus, confirmAvatarChangeHandler)
 	register(bus, removeAvatarHandler)
 	register(bus, deleteUserHandler)
-	register(bus, registerUserHandler)
-	register(bus, loginUserHandler)
-	register(bus, logoutUserHandler)
-	register(bus, refreshUserSessionHandler)
+	register(bus, registerHandler)
+	register(bus, loginHandler)
+	register(bus, logoutHandler)
+	register(bus, refreshSessionHandler)
+	register(bus, revokeSessionHandler)
 
 	return bus
 }

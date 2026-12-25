@@ -11,6 +11,7 @@ var (
 	ErrChangeNotRequested    = errors.New("change not requested")
 	ErrChangeRequestExpired  = errors.New("change request expired")
 	ErrUserNotFound          = errors.New("user not found")
+	ErrSessionNotFound       = errors.New("session not found")
 	ErrInvalidUsername       = errors.New("invalid username")
 	ErrInvalidEmail          = errors.New("invalid email")
 	ErrInvalidPassword       = errors.New("invalid password")

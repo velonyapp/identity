@@ -35,6 +35,10 @@ func NewErrorMapper() ErrorMapper {
 					return reply, kerrors.BadRequest("",
 						presentationservice.ErrInvalidUserResourceName.Error(),
 					)
+				case errors.Is(err, presentationservice.ErrInvalidSessionResourceName):
+					return reply, kerrors.BadRequest("",
+						presentationservice.ErrInvalidSessionResourceName.Error(),
+					)
 				case errors.Is(err, presentationservice.ErrInvalidUserBatchSize):
 					return reply, kerrors.BadRequest("",
 						presentationservice.ErrInvalidUserBatchSize.Error(),
@@ -90,6 +94,10 @@ func NewErrorMapper() ErrorMapper {
 				case errors.Is(err, applicationcommon.ErrUserNotFound):
 					return reply, kerrors.NotFound(apiv1.ErrorReason_USER_NOT_FOUND.String(),
 						applicationcommon.ErrUserNotFound.Error(),
+					)
+				case errors.Is(err, applicationcommon.ErrSessionNotFound):
+					return reply, kerrors.NotFound(apiv1.ErrorReason_SESSION_NOT_FOUND.String(),
+						applicationcommon.ErrSessionNotFound.Error(),
 					)
 				case errors.Is(err, applicationcommon.ErrInvalidUsername):
 					return reply, kerrors.BadRequest(apiv1.ErrorReason_USERNAME_INVALID.String(),

@@ -22,16 +22,19 @@ const OperationIdentityServiceBatchGetUsers = "/velony.identity.api.v1.IdentityS
 const OperationIdentityServiceChangeUserUsername = "/velony.identity.api.v1.IdentityService/ChangeUserUsername"
 const OperationIdentityServiceConfirmUserEmailChange = "/velony.identity.api.v1.IdentityService/ConfirmUserEmailChange"
 const OperationIdentityServiceDeleteUser = "/velony.identity.api.v1.IdentityService/DeleteUser"
+const OperationIdentityServiceGetSession = "/velony.identity.api.v1.IdentityService/GetSession"
 const OperationIdentityServiceGetUser = "/velony.identity.api.v1.IdentityService/GetUser"
-const OperationIdentityServiceLoginUser = "/velony.identity.api.v1.IdentityService/LoginUser"
-const OperationIdentityServiceLogoutUser = "/velony.identity.api.v1.IdentityService/LogoutUser"
+const OperationIdentityServiceListSessions = "/velony.identity.api.v1.IdentityService/ListSessions"
+const OperationIdentityServiceLogin = "/velony.identity.api.v1.IdentityService/Login"
+const OperationIdentityServiceLogout = "/velony.identity.api.v1.IdentityService/Logout"
 const OperationIdentityServiceLookupUsers = "/velony.identity.api.v1.IdentityService/LookupUsers"
-const OperationIdentityServiceRefreshUserSession = "/velony.identity.api.v1.IdentityService/RefreshUserSession"
-const OperationIdentityServiceRegisterUser = "/velony.identity.api.v1.IdentityService/RegisterUser"
+const OperationIdentityServiceRefreshSession = "/velony.identity.api.v1.IdentityService/RefreshSession"
+const OperationIdentityServiceRegister = "/velony.identity.api.v1.IdentityService/Register"
 const OperationIdentityServiceRemoveUserAvatar = "/velony.identity.api.v1.IdentityService/RemoveUserAvatar"
 const OperationIdentityServiceRemoveUserEmail = "/velony.identity.api.v1.IdentityService/RemoveUserEmail"
 const OperationIdentityServiceRequestUserAvatarChange = "/velony.identity.api.v1.IdentityService/RequestUserAvatarChange"
 const OperationIdentityServiceRequestUserEmailChange = "/velony.identity.api.v1.IdentityService/RequestUserEmailChange"
+const OperationIdentityServiceRevokeSession = "/velony.identity.api.v1.IdentityService/RevokeSession"
 
 type IdentityServiceHTTPServer interface {
 	// BatchGetUsers Retrieves multiple users by their resource names.
@@ -42,19 +45,23 @@ type IdentityServiceHTTPServer interface {
 	ConfirmUserEmailChange(context.Context, *ConfirmUserEmailChangeRequest) (*User, error)
 	// DeleteUser Deletes a user account.
 	DeleteUser(context.Context, *DeleteUserRequest) (*emptypb.Empty, error)
+	// GetSession Retrieves a session by resource name.
+	GetSession(context.Context, *GetSessionRequest) (*Session, error)
 	// GetUser Retrieves a user by resource name.
 	GetUser(context.Context, *GetUserRequest) (*User, error)
-	// LoginUser Authenticates a user using a username or email address and password.
-	LoginUser(context.Context, *LoginUserRequest) (*LoginUserResponse, error)
-	// LogoutUser Logs out a user by invalidating the current session.
-	LogoutUser(context.Context, *LogoutUserRequest) (*LogoutUserResponse, error)
+	// ListSessions Lists sessions for a user.
+	ListSessions(context.Context, *ListSessionsRequest) (*ListSessionsResponse, error)
+	// Login Authenticates a user using a username or email address and password, creating a new session.
+	Login(context.Context, *LoginRequest) (*LoginResponse, error)
+	// Logout Logs out the current user by revoking the active session.
+	Logout(context.Context, *LogoutRequest) (*LogoutResponse, error)
 	// LookupUsers Looks up multiple users by their resource names.
 	// Returns only users that exist, omitting those that are not found.
 	LookupUsers(context.Context, *LookupUsersRequest) (*LookupUsersResponse, error)
-	// RefreshUserSession Renews a user session using a refresh token.
-	RefreshUserSession(context.Context, *RefreshUserSessionRequest) (*RefreshUserSessionResponse, error)
-	// RegisterUser Registers a new user account and returns authentication tokens.
-	RegisterUser(context.Context, *RegisterUserRequest) (*RegisterUserResponse, error)
+	// RefreshSession Issues a new access token for a session using its refresh token.
+	RefreshSession(context.Context, *RefreshSessionRequest) (*RefreshSessionResponse, error)
+	// Register Registers a new user account, creates a session, and returns authentication tokens.
+	Register(context.Context, *RegisterRequest) (*RegisterResponse, error)
 	// RemoveUserAvatar Removes the avatar associated with a user.
 	RemoveUserAvatar(context.Context, *RemoveUserAvatarRequest) (*User, error)
 	// RemoveUserEmail Removes the email address associated with a user.
@@ -65,6 +72,8 @@ type IdentityServiceHTTPServer interface {
 	// RequestUserEmailChange Requests an email change for a user.
 	// Sends a verification email containing the token required to confirm the change.
 	RequestUserEmailChange(context.Context, *RequestUserEmailChangeRequest) (*RequestUserEmailChangeResponse, error)
+	// RevokeSession Revokes a session.
+	RevokeSession(context.Context, *RevokeSessionRequest) (*RevokeSessionResponse, error)
 }
 
 func RegisterIdentityServiceHTTPServer(s *http.Server, srv IdentityServiceHTTPServer) {
@@ -79,10 +88,13 @@ func RegisterIdentityServiceHTTPServer(s *http.Server, srv IdentityServiceHTTPSe
 	r.Handle("POST", "/v1/{name:users/[^/]+}:removeEmail", _IdentityService_RemoveUserEmail0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:users/[^/]+}:requestAvatarChange", _IdentityService_RequestUserAvatarChange0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:users/[^/]+}:removeAvatar", _IdentityService_RemoveUserAvatar0_HTTP_Handler(srv))
-	r.Handle("POST", "/v1/users:register", _IdentityService_RegisterUser0_HTTP_Handler(srv))
-	r.Handle("POST", "/v1/users:login", _IdentityService_LoginUser0_HTTP_Handler(srv))
-	r.Handle("POST", "/v1/users:logout", _IdentityService_LogoutUser0_HTTP_Handler(srv))
-	r.Handle("POST", "/v1/users:refreshSession", _IdentityService_RefreshUserSession0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1:register", _IdentityService_Register0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1:login", _IdentityService_Login0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1:logout", _IdentityService_Logout0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/{name:users/[^/]+/sessions/[^/]+}", _IdentityService_GetSession0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/{parent:users/[^/]+}/sessions", _IdentityService_ListSessions0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1/{name:users/[^/]+/sessions/[^/]+}:refresh", _IdentityService_RefreshSession0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1/{name:users/[^/]+/sessions/[^/]+}:revoke", _IdentityService_RevokeSession0_HTTP_Handler(srv))
 }
 
 func _IdentityService_GetUser0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
@@ -299,78 +311,147 @@ func _IdentityService_RemoveUserAvatar0_HTTP_Handler(srv IdentityServiceHTTPServ
 	}
 }
 
-func _IdentityService_RegisterUser0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
+func _IdentityService_Register0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in RegisterUserRequest
+		var in RegisterRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationIdentityServiceRegisterUser)
+		http.SetOperation(ctx, OperationIdentityServiceRegister)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.RegisterUser(ctx, req.(*RegisterUserRequest))
+			return srv.Register(ctx, req.(*RegisterRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*RegisterUserResponse)
+		reply := out.(*RegisterResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _IdentityService_LoginUser0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
+func _IdentityService_Login0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in LoginUserRequest
+		var in LoginRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationIdentityServiceLoginUser)
+		http.SetOperation(ctx, OperationIdentityServiceLogin)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.LoginUser(ctx, req.(*LoginUserRequest))
+			return srv.Login(ctx, req.(*LoginRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*LoginUserResponse)
+		reply := out.(*LoginResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _IdentityService_LogoutUser0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
+func _IdentityService_Logout0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in LogoutUserRequest
+		var in LogoutRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationIdentityServiceLogoutUser)
+		http.SetOperation(ctx, OperationIdentityServiceLogout)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.LogoutUser(ctx, req.(*LogoutUserRequest))
+			return srv.Logout(ctx, req.(*LogoutRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*LogoutUserResponse)
+		reply := out.(*LogoutResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _IdentityService_RefreshUserSession0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
+func _IdentityService_GetSession0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in RefreshUserSessionRequest
-		if err := ctx.Bind(&in); err != nil {
+		var in GetSessionRequest
+		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationIdentityServiceRefreshUserSession)
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationIdentityServiceGetSession)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.RefreshUserSession(ctx, req.(*RefreshUserSessionRequest))
+			return srv.GetSession(ctx, req.(*GetSessionRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*RefreshUserSessionResponse)
+		reply := out.(*Session)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _IdentityService_ListSessions0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ListSessionsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationIdentityServiceListSessions)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListSessions(ctx, req.(*ListSessionsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListSessionsResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _IdentityService_RefreshSession0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in RefreshSessionRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationIdentityServiceRefreshSession)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.RefreshSession(ctx, req.(*RefreshSessionRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*RefreshSessionResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _IdentityService_RevokeSession0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in RevokeSessionRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationIdentityServiceRevokeSession)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.RevokeSession(ctx, req.(*RevokeSessionRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*RevokeSessionResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -384,19 +465,23 @@ type IdentityServiceHTTPClient interface {
 	ConfirmUserEmailChange(ctx context.Context, req *ConfirmUserEmailChangeRequest, opts ...http.CallOption) (rsp *User, err error)
 	// DeleteUser Deletes a user account.
 	DeleteUser(ctx context.Context, req *DeleteUserRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	// GetSession Retrieves a session by resource name.
+	GetSession(ctx context.Context, req *GetSessionRequest, opts ...http.CallOption) (rsp *Session, err error)
 	// GetUser Retrieves a user by resource name.
 	GetUser(ctx context.Context, req *GetUserRequest, opts ...http.CallOption) (rsp *User, err error)
-	// LoginUser Authenticates a user using a username or email address and password.
-	LoginUser(ctx context.Context, req *LoginUserRequest, opts ...http.CallOption) (rsp *LoginUserResponse, err error)
-	// LogoutUser Logs out a user by invalidating the current session.
-	LogoutUser(ctx context.Context, req *LogoutUserRequest, opts ...http.CallOption) (rsp *LogoutUserResponse, err error)
+	// ListSessions Lists sessions for a user.
+	ListSessions(ctx context.Context, req *ListSessionsRequest, opts ...http.CallOption) (rsp *ListSessionsResponse, err error)
+	// Login Authenticates a user using a username or email address and password, creating a new session.
+	Login(ctx context.Context, req *LoginRequest, opts ...http.CallOption) (rsp *LoginResponse, err error)
+	// Logout Logs out the current user by revoking the active session.
+	Logout(ctx context.Context, req *LogoutRequest, opts ...http.CallOption) (rsp *LogoutResponse, err error)
 	// LookupUsers Looks up multiple users by their resource names.
 	// Returns only users that exist, omitting those that are not found.
 	LookupUsers(ctx context.Context, req *LookupUsersRequest, opts ...http.CallOption) (rsp *LookupUsersResponse, err error)
-	// RefreshUserSession Renews a user session using a refresh token.
-	RefreshUserSession(ctx context.Context, req *RefreshUserSessionRequest, opts ...http.CallOption) (rsp *RefreshUserSessionResponse, err error)
-	// RegisterUser Registers a new user account and returns authentication tokens.
-	RegisterUser(ctx context.Context, req *RegisterUserRequest, opts ...http.CallOption) (rsp *RegisterUserResponse, err error)
+	// RefreshSession Issues a new access token for a session using its refresh token.
+	RefreshSession(ctx context.Context, req *RefreshSessionRequest, opts ...http.CallOption) (rsp *RefreshSessionResponse, err error)
+	// Register Registers a new user account, creates a session, and returns authentication tokens.
+	Register(ctx context.Context, req *RegisterRequest, opts ...http.CallOption) (rsp *RegisterResponse, err error)
 	// RemoveUserAvatar Removes the avatar associated with a user.
 	RemoveUserAvatar(ctx context.Context, req *RemoveUserAvatarRequest, opts ...http.CallOption) (rsp *User, err error)
 	// RemoveUserEmail Removes the email address associated with a user.
@@ -407,6 +492,8 @@ type IdentityServiceHTTPClient interface {
 	// RequestUserEmailChange Requests an email change for a user.
 	// Sends a verification email containing the token required to confirm the change.
 	RequestUserEmailChange(ctx context.Context, req *RequestUserEmailChangeRequest, opts ...http.CallOption) (rsp *RequestUserEmailChangeResponse, err error)
+	// RevokeSession Revokes a session.
+	RevokeSession(ctx context.Context, req *RevokeSessionRequest, opts ...http.CallOption) (rsp *RevokeSessionResponse, err error)
 }
 
 type IdentityServiceHTTPClientImpl struct {
@@ -487,6 +574,23 @@ func (c *IdentityServiceHTTPClientImpl) DeleteUser(ctx context.Context, in *Dele
 	return &out, nil
 }
 
+// GetSession Retrieves a session by resource name.
+func (c *IdentityServiceHTTPClientImpl) GetSession(ctx context.Context, in *GetSessionRequest, opts ...http.CallOption) (*Session, error) {
+	var out Session
+	pattern := "/v1/{name=users/*/sessions/*}"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationIdentityServiceGetSession),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // GetUser Retrieves a user by resource name.
 func (c *IdentityServiceHTTPClientImpl) GetUser(ctx context.Context, in *GetUserRequest, opts ...http.CallOption) (*User, error) {
 	var out User
@@ -504,15 +608,32 @@ func (c *IdentityServiceHTTPClientImpl) GetUser(ctx context.Context, in *GetUser
 	return &out, nil
 }
 
-// LoginUser Authenticates a user using a username or email address and password.
-func (c *IdentityServiceHTTPClientImpl) LoginUser(ctx context.Context, in *LoginUserRequest, opts ...http.CallOption) (*LoginUserResponse, error) {
-	var out LoginUserResponse
-	pattern := "/v1/users:login"
+// ListSessions Lists sessions for a user.
+func (c *IdentityServiceHTTPClientImpl) ListSessions(ctx context.Context, in *ListSessionsRequest, opts ...http.CallOption) (*ListSessionsResponse, error) {
+	var out ListSessionsResponse
+	pattern := "/v1/{parent=users/*}/sessions"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationIdentityServiceListSessions),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Login Authenticates a user using a username or email address and password, creating a new session.
+func (c *IdentityServiceHTTPClientImpl) Login(ctx context.Context, in *LoginRequest, opts ...http.CallOption) (*LoginResponse, error) {
+	var out LoginResponse
+	pattern := "/v1:login"
 	path := http.BuildPath(pattern, in)
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
-		http.Operation(OperationIdentityServiceLoginUser),
+		http.Operation(OperationIdentityServiceLogin),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
@@ -522,15 +643,15 @@ func (c *IdentityServiceHTTPClientImpl) LoginUser(ctx context.Context, in *Login
 	return &out, nil
 }
 
-// LogoutUser Logs out a user by invalidating the current session.
-func (c *IdentityServiceHTTPClientImpl) LogoutUser(ctx context.Context, in *LogoutUserRequest, opts ...http.CallOption) (*LogoutUserResponse, error) {
-	var out LogoutUserResponse
-	pattern := "/v1/users:logout"
+// Logout Logs out the current user by revoking the active session.
+func (c *IdentityServiceHTTPClientImpl) Logout(ctx context.Context, in *LogoutRequest, opts ...http.CallOption) (*LogoutResponse, error) {
+	var out LogoutResponse
+	pattern := "/v1:logout"
 	path := http.BuildPath(pattern, in)
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
-		http.Operation(OperationIdentityServiceLogoutUser),
+		http.Operation(OperationIdentityServiceLogout),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
@@ -558,15 +679,15 @@ func (c *IdentityServiceHTTPClientImpl) LookupUsers(ctx context.Context, in *Loo
 	return &out, nil
 }
 
-// RefreshUserSession Renews a user session using a refresh token.
-func (c *IdentityServiceHTTPClientImpl) RefreshUserSession(ctx context.Context, in *RefreshUserSessionRequest, opts ...http.CallOption) (*RefreshUserSessionResponse, error) {
-	var out RefreshUserSessionResponse
-	pattern := "/v1/users:refreshSession"
+// RefreshSession Issues a new access token for a session using its refresh token.
+func (c *IdentityServiceHTTPClientImpl) RefreshSession(ctx context.Context, in *RefreshSessionRequest, opts ...http.CallOption) (*RefreshSessionResponse, error) {
+	var out RefreshSessionResponse
+	pattern := "/v1/{name=users/*/sessions/*}:refresh"
 	path := http.BuildPath(pattern, in)
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
-		http.Operation(OperationIdentityServiceRefreshUserSession),
+		http.Operation(OperationIdentityServiceRefreshSession),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
@@ -576,15 +697,15 @@ func (c *IdentityServiceHTTPClientImpl) RefreshUserSession(ctx context.Context, 
 	return &out, nil
 }
 
-// RegisterUser Registers a new user account and returns authentication tokens.
-func (c *IdentityServiceHTTPClientImpl) RegisterUser(ctx context.Context, in *RegisterUserRequest, opts ...http.CallOption) (*RegisterUserResponse, error) {
-	var out RegisterUserResponse
-	pattern := "/v1/users:register"
+// Register Registers a new user account, creates a session, and returns authentication tokens.
+func (c *IdentityServiceHTTPClientImpl) Register(ctx context.Context, in *RegisterRequest, opts ...http.CallOption) (*RegisterResponse, error) {
+	var out RegisterResponse
+	pattern := "/v1:register"
 	path := http.BuildPath(pattern, in)
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
-		http.Operation(OperationIdentityServiceRegisterUser),
+		http.Operation(OperationIdentityServiceRegister),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
@@ -659,6 +780,24 @@ func (c *IdentityServiceHTTPClientImpl) RequestUserEmailChange(ctx context.Conte
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
 		http.Operation(OperationIdentityServiceRequestUserEmailChange),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RevokeSession Revokes a session.
+func (c *IdentityServiceHTTPClientImpl) RevokeSession(ctx context.Context, in *RevokeSessionRequest, opts ...http.CallOption) (*RevokeSessionResponse, error) {
+	var out RevokeSessionResponse
+	pattern := "/v1/{name=users/*/sessions/*}:revoke"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationIdentityServiceRevokeSession),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)

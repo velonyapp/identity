@@ -76,8 +76,6 @@ CREATE TABLE sessions (
     revoke_time TIMESTAMP(6),
     version     INT NOT NULL,
 
-    UNIQUE KEY uq_sessions_token_hash (token_hash),
-
     CONSTRAINT fk_sessions_user_id
         FOREIGN KEY (user_id)
         REFERENCES users (id)

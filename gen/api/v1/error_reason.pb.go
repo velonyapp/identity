@@ -40,6 +40,7 @@ const (
 	ErrorReason_CHANGE_REQUEST_EXPIRED    ErrorReason = 13
 	ErrorReason_REQUEST_TOKEN_INVALID     ErrorReason = 14
 	ErrorReason_VERSION_CONFLICT          ErrorReason = 15
+	ErrorReason_SESSION_NOT_FOUND         ErrorReason = 16
 )
 
 // Enum value maps for ErrorReason.
@@ -61,6 +62,7 @@ var (
 		13: "CHANGE_REQUEST_EXPIRED",
 		14: "REQUEST_TOKEN_INVALID",
 		15: "VERSION_CONFLICT",
+		16: "SESSION_NOT_FOUND",
 	}
 	ErrorReason_value = map[string]int32{
 		"ERROR_REASON_UNSPECIFIED":  0,
@@ -79,6 +81,7 @@ var (
 		"CHANGE_REQUEST_EXPIRED":    13,
 		"REQUEST_TOKEN_INVALID":     14,
 		"VERSION_CONFLICT":          15,
+		"SESSION_NOT_FOUND":         16,
 	}
 )
 
@@ -113,7 +116,7 @@ var File_velony_identity_api_v1_error_reason_proto protoreflect.FileDescriptor
 
 const file_velony_identity_api_v1_error_reason_proto_rawDesc = "" +
 	"\n" +
-	")velony/identity/api/v1/error_reason.proto\x12\x16velony.identity.api.v1*\x9d\x03\n" +
+	")velony/identity/api/v1/error_reason.proto\x12\x16velony.identity.api.v1*\xb4\x03\n" +
 	"\vErrorReason\x12\x1c\n" +
 	"\x18ERROR_REASON_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17USERNAME_ALREADY_EXISTS\x10\x01\x12\x18\n" +
@@ -131,7 +134,8 @@ const file_velony_identity_api_v1_error_reason_proto_rawDesc = "" +
 	"\x14CHANGE_NOT_REQUESTED\x10\f\x12\x1a\n" +
 	"\x16CHANGE_REQUEST_EXPIRED\x10\r\x12\x19\n" +
 	"\x15REQUEST_TOKEN_INVALID\x10\x0e\x12\x14\n" +
-	"\x10VERSION_CONFLICT\x10\x0fB0Z.github.com/velonyapp/identity/gen/api/v1;apiv1b\x06proto3"
+	"\x10VERSION_CONFLICT\x10\x0f\x12\x15\n" +
+	"\x11SESSION_NOT_FOUND\x10\x10B0Z.github.com/velonyapp/identity/gen/api/v1;apiv1b\x06proto3"
 
 var (
 	file_velony_identity_api_v1_error_reason_proto_rawDescOnce sync.Once

@@ -7,59 +7,59 @@ import (
 
 	"github.com/velonyapp/identity/internal/application/common"
 	"github.com/velonyapp/identity/internal/application/port"
-	"github.com/velonyapp/identity/internal/conf"
 	"github.com/velonyapp/identity/internal/domain/repo"
 	"github.com/velonyapp/identity/internal/domain/vo"
 )
 
-type LogoutUser struct {
+// TODO: figure out how to handle the error
+
+type Logout struct {
+	UserID    string
 	SessionID string
 }
 
-type LogoutUserResult struct{}
+type LogoutResult struct{}
 
-func (LogoutUser) resultType() LogoutUserResult {
-	return LogoutUserResult{}
+func (Logout) resultType() LogoutResult {
+	return LogoutResult{}
 }
 
-type LogoutUserHandler Handler[LogoutUser, LogoutUserResult]
+type LogoutHandler Handler[Logout, LogoutResult]
 
-type logoutUserHandler struct {
-	c           *conf.Auth
+type logoutHandler struct {
 	sessionRepo repo.Session
 	unitOfWork  port.UnitOfWork
 }
 
-func NewLogoutUserHandler(
-	c *conf.Auth,
+func NewLogoutHandler(
 	sessionRepo repo.Session,
 	unitOfWork port.UnitOfWork,
-) LogoutUserHandler {
-	return &logoutUserHandler{
-		c:           c,
+) LogoutHandler {
+	return &logoutHandler{
 		sessionRepo: sessionRepo,
 		unitOfWork:  unitOfWork,
 	}
 }
 
-func (h *logoutUserHandler) Handle(
+func (h *logoutHandler) Handle(
 	ctx context.Context,
-	cmd LogoutUser,
-) (LogoutUserResult, error) {
+	cmd Logout,
+) (LogoutResult, error) {
 	now := time.Now().UTC()
 
+	userID, _ := vo.NewUserID(cmd.UserID)
 	sessionID, _ := vo.NewSessionID(cmd.SessionID)
 
 	session, err := h.sessionRepo.FindByID(ctx, sessionID)
 	if err != nil {
-		return LogoutUserResult{}, err
+		return LogoutResult{}, err
 	}
-	if session == nil {
-		return LogoutUserResult{}, nil
+	if session == nil || !session.UserID().Equal(userID) || session.IsExpired(now) {
+		return LogoutResult{}, nil
 	}
 
 	if err := session.Revoke(now); err != nil {
-		return LogoutUserResult{}, err
+		return LogoutResult{}, err
 	}
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
@@ -73,8 +73,8 @@ func (h *logoutUserHandler) Handle(
 
 		return nil
 	}); err != nil {
-		return LogoutUserResult{}, err
+		return LogoutResult{}, err
 	}
 
-	return LogoutUserResult{}, nil
+	return LogoutResult{}, nil
 }

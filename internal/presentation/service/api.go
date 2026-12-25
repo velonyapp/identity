@@ -16,16 +16,18 @@ import (
 )
 
 var (
-	ErrInvalidUserResourceName = errors.New("invalid user resource name")
-	ErrInvalidUserBatchSize    = errors.New("cannot fetch more than 100 users at once")
+	ErrInvalidUserResourceName    = errors.New("invalid user resource name")
+	ErrInvalidUserBatchSize       = errors.New("cannot fetch more than 100 users at once")
+	ErrInvalidSessionResourceName = errors.New("invalid session resource name")
 
 	ErrUnauthenticated = errors.New("unauthenticated")
 	ErrForbidden       = errors.New("unauthorized")
 )
 
 const (
-	userResourcePattern  = "users/{user}"
-	userMaximumBatchSize = 100
+	userResourcePattern    = "users/{user}"
+	userMaximumBatchSize   = 100
+	sessionResourcePattern = "users/{user}/sessions/{session}"
 )
 
 type API struct {
@@ -405,8 +407,8 @@ func (s *API) RemoveUserAvatar(ctx context.Context, req *v1.RemoveUserAvatarRequ
 	}, nil
 }
 
-func (s *API) RegisterUser(ctx context.Context, req *v1.RegisterUserRequest) (*v1.RegisterUserResponse, error) {
-	result, err := command.Send(ctx, s.commandBus, command.RegisterUser{
+func (s *API) Register(ctx context.Context, req *v1.RegisterRequest) (*v1.RegisterResponse, error) {
+	result, err := command.Send(ctx, s.commandBus, command.Register{
 		Username: req.Username,
 		Password: req.Password,
 	})
@@ -414,7 +416,8 @@ func (s *API) RegisterUser(ctx context.Context, req *v1.RegisterUserRequest) (*v
 		return nil, err
 	}
 
-	return &v1.RegisterUserResponse{
+	return &v1.RegisterResponse{
+		Session:                formatSessionName(result.UserID, result.SessionID),
 		AccessToken:            result.AccessToken,
 		RefreshToken:           result.RefreshToken,
 		AccessTokenExpireTime:  timestamppb.New(result.AccessTokenExpireTime),
@@ -422,8 +425,8 @@ func (s *API) RegisterUser(ctx context.Context, req *v1.RegisterUserRequest) (*v
 	}, nil
 }
 
-func (s *API) LoginUser(ctx context.Context, req *v1.LoginUserRequest) (*v1.LoginUserResponse, error) {
-	result, err := command.Send(ctx, s.commandBus, command.LoginUser{
+func (s *API) Login(ctx context.Context, req *v1.LoginRequest) (*v1.LoginResponse, error) {
+	result, err := command.Send(ctx, s.commandBus, command.Login{
 		Identity: req.Identity,
 		Password: req.Password,
 	})
@@ -431,7 +434,8 @@ func (s *API) LoginUser(ctx context.Context, req *v1.LoginUserRequest) (*v1.Logi
 		return nil, err
 	}
 
-	return &v1.LoginUserResponse{
+	return &v1.LoginResponse{
+		Session:                formatSessionName(result.UserID, result.SessionID),
 		AccessToken:            result.AccessToken,
 		RefreshToken:           result.RefreshToken,
 		AccessTokenExpireTime:  timestamppb.New(result.AccessTokenExpireTime),
@@ -439,35 +443,149 @@ func (s *API) LoginUser(ctx context.Context, req *v1.LoginUserRequest) (*v1.Logi
 	}, nil
 }
 
-func (s *API) LogoutUser(ctx context.Context, req *v1.LogoutUserRequest) (*v1.LogoutUserResponse, error) {
+func (s *API) Logout(ctx context.Context, req *v1.LogoutRequest) (*v1.LogoutResponse, error) {
+	userID, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	sessionID, err := parseSessionID(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	if _, err := command.Send(ctx, s.commandBus, command.LogoutUser{
+	if _, err := command.Send(ctx, s.commandBus, command.Logout{
+		UserID:    userID,
 		SessionID: sessionID,
 	}); err != nil {
 		return nil, err
 	}
 
-	return &v1.LogoutUserResponse{}, nil
+	return &v1.LogoutResponse{}, nil
 }
 
-func (s *API) RefreshUserSession(ctx context.Context, req *v1.RefreshUserSessionRequest) (*v1.RefreshUserSessionResponse, error) {
-	result, err := command.Send(ctx, s.commandBus, command.RefreshUserSession{
+func (s *API) GetSession(ctx context.Context, req *v1.GetSessionRequest) (*v1.Session, error) {
+	userID, sessionID, err := parseSessionName(req.Name)
+	if err != nil {
+		return nil, err
+	}
+
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if isSelf(userID) {
+		userID = subject
+	}
+
+	if userID != subject {
+		return nil, ErrForbidden
+	}
+
+	result, err := query.Send(ctx, s.queryBus, query.GetSession{
+		UserID:    userID,
+		SessionID: sessionID,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return &v1.Session{
+		Name:       formatSessionName(result.Session.UserID, result.Session.ID),
+		CreateTime: timestamppb.New(result.Session.CreateTime),
+		ExpireTime: timestamppb.New(result.Session.ExpireTime),
+	}, nil
+}
+
+func (s *API) ListSessions(ctx context.Context, req *v1.ListSessionsRequest) (*v1.ListSessionsResponse, error) {
+	userID, err := parseUserName(req.Parent)
+	if err != nil {
+		return nil, err
+	}
+
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if isSelf(userID) {
+		userID = subject
+	}
+
+	if userID != subject {
+		return nil, ErrForbidden
+	}
+
+	result, err := query.Send(ctx, s.queryBus, query.ListSessions{
+		UserID: userID,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	sessions := make([]*v1.Session, len(result.Sessions))
+	for i, session := range result.Sessions {
+		sessions[i] = &v1.Session{
+			Name:       formatSessionName(session.UserID, session.ID),
+			CreateTime: timestamppb.New(session.CreateTime),
+			ExpireTime: timestamppb.New(session.ExpireTime),
+		}
+	}
+
+	return &v1.ListSessionsResponse{
+		Sessions: sessions,
+	}, nil
+}
+
+func (s *API) RefreshSession(ctx context.Context, req *v1.RefreshSessionRequest) (*v1.RefreshSessionResponse, error) {
+	userID, sessionID, err := parseSessionName(req.Name)
+	if err != nil {
+		return nil, err
+	}
+
+	result, err := command.Send(ctx, s.commandBus, command.RefreshSession{
+		UserID:       userID,
+		SessionID:    sessionID,
 		RefreshToken: req.RefreshToken,
 	})
 	if err != nil {
 		return nil, err
 	}
 
-	return &v1.RefreshUserSessionResponse{
-		AccessToken:            result.AccessToken,
-		RefreshToken:           result.RefreshToken,
-		AccessTokenExpireTime:  timestamppb.New(result.AccessTokenExpireTime),
-		RefreshTokenExpireTime: timestamppb.New(result.RefreshTokenExpireTime),
+	return &v1.RefreshSessionResponse{
+		AccessToken:           result.AccessToken,
+		AccessTokenExpireTime: timestamppb.New(result.AccessTokenExpireTime),
 	}, nil
+}
+
+func (s *API) RevokeSession(ctx context.Context, req *v1.RevokeSessionRequest) (*v1.RevokeSessionResponse, error) {
+	userID, sessionID, err := parseSessionName(req.Name)
+	if err != nil {
+		return nil, err
+	}
+
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if isSelf(userID) {
+		userID = subject
+	}
+
+	if userID != subject {
+		return nil, ErrForbidden
+	}
+
+	if _, err := command.Send(ctx, s.commandBus, command.RevokeSession{
+		UserID:    userID,
+		SessionID: sessionID,
+	}); err != nil {
+		return nil, err
+	}
+
+	return &v1.RevokeSessionResponse{}, nil
 }
 
 func isSelf(userID string) bool {
@@ -518,4 +636,17 @@ func parseUserName(name string) (string, error) {
 
 func formatUserName(userID string) string {
 	return resourcename.Sprint(userResourcePattern, userID)
+}
+
+func parseSessionName(name string) (string, string, error) {
+	var userID, sessionID string
+	if err := resourcename.Sscan(name, sessionResourcePattern, &userID, &sessionID); err != nil {
+		return "", "", ErrInvalidSessionResourceName
+	}
+
+	return userID, sessionID, nil
+}
+
+func formatSessionName(userID, sessionID string) string {
+	return resourcename.Sprint(sessionResourcePattern, userID, sessionID)
 }

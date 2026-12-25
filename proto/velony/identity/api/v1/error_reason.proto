@@ -21,4 +21,5 @@ enum ErrorReason {
   CHANGE_REQUEST_EXPIRED    = 13;
   REQUEST_TOKEN_INVALID     = 14;
   VERSION_CONFLICT          = 15;
+  SESSION_NOT_FOUND         = 16;
 }

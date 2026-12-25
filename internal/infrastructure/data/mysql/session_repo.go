@@ -67,39 +67,6 @@ func (r *sessionRepo) FindByID(ctx context.Context, sessionID vo.SessionID) (*en
 	return session, nil
 }
 
-func (r *sessionRepo) FindByTokenHash(ctx context.Context, tokenHash vo.SessionTokenHash) (*entity.Session, error) {
-	const query = `
-		SELECT
-			id,
-			user_id,
-			token_hash,
-			create_time,
-			expire_time,
-			revoke_time,
-			version
-		FROM sessions
-		WHERE token_hash = ?
-		LIMIT 1
-	`
-
-	row := executor(ctx, r.db).QueryRowContext(ctx, query, tokenHash.Bytes())
-
-	session, err := scanRepoSession(row)
-	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, nil
-		}
-
-		r.log.ErrorContext(ctx,
-			"failed to find session by token hash",
-			slog.Any("error", err),
-		)
-		return nil, err
-	}
-
-	return session, nil
-}
-
 func (r *sessionRepo) Save(ctx context.Context, session *entity.Session) error {
 	if !session.IsDirty() {
 		return nil
@@ -145,8 +112,6 @@ func (r *sessionRepo) Save(ctx context.Context, session *entity.Session) error {
 		const query = `
 		    UPDATE sessions
 		    SET
-		        token_hash = ?,
-		        expire_time = ?,
 		        revoke_time = ?,
 		        version = ?
 		    WHERE id = ?
@@ -154,8 +119,6 @@ func (r *sessionRepo) Save(ctx context.Context, session *entity.Session) error {
 		`
 
 		result, err := executor(ctx, r.db).ExecContext(ctx, query,
-			session.TokenHash().Bytes(),
-			session.ExpireTime(),
 			revokeTime,
 			session.Version(),
 			session.ID().String(),

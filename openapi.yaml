@@ -45,6 +45,116 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /v1/users/{user}/sessions:
+        get:
+            tags:
+                - IdentityService
+            description: Lists sessions for a user.
+            operationId: IdentityService_ListSessions
+            parameters:
+                - name: user
+                  in: path
+                  description: The user id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.identity.api.v1.ListSessionsResponse'
+    /v1/users/{user}/sessions/{session}:
+        get:
+            tags:
+                - IdentityService
+            description: Retrieves a session by resource name.
+            operationId: IdentityService_GetSession
+            parameters:
+                - name: user
+                  in: path
+                  description: The user id.
+                  required: true
+                  schema:
+                    type: string
+                - name: session
+                  in: path
+                  description: The session id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.identity.api.v1.Session'
+    /v1/users/{user}/sessions/{session}:refresh:
+        post:
+            tags:
+                - IdentityService
+            description: Issues a new access token for a session using its refresh token.
+            operationId: IdentityService_RefreshSession
+            parameters:
+                - name: user
+                  in: path
+                  description: The user id.
+                  required: true
+                  schema:
+                    type: string
+                - name: session
+                  in: path
+                  description: The session id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/velony.identity.api.v1.RefreshSessionRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.identity.api.v1.RefreshSessionResponse'
+    /v1/users/{user}/sessions/{session}:revoke:
+        post:
+            tags:
+                - IdentityService
+            description: Revokes a session.
+            operationId: IdentityService_RevokeSession
+            parameters:
+                - name: user
+                  in: path
+                  description: The user id.
+                  required: true
+                  schema:
+                    type: string
+                - name: session
+                  in: path
+                  description: The session id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/velony.identity.api.v1.RevokeSessionRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.identity.api.v1.RevokeSessionResponse'
     /v1/users/{user}:changeUsername:
         post:
             tags:
@@ -222,44 +332,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/velony.identity.api.v1.BatchGetUsersResponse'
-    /v1/users:login:
-        post:
-            tags:
-                - IdentityService
-            description: Authenticates a user using a username or email address and password.
-            operationId: IdentityService_LoginUser
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/velony.identity.api.v1.LoginUserRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/velony.identity.api.v1.LoginUserResponse'
-    /v1/users:logout:
-        post:
-            tags:
-                - IdentityService
-            description: Logs out a user by invalidating the current session.
-            operationId: IdentityService_LogoutUser
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/velony.identity.api.v1.LogoutUserRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/velony.identity.api.v1.LogoutUserResponse'
     /v1/users:lookup:
         get:
             tags:
@@ -281,17 +353,17 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/velony.identity.api.v1.LookupUsersResponse'
-    /v1/users:refreshSession:
+    /v1:login:
         post:
             tags:
                 - IdentityService
-            description: Renews a user session using a refresh token.
-            operationId: IdentityService_RefreshUserSession
+            description: Authenticates a user using a username or email address and password, creating a new session.
+            operationId: IdentityService_Login
             requestBody:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/velony.identity.api.v1.RefreshUserSessionRequest'
+                            $ref: '#/components/schemas/velony.identity.api.v1.LoginRequest'
                 required: true
             responses:
                 "200":
@@ -299,18 +371,18 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/velony.identity.api.v1.RefreshUserSessionResponse'
-    /v1/users:register:
+                                $ref: '#/components/schemas/velony.identity.api.v1.LoginResponse'
+    /v1:logout:
         post:
             tags:
                 - IdentityService
-            description: Registers a new user account and returns authentication tokens.
-            operationId: IdentityService_RegisterUser
+            description: Logs out the current user by revoking the active session.
+            operationId: IdentityService_Logout
             requestBody:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/velony.identity.api.v1.RegisterUserRequest'
+                            $ref: '#/components/schemas/velony.identity.api.v1.LogoutRequest'
                 required: true
             responses:
                 "200":
@@ -318,7 +390,26 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/velony.identity.api.v1.RegisterUserResponse'
+                                $ref: '#/components/schemas/velony.identity.api.v1.LogoutResponse'
+    /v1:register:
+        post:
+            tags:
+                - IdentityService
+            description: Registers a new user account, creates a session, and returns authentication tokens.
+            operationId: IdentityService_Register
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/velony.identity.api.v1.RegisterRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.identity.api.v1.RegisterResponse'
 components:
     schemas:
         velony.identity.api.v1.BatchGetUsersResponse:
@@ -353,7 +444,15 @@ components:
                 token:
                     type: string
                     description: The token used to confirm the email change.
-        velony.identity.api.v1.LoginUserRequest:
+        velony.identity.api.v1.ListSessionsResponse:
+            type: object
+            properties:
+                sessions:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/velony.identity.api.v1.Session'
+                    description: The active sessions for the user.
+        velony.identity.api.v1.LoginRequest:
             required:
                 - identity
                 - password
@@ -365,15 +464,18 @@ components:
                 password:
                     type: string
                     description: The password associated with the user.
-        velony.identity.api.v1.LoginUserResponse:
+        velony.identity.api.v1.LoginResponse:
             type: object
             properties:
+                session:
+                    type: string
+                    description: "The resource name of the created session.\r\n\r\n Format: `users/{user}/sessions/{session}`"
                 accessToken:
                     type: string
                     description: The access token used to authenticate API requests.
                 refreshToken:
                     type: string
-                    description: The refresh token used to renew the user session.
+                    description: The refresh token used to obtain a new access token for the session.
                 accessTokenExpireTime:
                     type: string
                     description: The time when the access token expires.
@@ -382,10 +484,10 @@ components:
                     type: string
                     description: The time when the refresh token expires.
                     format: date-time
-        velony.identity.api.v1.LogoutUserRequest:
+        velony.identity.api.v1.LogoutRequest:
             type: object
             properties: {}
-        velony.identity.api.v1.LogoutUserResponse:
+        velony.identity.api.v1.LogoutResponse:
             type: object
             properties: {}
         velony.identity.api.v1.LookupUsersResponse:
@@ -396,32 +498,29 @@ components:
                     additionalProperties:
                         $ref: '#/components/schemas/velony.identity.api.v1.User'
                     description: "The users found, keyed by their canonical resource names.\r\n Users that do not exist are omitted."
-        velony.identity.api.v1.RefreshUserSessionRequest:
+        velony.identity.api.v1.RefreshSessionRequest:
             required:
+                - name
                 - refreshToken
             type: object
             properties:
+                name:
+                    type: string
+                    description: "The session to refresh.\r\n\r\n Format: `users/{user}/sessions/{session}`"
                 refreshToken:
                     type: string
-                    description: The refresh token used to renew the user session.
-        velony.identity.api.v1.RefreshUserSessionResponse:
+                    description: The refresh token used to obtain a new access token for the session.
+        velony.identity.api.v1.RefreshSessionResponse:
             type: object
             properties:
                 accessToken:
                     type: string
                     description: The new access token used to authenticate API requests.
-                refreshToken:
-                    type: string
-                    description: The new refresh token used to renew the session.
                 accessTokenExpireTime:
                     type: string
                     description: The time when the new access token expires.
                     format: date-time
-                refreshTokenExpireTime:
-                    type: string
-                    description: The time when the new refresh token expires.
-                    format: date-time
-        velony.identity.api.v1.RegisterUserRequest:
+        velony.identity.api.v1.RegisterRequest:
             required:
                 - username
                 - password
@@ -433,15 +532,18 @@ components:
                 password:
                     type: string
                     description: "The password, 8–64 characters long, containing at least one uppercase letter,\r\n lowercase letter, number, and symbol, with no whitespace."
-        velony.identity.api.v1.RegisterUserResponse:
+        velony.identity.api.v1.RegisterResponse:
             type: object
             properties:
+                session:
+                    type: string
+                    description: "The resource name of the created session.\r\n\r\n Format: `users/{user}/sessions/{session}`"
                 accessToken:
                     type: string
                     description: The access token used to authenticate API requests.
                 refreshToken:
                     type: string
-                    description: The refresh token used to renew the user session.
+                    description: The refresh token used to obtain a new access token for the session.
                 accessTokenExpireTime:
                     type: string
                     description: The time when the access token expires.
@@ -495,6 +597,33 @@ components:
         velony.identity.api.v1.RequestUserEmailChangeResponse:
             type: object
             properties: {}
+        velony.identity.api.v1.RevokeSessionRequest:
+            required:
+                - name
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: "The session to revoke.\r\n\r\n Format: `users/{user}/sessions/{session}`"
+        velony.identity.api.v1.RevokeSessionResponse:
+            type: object
+            properties: {}
+        velony.identity.api.v1.Session:
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: "The resource name of the session.\r\n\r\n Format: `users/{user}/sessions/{session}`"
+                createTime:
+                    readOnly: true
+                    type: string
+                    description: The time when the session was created.
+                    format: date-time
+                expireTime:
+                    readOnly: true
+                    type: string
+                    description: The time when the session expires.
+                    format: date-time
         velony.identity.api.v1.User:
             type: object
             properties:

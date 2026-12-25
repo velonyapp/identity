@@ -9,3 +9,10 @@ type UserResult struct {
 	AvatarKey  *string
 	CreateTime time.Time
 }
+
+type SessionResult struct {
+	ID         string
+	UserID     string
+	CreateTime time.Time
+	ExpireTime time.Time
+}

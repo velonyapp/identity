@@ -13,25 +13,29 @@ import (
 	"github.com/velonyapp/identity/internal/domain/vo"
 )
 
-type RegisterUser struct {
-	Username string
+var ErrInvalidCredentials = errors.New("invalid credentials")
+
+type Login struct {
+	Identity string
 	Password string
 }
 
-type RegisterUserResult struct {
+type LoginResult struct {
+	UserID                 string
+	SessionID              string
 	AccessToken            string
 	RefreshToken           string
 	AccessTokenExpireTime  time.Time
 	RefreshTokenExpireTime time.Time
 }
 
-func (RegisterUser) resultType() RegisterUserResult {
-	return RegisterUserResult{}
+func (Login) resultType() LoginResult {
+	return LoginResult{}
 }
 
-type RegisterUserHandler Handler[RegisterUser, RegisterUserResult]
+type LoginHandler Handler[Login, LoginResult]
 
-type registerUserHandler struct {
+type loginHandler struct {
 	c                   *conf.Auth
 	userRepo            repo.User
 	sessionRepo         repo.Session
@@ -41,7 +45,7 @@ type registerUserHandler struct {
 	sessionTokenManager port.SessionTokenManager
 }
 
-func NewRegisterUserHandler(
+func NewLoginHandler(
 	c *conf.Auth,
 	userRepo repo.User,
 	sessionRepo repo.Session,
@@ -49,8 +53,8 @@ func NewRegisterUserHandler(
 	passwordManager port.PasswordManager,
 	accessTokenManager port.AccessTokenManager,
 	sessionTokenManager port.SessionTokenManager,
-) RegisterUserHandler {
-	return &registerUserHandler{
+) LoginHandler {
+	return &loginHandler{
 		c:                   c,
 		userRepo:            userRepo,
 		sessionRepo:         sessionRepo,
@@ -61,42 +65,42 @@ func NewRegisterUserHandler(
 	}
 }
 
-func (h *registerUserHandler) Handle(
+func (h *loginHandler) Handle(
 	ctx context.Context,
-	cmd RegisterUser,
-) (RegisterUserResult, error) {
+	cmd Login,
+) (LoginResult, error) {
 	now := time.Now().UTC()
 
-	username, err := vo.NewUsername(cmd.Username)
+	username, _ := vo.NewUsername(cmd.Identity)
+	email, _ := vo.NewEmail(cmd.Identity)
+
+	user, err := h.userRepo.FindByUsername(ctx, username)
 	if err != nil {
-		return RegisterUserResult{}, common.ErrInvalidUsername
+		return LoginResult{}, err
 	}
-	password, err := vo.NewPassword(cmd.Password)
-	if err != nil {
-		return RegisterUserResult{}, common.ErrInvalidPassword
+	if user == nil {
+		user, err = h.userRepo.FindByEmail(ctx, email)
+		if err != nil {
+			return LoginResult{}, err
+		}
 	}
-	passwordHash, err := h.passwordManager.Hash(ctx, password)
-	if err != nil {
-		return RegisterUserResult{}, err
+	if user == nil || !user.HasLocalAuthStrategy() {
+		return LoginResult{}, ErrInvalidCredentials
 	}
 
-	user := entity.NewUser(
-		username,
-		now,
-	)
+	password, _ := vo.NewPassword(cmd.Password)
 
-	localAuthStrategy := vo.NewLocalAuthStrategy(passwordHash)
-	if err := user.ChangeLocalAuthStrategy(localAuthStrategy); err != nil {
-		return RegisterUserResult{}, err
+	if err := h.passwordManager.Verify(ctx, password, user.LocalAuthStrategy().PasswordHash()); err != nil {
+		return LoginResult{}, ErrInvalidCredentials
 	}
 
 	sessionToken, err := h.sessionTokenManager.Generate(ctx)
 	if err != nil {
-		return RegisterUserResult{}, err
+		return LoginResult{}, err
 	}
 	sessionTokenHash, err := h.sessionTokenManager.Hash(ctx, sessionToken)
 	if err != nil {
-		return RegisterUserResult{}, err
+		return LoginResult{}, err
 	}
 
 	session := entity.NewSession(
@@ -108,22 +112,11 @@ func (h *registerUserHandler) Handle(
 
 	accessToken, accessTokenExpireTime, err := h.accessTokenManager.Generate(ctx, user.ID(), session.ID())
 	if err != nil {
-		return RegisterUserResult{}, err
+		return LoginResult{}, err
 	}
 	refreshToken := sessionToken.String()
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
-		if err := h.userRepo.Save(ctx, user); err != nil {
-			if errors.Is(err, repo.ErrUsernameAlreadyExists) {
-				return common.ErrUsernameAlreadyExists
-			}
-			if errors.Is(err, repo.ErrUserVersionConflict) {
-				return common.ErrVersionConflict
-			}
-
-			return err
-		}
-
 		if err := h.sessionRepo.Save(ctx, session); err != nil {
 			if errors.Is(err, repo.ErrSessionVersionConflict) {
 				return common.ErrVersionConflict
@@ -134,10 +127,12 @@ func (h *registerUserHandler) Handle(
 
 		return nil
 	}); err != nil {
-		return RegisterUserResult{}, err
+		return LoginResult{}, err
 	}
 
-	return RegisterUserResult{
+	return LoginResult{
+		UserID:                 user.ID().String(),
+		SessionID:              session.ID().String(),
 		AccessToken:            accessToken,
 		RefreshToken:           refreshToken,
 		AccessTokenExpireTime:  accessTokenExpireTime,

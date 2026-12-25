@@ -100,39 +100,64 @@ service IdentityService {
     };
   }
 
-  // Registers a new user account and returns authentication tokens.
-  rpc RegisterUser(RegisterUserRequest) returns (RegisterUserResponse) {
+  // Registers a new user account, creates a session, and returns authentication tokens.
+  rpc Register(RegisterRequest) returns (RegisterResponse) {
     option (google.api.http) = {
-      post: "/v1/users:register"
+      post: "/v1:register"
       body: "*"
     };
     option (google.api.method_signature) = "username,password";
   }
 
-  // Authenticates a user using a username or email address and password.
-  rpc LoginUser(LoginUserRequest) returns (LoginUserResponse) {
+  // Authenticates a user using a username or email address and password, creating a new session.
+  rpc Login(LoginRequest) returns (LoginResponse) {
     option (google.api.http) = {
-      post: "/v1/users:login"
+      post: "/v1:login"
       body: "*"
     };
     option (google.api.method_signature) = "identity,password";
   }
 
-  // Logs out a user by invalidating the current session.
-  rpc LogoutUser(LogoutUserRequest) returns (LogoutUserResponse) {
+  // Logs out the current user by revoking the active session.
+  rpc Logout(LogoutRequest) returns (LogoutResponse) {
     option (google.api.http) = {
-      post: "/v1/users:logout"
+      post: "/v1:logout"
       body: "*"
     };
   }
 
-  // Renews a user session using a refresh token.
-  rpc RefreshUserSession(RefreshUserSessionRequest) returns (RefreshUserSessionResponse) {
+  // Retrieves a session by resource name.
+  rpc GetSession(GetSessionRequest) returns (Session) {
     option (google.api.http) = {
-      post: "/v1/users:refreshSession"
+      get: "/v1/{name=users/*/sessions/*}"
+    };
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists sessions for a user.
+  rpc ListSessions(ListSessionsRequest) returns (ListSessionsResponse) {
+    option (google.api.http) = {
+      get: "/v1/{parent=users/*}/sessions"
+    };
+    option (google.api.method_signature) = "parent";
+  }
+
+  // Issues a new access token for a session using its refresh token.
+  rpc RefreshSession(RefreshSessionRequest) returns (RefreshSessionResponse) {
+    option (google.api.http) = {
+      post: "/v1/{name=users/*/sessions/*}:refresh"
       body: "*"
     };
-    option (google.api.method_signature) = "refresh_token";
+    option (google.api.method_signature) = "name,refresh_token";
+  }
+
+  // Revokes a session.
+  rpc RevokeSession(RevokeSessionRequest) returns (RevokeSessionResponse) {
+    option (google.api.http) = {
+      post: "/v1/{name=users/*/sessions/*}:revoke"
+      body: "*"
+    };
+    option (google.api.method_signature) = "name";
   }
 }
 
@@ -172,6 +197,32 @@ message User {
   ];
 }
 
+message Session {
+  option (google.api.resource) = {
+    type    : "api.velony.app/Session"
+    pattern : "users/{user}/sessions/{session}"
+    singular: "session"
+    plural  : "sessions"
+  };
+
+  // The resource name of the session.
+  //
+  // Format: `users/{user}/sessions/{session}`
+  string name = 1 [
+    (google.api.field_behavior) = IDENTIFIER
+  ];
+
+  // The time when the session was created.
+  google.protobuf.Timestamp create_time = 2 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  // The time when the session expires.
+  google.protobuf.Timestamp expire_time = 3 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+}
+
 message GetUserRequest {
   // The user to retrieve.
   //
@@ -179,7 +230,7 @@ message GetUserRequest {
   string name = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-    type: "api.velony.app/User"
+      type: "api.velony.app/User"
     }
   ];
 }
@@ -192,7 +243,7 @@ message BatchGetUsersRequest {
   repeated string names = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-    type: "api.velony.app/User"
+      type: "api.velony.app/User"
     }
   ];
 }
@@ -210,7 +261,7 @@ message LookupUsersRequest {
   repeated string names = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-    type: "api.velony.app/User"
+      type: "api.velony.app/User"
     }
   ];
 }
@@ -228,7 +279,7 @@ message DeleteUserRequest {
   string name = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-    type: "api.velony.app/User"
+      type: "api.velony.app/User"
     }
   ];
 }
@@ -240,7 +291,7 @@ message ChangeUserUsernameRequest {
   string name = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-    type: "api.velony.app/User"
+      type: "api.velony.app/User"
     }
   ];
 
@@ -257,7 +308,7 @@ message RequestUserEmailChangeRequest {
   string name = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-    type: "api.velony.app/User"
+      type: "api.velony.app/User"
     }
   ];
 
@@ -276,7 +327,7 @@ message ConfirmUserEmailChangeRequest {
   string name = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-    type: "api.velony.app/User"
+      type: "api.velony.app/User"
     }
   ];
 
@@ -293,7 +344,7 @@ message RemoveUserEmailRequest {
   string name = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-    type: "api.velony.app/User"
+      type: "api.velony.app/User"
     }
   ];
 }
@@ -305,7 +356,7 @@ message RequestUserAvatarChangeRequest {
   string name = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-    type: "api.velony.app/User"
+      type: "api.velony.app/User"
     }
   ];
 }
@@ -322,12 +373,12 @@ message RemoveUserAvatarRequest {
   string name = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-    type: "api.velony.app/User"
+      type: "api.velony.app/User"
     }
   ];
 }
 
-message RegisterUserRequest {
+message RegisterRequest {
   // The username, 3–31 characters long, containing only letters, numbers, and underscores.
   string username = 1 [
     (google.api.field_behavior) = REQUIRED
@@ -340,21 +391,30 @@ message RegisterUserRequest {
   ];
 }
 
-message RegisterUserResponse {
-  // The access token used to authenticate API requests.
-  string access_token = 1;
+message RegisterResponse {
+  // The resource name of the created session.
+  //
+  // Format: `users/{user}/sessions/{session}`
+  string session = 1 [
+    (google.api.resource_reference) = {
+      type: "api.velony.app/Session"
+    }
+  ];
 
-  // The refresh token used to renew the user session.
-  string refresh_token = 2;
+  // The access token used to authenticate API requests.
+  string access_token = 2;
+
+  // The refresh token used to obtain a new access token for the session.
+  string refresh_token = 3;
 
   // The time when the access token expires.
-  google.protobuf.Timestamp access_token_expire_time = 3;
+  google.protobuf.Timestamp access_token_expire_time = 4;
 
   // The time when the refresh token expires.
-  google.protobuf.Timestamp refresh_token_expire_time = 4;
+  google.protobuf.Timestamp refresh_token_expire_time = 5;
 }
 
-message LoginUserRequest {
+message LoginRequest {
   // The username or email address used to identify the user.
   string identity = 1 [
     (google.api.field_behavior) = REQUIRED
@@ -366,41 +426,97 @@ message LoginUserRequest {
   ];
 }
 
-message LoginUserResponse {
-  // The access token used to authenticate API requests.
-  string access_token = 1;
+message LoginResponse {
+  // The resource name of the created session.
+  //
+  // Format: `users/{user}/sessions/{session}`
+  string session = 1 [
+    (google.api.resource_reference) = {
+      type: "api.velony.app/Session"
+    }
+  ];
 
-  // The refresh token used to renew the user session.
-  string refresh_token = 2;
+  // The access token used to authenticate API requests.
+  string access_token = 2;
+
+  // The refresh token used to obtain a new access token for the session.
+  string refresh_token = 3;
 
   // The time when the access token expires.
-  google.protobuf.Timestamp access_token_expire_time = 3;
+  google.protobuf.Timestamp access_token_expire_time = 4;
 
   // The time when the refresh token expires.
-  google.protobuf.Timestamp refresh_token_expire_time = 4;
+  google.protobuf.Timestamp refresh_token_expire_time = 5;
 }
 
-message LogoutUserRequest {}
+message LogoutRequest {}
 
-message LogoutUserResponse {}
+message LogoutResponse {}
 
-message RefreshUserSessionRequest {
-  // The refresh token used to renew the user session.
-  string refresh_token = 1 [
+message GetSessionRequest {
+  // The session to retrieve.
+  //
+  // Format: `users/{user}/sessions/{session}`
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/Session"
+    }
+  ];
+}
+
+message ListSessionsRequest {
+  // The user whose sessions are being listed.
+  //
+  // Format: `users/{user}`
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/User"
+    }
+  ];
+}
+
+message ListSessionsResponse {
+  // The active sessions for the user.
+  repeated Session sessions = 1;
+}
+
+message RefreshSessionRequest {
+  // The session to refresh.
+  //
+  // Format: `users/{user}/sessions/{session}`
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/Session"
+    }
+  ];
+
+  // The refresh token used to obtain a new access token for the session.
+  string refresh_token = 2 [
     (google.api.field_behavior) = REQUIRED
   ];
 }
 
-message RefreshUserSessionResponse {
+message RefreshSessionResponse {
   // The new access token used to authenticate API requests.
   string access_token = 1;
 
-  // The new refresh token used to renew the session.
-  string refresh_token = 2;
-
   // The time when the new access token expires.
-  google.protobuf.Timestamp access_token_expire_time = 3;
-
-  // The time when the new refresh token expires.
-  google.protobuf.Timestamp refresh_token_expire_time = 4;
+  google.protobuf.Timestamp access_token_expire_time = 2;
 }
+
+message RevokeSessionRequest {
+  // The session to revoke.
+  //
+  // Format: `users/{user}/sessions/{session}`
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/Session"
+    }
+  ];
+}
+
+message RevokeSessionResponse {}

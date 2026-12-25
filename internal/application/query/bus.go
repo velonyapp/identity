@@ -11,12 +11,16 @@ func NewBus(
 	getUserHandler GetUserHandler,
 	batchGetUsersHandler BatchGetUsersHandler,
 	lookupUsersHandler LookupUsersHandler,
+	getSessionHandler GetSessionHandler,
+	listSessionsHandler ListSessionsHandler,
 ) *Bus {
 	bus := &Bus{}
 
 	register(bus, getUserHandler)
 	register(bus, batchGetUsersHandler)
 	register(bus, lookupUsersHandler)
+	register(bus, getSessionHandler)
+	register(bus, listSessionsHandler)
 
 	return bus
 }
