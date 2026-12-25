@@ -48,9 +48,6 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
 // Provides user identity and session management operations.
-//
-// Most methods that accept a user resource name also support `users/me`
-// to refer to the currently authenticated user.
 type IdentityServiceClient interface {
 	// Retrieves a user by resource name.
 	GetUser(ctx context.Context, in *GetUserRequest, opts ...grpc.CallOption) (*User, error)
@@ -323,9 +320,6 @@ func (c *identityServiceClient) RevokeSession(ctx context.Context, in *RevokeSes
 // for forward compatibility.
 //
 // Provides user identity and session management operations.
-//
-// Most methods that accept a user resource name also support `users/me`
-// to refer to the currently authenticated user.
 type IdentityServiceServer interface {
 	// Retrieves a user by resource name.
 	GetUser(context.Context, *GetUserRequest) (*User, error)

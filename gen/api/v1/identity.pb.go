@@ -307,6 +307,7 @@ func (x *Session) GetExpireTime() *timestamppb.Timestamp {
 type GetUserRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The user to retrieve.
+	// Use `me` as the user ID to refer to the currently authenticated user.
 	//
 	// Format: `users/{user}`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -355,6 +356,7 @@ type BatchGetUsersRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The users to retrieve.
 	// A maximum of `100` users can be retrieved in a batch.
+	// Use `me` as the user ID to refer to the currently authenticated user.
 	//
 	// Format: `users/{user}`
 	Names         []string `protobuf:"bytes,1,rep,name=names,proto3" json:"names,omitempty"`
@@ -448,6 +450,7 @@ type LookupUsersRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The users to look up.
 	// A maximum of `100` users can be looked up in a request.
+	// Use `me` as the user ID to refer to the currently authenticated user.
 	//
 	// Format: `users/{user}`
 	Names         []string `protobuf:"bytes,1,rep,name=names,proto3" json:"names,omitempty"`
@@ -541,6 +544,7 @@ func (x *LookupUsersResponse) GetUsers() map[string]*User {
 type DeleteUserRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The user to delete.
+	// Use `me` as the user ID to refer to the currently authenticated user.
 	//
 	// Format: `users/{user}`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -588,6 +592,7 @@ func (x *DeleteUserRequest) GetName() string {
 type ChangeUserUsernameRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The user whose username is being changed.
+	// Use `me` as the user ID to refer to the currently authenticated user.
 	//
 	// Format: `users/{user}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -644,6 +649,7 @@ func (x *ChangeUserUsernameRequest) GetUsername() string {
 type RequestUserEmailChangeRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The user whose email change is being requested.
+	// Use `me` as the user ID to refer to the currently authenticated user.
 	//
 	// Format: `users/{user}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -736,6 +742,7 @@ func (*RequestUserEmailChangeResponse) Descriptor() ([]byte, []int) {
 type ConfirmUserEmailChangeRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The user whose email change is being confirmed.
+	// Use `me` as the user ID to refer to the currently authenticated user.
 	//
 	// Format: `users/{user}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -792,6 +799,7 @@ func (x *ConfirmUserEmailChangeRequest) GetToken() string {
 type RemoveUserEmailRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The user whose email is being removed.
+	// Use `me` as the user ID to refer to the currently authenticated user.
 	//
 	// Format: `users/{user}`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -839,6 +847,7 @@ func (x *RemoveUserEmailRequest) GetName() string {
 type RequestUserAvatarChangeRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The user whose email change is being requested.
+	// Use `me` as the user ID to refer to the currently authenticated user.
 	//
 	// Format: `users/{user}`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -931,6 +940,7 @@ func (x *RequestUserAvatarChangeResponse) GetUploadUrl() string {
 type RemoveUserAvatarRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The user whose avatar is being removed.
+	// Use `me` as the user ID to refer to the currently authenticated user.
 	//
 	// Format: `users/{user}`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -978,6 +988,7 @@ func (x *RemoveUserAvatarRequest) GetName() string {
 type GetUserAuthenticationRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The user authentication to retrieve.
+	// Use `me` as the user ID to refer to the currently authenticated user.
 	//
 	// Format: `users/{user}/authentication`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -1025,6 +1036,7 @@ func (x *GetUserAuthenticationRequest) GetName() string {
 type SetUserPasswordRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The user whose password is being set.
+	// Use `me` as the user ID to refer to the currently authenticated user.
 	//
 	// Format: `users/{user}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -1118,6 +1130,7 @@ func (*SetUserPasswordResponse) Descriptor() ([]byte, []int) {
 type ChangeUserPasswordRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The user whose password is being changed.
+	// Use `me` as the user ID to refer to the currently authenticated user.
 	//
 	// Format: `users/{user}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -1220,6 +1233,7 @@ func (*ChangeUserPasswordResponse) Descriptor() ([]byte, []int) {
 type RemoveUserPasswordRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The user whose password is being removed.
+	// Use `me` as the user ID to refer to the currently authenticated user.
 	//
 	// Format: `users/{user}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -1659,6 +1673,7 @@ func (*LogoutResponse) Descriptor() ([]byte, []int) {
 type GetSessionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The session to retrieve.
+	// Use `me` as the user ID to refer to the currently authenticated user.
 	//
 	// Format: `users/{user}/sessions/{session}`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -1706,6 +1721,7 @@ func (x *GetSessionRequest) GetName() string {
 type ListSessionsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The user whose sessions are being listed.
+	// Use `me` as the user ID to refer to the currently authenticated user.
 	//
 	// Format: `users/{user}`
 	Parent        string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
@@ -1908,6 +1924,7 @@ func (x *RefreshSessionResponse) GetAccessTokenExpireTime() *timestamppb.Timesta
 type RevokeSessionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The session to revoke.
+	// Use `me` as the user ID to refer to the currently authenticated user.
 	//
 	// Format: `users/{user}/sessions/{session}`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`

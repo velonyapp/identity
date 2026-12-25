@@ -4,7 +4,7 @@
 openapi: 3.0.3
 info:
     title: IdentityService API
-    description: "Provides user identity and session management operations.\r\n\r\n Most methods that accept a user resource name also support `users/me`\r\n to refer to the currently authenticated user."
+    description: Provides user identity and session management operations.
     version: 0.0.1
 servers:
     - url: https://api.velony.app
@@ -418,7 +418,7 @@ paths:
             parameters:
                 - name: names
                   in: query
-                  description: "The users to retrieve.\r\n A maximum of `100` users can be retrieved in a batch.\r\n\r\n Format: `users/{user}`"
+                  description: "The users to retrieve.\r\n A maximum of `100` users can be retrieved in a batch.\r\n Use `me` as the user ID to refer to the currently authenticated user.\r\n\r\n Format: `users/{user}`"
                   schema:
                     type: array
                     items:
@@ -439,7 +439,7 @@ paths:
             parameters:
                 - name: names
                   in: query
-                  description: "The users to look up.\r\n A maximum of `100` users can be looked up in a request.\r\n\r\n Format: `users/{user}`"
+                  description: "The users to look up.\r\n A maximum of `100` users can be looked up in a request.\r\n Use `me` as the user ID to refer to the currently authenticated user.\r\n\r\n Format: `users/{user}`"
                   schema:
                     type: array
                     items:
@@ -527,7 +527,7 @@ components:
             properties:
                 name:
                     type: string
-                    description: "The user whose password is being changed.\r\n\r\n Format: `users/{user}`"
+                    description: "The user whose password is being changed.\r\n Use `me` as the user ID to refer to the currently authenticated user.\r\n\r\n Format: `users/{user}`"
                 currentPassword:
                     type: string
                     description: The user's current password.
@@ -545,7 +545,7 @@ components:
             properties:
                 name:
                     type: string
-                    description: "The user whose username is being changed.\r\n\r\n Format: `users/{user}`"
+                    description: "The user whose username is being changed.\r\n Use `me` as the user ID to refer to the currently authenticated user.\r\n\r\n Format: `users/{user}`"
                 username:
                     type: string
                     description: The new username, 3–31 characters long, containing only letters, numbers, and underscores.
@@ -557,7 +557,7 @@ components:
             properties:
                 name:
                     type: string
-                    description: "The user whose email change is being confirmed.\r\n\r\n Format: `users/{user}`"
+                    description: "The user whose email change is being confirmed.\r\n Use `me` as the user ID to refer to the currently authenticated user.\r\n\r\n Format: `users/{user}`"
                 token:
                     type: string
                     description: The token used to confirm the email change.
@@ -676,7 +676,7 @@ components:
             properties:
                 name:
                     type: string
-                    description: "The user whose avatar is being removed.\r\n\r\n Format: `users/{user}`"
+                    description: "The user whose avatar is being removed.\r\n Use `me` as the user ID to refer to the currently authenticated user.\r\n\r\n Format: `users/{user}`"
         velony.identity.api.v1.RemoveUserEmailRequest:
             required:
                 - name
@@ -684,7 +684,7 @@ components:
             properties:
                 name:
                     type: string
-                    description: "The user whose email is being removed.\r\n\r\n Format: `users/{user}`"
+                    description: "The user whose email is being removed.\r\n Use `me` as the user ID to refer to the currently authenticated user.\r\n\r\n Format: `users/{user}`"
         velony.identity.api.v1.RemoveUserPasswordRequest:
             required:
                 - name
@@ -693,7 +693,7 @@ components:
             properties:
                 name:
                     type: string
-                    description: "The user whose password is being removed.\r\n\r\n Format: `users/{user}`"
+                    description: "The user whose password is being removed.\r\n Use `me` as the user ID to refer to the currently authenticated user.\r\n\r\n Format: `users/{user}`"
                 currentPassword:
                     type: string
                     description: The user's current password.
@@ -707,7 +707,7 @@ components:
             properties:
                 name:
                     type: string
-                    description: "The user whose email change is being requested.\r\n\r\n Format: `users/{user}`"
+                    description: "The user whose email change is being requested.\r\n Use `me` as the user ID to refer to the currently authenticated user.\r\n\r\n Format: `users/{user}`"
         velony.identity.api.v1.RequestUserAvatarChangeResponse:
             type: object
             properties:
@@ -722,7 +722,7 @@ components:
             properties:
                 name:
                     type: string
-                    description: "The user whose email change is being requested.\r\n\r\n Format: `users/{user}`"
+                    description: "The user whose email change is being requested.\r\n Use `me` as the user ID to refer to the currently authenticated user.\r\n\r\n Format: `users/{user}`"
                 email:
                     type: string
                     description: The new email address for the user. Must be a valid email address.
@@ -736,7 +736,7 @@ components:
             properties:
                 name:
                     type: string
-                    description: "The session to revoke.\r\n\r\n Format: `users/{user}/sessions/{session}`"
+                    description: "The session to revoke.\r\n Use `me` as the user ID to refer to the currently authenticated user.\r\n\r\n Format: `users/{user}/sessions/{session}`"
         velony.identity.api.v1.RevokeSessionResponse:
             type: object
             properties: {}
@@ -777,7 +777,7 @@ components:
             properties:
                 name:
                     type: string
-                    description: "The user whose password is being set.\r\n\r\n Format: `users/{user}`"
+                    description: "The user whose password is being set.\r\n Use `me` as the user ID to refer to the currently authenticated user.\r\n\r\n Format: `users/{user}`"
                 password:
                     type: string
                     description: "The password, 8–64 characters long, containing at least one uppercase letter,\r\n lowercase letter, number, and symbol, with no whitespace."
