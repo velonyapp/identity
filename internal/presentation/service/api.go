@@ -18,20 +18,20 @@ import (
 )
 
 var (
-	ErrInvalidUserResourceName               = errors.New("invalid user resource name")
-	ErrInvalidUserBatchSize                  = errors.New("cannot fetch more than 100 users at once")
-	ErrInvalidUserAuthenticationResourceName = errors.New("invalid user authentication resource name")
-	ErrInvalidSessionResourceName            = errors.New("invalid session resource name")
+	ErrInvalidUserResourceName           = errors.New("invalid user resource name")
+	ErrInvalidUserBatchSize              = errors.New("cannot fetch more than 100 users at once")
+	ErrInvalidAuthenticationResourceName = errors.New("invalid authentication resource name")
+	ErrInvalidSessionResourceName        = errors.New("invalid session resource name")
 
 	ErrUnauthenticated = errors.New("unauthenticated")
 	ErrForbidden       = errors.New("unauthorized")
 )
 
 const (
-	userResourcePattern               = "users/{user}"
-	userMaximumBatchSize              = 100
-	userAuthenticationResourcePattern = "users/{user}/authentication"
-	sessionResourcePattern            = "users/{user}/sessions/{session}"
+	userResourcePattern           = "users/{user}"
+	userMaximumBatchSize          = 100
+	authenticationResourcePattern = "users/{user}/authentication"
+	sessionResourcePattern        = "users/{user}/sessions/{session}"
 )
 
 type API struct {
@@ -411,8 +411,8 @@ func (s *API) RemoveUserAvatar(ctx context.Context, req *v1.RemoveUserAvatarRequ
 	}, nil
 }
 
-func (s *API) GetUserAuthentication(ctx context.Context, req *v1.GetUserAuthenticationRequest) (*v1.UserAuthentication, error) {
-	userID, err := parseUserAuthenticationName(req.Name)
+func (s *API) GetAuthentication(ctx context.Context, req *v1.GetAuthenticationRequest) (*v1.Authentication, error) {
+	userID, err := parseAuthenticationName(req.Name)
 	if err != nil {
 		return nil, err
 	}
@@ -430,18 +430,18 @@ func (s *API) GetUserAuthentication(ctx context.Context, req *v1.GetUserAuthenti
 		return nil, ErrForbidden
 	}
 
-	result, err := query.Send(ctx, s.queryBus, query.GetUserAuthentication{
+	result, err := query.Send(ctx, s.queryBus, query.GetAuthentication{
 		UserID: userID,
 	})
 	if err != nil {
 		return nil, err
 	}
 
-	return toProtoUserAuthentication(result.Authentication), nil
+	return toProtoAuthentication(result.Authentication), nil
 }
 
-func (s *API) SetUserPassword(ctx context.Context, req *v1.SetUserPasswordRequest) (*v1.SetUserPasswordResponse, error) {
-	userID, err := parseUserName(req.Name)
+func (s *API) SetAuthenticationPassword(ctx context.Context, req *v1.SetAuthenticationPasswordRequest) (*v1.Authentication, error) {
+	userID, err := parseAuthenticationName(req.Name)
 	if err != nil {
 		return nil, err
 	}
@@ -459,18 +459,19 @@ func (s *API) SetUserPassword(ctx context.Context, req *v1.SetUserPasswordReques
 		return nil, ErrForbidden
 	}
 
-	if _, err := command.Send(ctx, s.commandBus, command.SetPassword{
+	result, err := command.Send(ctx, s.commandBus, command.SetPassword{
 		UserID:   userID,
 		Password: req.Password,
-	}); err != nil {
+	})
+	if err != nil {
 		return nil, err
 	}
 
-	return &v1.SetUserPasswordResponse{}, nil
+	return toProtoAuthentication(result.Authentication), nil
 }
 
-func (s *API) ChangeUserPassword(ctx context.Context, req *v1.ChangeUserPasswordRequest) (*v1.ChangeUserPasswordResponse, error) {
-	userID, err := parseUserName(req.Name)
+func (s *API) ChangeAuthenticationPassword(ctx context.Context, req *v1.ChangeAuthenticationPasswordRequest) (*v1.Authentication, error) {
+	userID, err := parseAuthenticationName(req.Name)
 	if err != nil {
 		return nil, err
 	}
@@ -488,19 +489,20 @@ func (s *API) ChangeUserPassword(ctx context.Context, req *v1.ChangeUserPassword
 		return nil, ErrForbidden
 	}
 
-	if _, err := command.Send(ctx, s.commandBus, command.ChangePassword{
+	result, err := command.Send(ctx, s.commandBus, command.ChangePassword{
 		UserID:          userID,
 		CurrentPassword: req.CurrentPassword,
 		NewPassword:     req.NewPassword,
-	}); err != nil {
+	})
+	if err != nil {
 		return nil, err
 	}
 
-	return &v1.ChangeUserPasswordResponse{}, nil
+	return toProtoAuthentication(result.Authentication), nil
 }
 
-func (s *API) RemoveUserPassword(ctx context.Context, req *v1.RemoveUserPasswordRequest) (*v1.RemoveUserPasswordResponse, error) {
-	userID, err := parseUserName(req.Name)
+func (s *API) RemoveAuthenticationPassword(ctx context.Context, req *v1.RemoveAuthenticationPasswordRequest) (*v1.Authentication, error) {
+	userID, err := parseAuthenticationName(req.Name)
 	if err != nil {
 		return nil, err
 	}
@@ -518,18 +520,19 @@ func (s *API) RemoveUserPassword(ctx context.Context, req *v1.RemoveUserPassword
 		return nil, ErrForbidden
 	}
 
-	if _, err := command.Send(ctx, s.commandBus, command.RemovePassword{
+	result, err := command.Send(ctx, s.commandBus, command.RemovePassword{
 		UserID:          userID,
 		CurrentPassword: req.CurrentPassword,
-	}); err != nil {
+	})
+	if err != nil {
 		return nil, err
 	}
 
-	return &v1.RemoveUserPasswordResponse{}, nil
+	return toProtoAuthentication(result.Authentication), nil
 }
 
-func (s *API) LinkAuthenticationOAuthProvider(ctx context.Context, req *v1.LinkAuthenticationOAuthProviderRequest) (*v1.UserAuthentication, error) {
-	userID, err := parseUserAuthenticationName(req.Name)
+func (s *API) LinkAuthenticationOAuthProvider(ctx context.Context, req *v1.LinkAuthenticationOAuthProviderRequest) (*v1.Authentication, error) {
+	userID, err := parseAuthenticationName(req.Name)
 	if err != nil {
 		return nil, err
 	}
@@ -558,11 +561,11 @@ func (s *API) LinkAuthenticationOAuthProvider(ctx context.Context, req *v1.LinkA
 		return nil, err
 	}
 
-	return toProtoUserAuthentication(result.Authentication), nil
+	return toProtoAuthentication(result.Authentication), nil
 }
 
-func (s *API) UnlinkAuthenticationOAuthProvider(ctx context.Context, req *v1.UnlinkAuthenticationOAuthProviderRequest) (*v1.UserAuthentication, error) {
-	userID, err := parseUserAuthenticationName(req.Name)
+func (s *API) UnlinkAuthenticationOAuthProvider(ctx context.Context, req *v1.UnlinkAuthenticationOAuthProviderRequest) (*v1.Authentication, error) {
+	userID, err := parseAuthenticationName(req.Name)
 	if err != nil {
 		return nil, err
 	}
@@ -588,7 +591,7 @@ func (s *API) UnlinkAuthenticationOAuthProvider(ctx context.Context, req *v1.Unl
 		return nil, err
 	}
 
-	return toProtoUserAuthentication(result.Authentication), nil
+	return toProtoAuthentication(result.Authentication), nil
 }
 
 func (s *API) Register(ctx context.Context, req *v1.RegisterRequest) (*v1.RegisterResponse, error) {
@@ -857,17 +860,17 @@ func formatUserName(userID string) string {
 	return resourcename.Sprint(userResourcePattern, userID)
 }
 
-func parseUserAuthenticationName(name string) (string, error) {
+func parseAuthenticationName(name string) (string, error) {
 	var userID string
-	if err := resourcename.Sscan(name, userAuthenticationResourcePattern, &userID); err != nil {
-		return "", ErrInvalidUserAuthenticationResourceName
+	if err := resourcename.Sscan(name, authenticationResourcePattern, &userID); err != nil {
+		return "", ErrInvalidAuthenticationResourceName
 	}
 
 	return userID, nil
 }
 
-func formatUserAuthenticationName(userID string) string {
-	return resourcename.Sprint(userAuthenticationResourcePattern, userID)
+func formatAuthenticationName(userID string) string {
+	return resourcename.Sprint(authenticationResourcePattern, userID)
 }
 
 func parseSessionName(name string) (string, string, error) {
@@ -910,7 +913,7 @@ func parseOAuthProvider(provider v1.OAuthProvider) string {
 	}
 }
 
-func toProtoUserAuthentication(auth common.UserAuthenticationResult) *v1.UserAuthentication {
+func toProtoAuthentication(auth common.AuthenticationResult) *v1.Authentication {
 	oauthProviders := make([]v1.OAuthProvider, 0, len(auth.OAuthProviders))
 	for _, provider := range auth.OAuthProviders {
 		switch provider {
@@ -919,8 +922,8 @@ func toProtoUserAuthentication(auth common.UserAuthenticationResult) *v1.UserAut
 		}
 	}
 
-	return &v1.UserAuthentication{
-		Name:           formatUserAuthenticationName(auth.UserID),
+	return &v1.Authentication{
+		Name:           formatAuthenticationName(auth.UserID),
 		PasswordSet:    auth.PasswordSet,
 		OauthProviders: oauthProviders,
 	}

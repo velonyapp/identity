@@ -16,7 +16,9 @@ type SetPassword struct {
 	Password string
 }
 
-type SetPasswordResult struct{}
+type SetPasswordResult struct {
+	Authentication common.AuthenticationResult
+}
 
 func (SetPassword) resultType() SetPasswordResult {
 	return SetPasswordResult{}
@@ -92,5 +94,17 @@ func (h *setPasswordHandler) Handle(
 		return SetPasswordResult{}, err
 	}
 
-	return SetPasswordResult{}, nil
+	oauthStrategies := user.OAuthAuthStrategies()
+	oauthProviders := make([]string, len(oauthStrategies))
+	for i, s := range oauthStrategies {
+		oauthProviders[i] = s.Provider().String()
+	}
+
+	return SetPasswordResult{
+		Authentication: common.AuthenticationResult{
+			UserID:         user.ID().String(),
+			PasswordSet:    user.HasLocalAuthStrategy(),
+			OAuthProviders: oauthProviders,
+		},
+	}, nil
 }

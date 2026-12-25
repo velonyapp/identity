@@ -97,40 +97,40 @@ service IdentityService {
   }
 
   // Retrieves the authentication configuration of a user.
-  rpc GetUserAuthentication(GetUserAuthenticationRequest) returns (UserAuthentication) {
+  rpc GetAuthentication(GetAuthenticationRequest) returns (Authentication) {
     option (google.api.http) = {
       get: "/v1/{name=users/*/authentication}"
     };
     option (google.api.method_signature) = "name";
   }
 
-  // Sets an initial password for a user that does not have one.
-  rpc SetUserPassword(SetUserPasswordRequest) returns (SetUserPasswordResponse) {
+  // Sets an initial password for a user's authentication configuration.
+  rpc SetAuthenticationPassword(SetAuthenticationPasswordRequest) returns (Authentication) {
     option (google.api.http) = {
-      post: "/v1/{name=users/*}:setPassword"
+      post: "/v1/{name=users/*/authentication}:setPassword"
       body: "*"
     };
   }
 
-  // Changes the existing password of a user.
-  rpc ChangeUserPassword(ChangeUserPasswordRequest) returns (ChangeUserPasswordResponse) {
+  // Changes the existing password of a user's authentication configuration.
+  rpc ChangeAuthenticationPassword(ChangeAuthenticationPasswordRequest) returns (Authentication) {
     option (google.api.http) = {
-      post: "/v1/{name=users/*}:changePassword"
+      post: "/v1/{name=users/*/authentication}:changePassword"
       body: "*"
     };
   }
 
-  // Removes the password associated with a user.
+  // Removes the password from a user's authentication configuration.
   // Requires the user to have at least one other authentication method.
-  rpc RemoveUserPassword(RemoveUserPasswordRequest) returns (RemoveUserPasswordResponse) {
+  rpc RemoveAuthenticationPassword(RemoveAuthenticationPasswordRequest) returns (Authentication) {
     option (google.api.http) = {
-      post: "/v1/{name=users/*}:removePassword"
+      post: "/v1/{name=users/*/authentication}:removePassword"
       body: "*"
     };
   }
 
   // Links an OAuth 2.0 provider to a user's authentication configuration.
-  rpc LinkAuthenticationOAuthProvider(LinkAuthenticationOAuthProviderRequest) returns (UserAuthentication) {
+  rpc LinkAuthenticationOAuthProvider(LinkAuthenticationOAuthProviderRequest) returns (Authentication) {
     option (google.api.http) = {
       post: "/v1/{name=users/*/authentication}:linkOAuthProvider"
       body: "*"
@@ -139,7 +139,7 @@ service IdentityService {
 
   // Unlinks an OAuth 2.0 provider from a user's authentication configuration.
   // Requires the user to have at least one other authentication method.
-  rpc UnlinkAuthenticationOAuthProvider(UnlinkAuthenticationOAuthProviderRequest) returns (UserAuthentication) {
+  rpc UnlinkAuthenticationOAuthProvider(UnlinkAuthenticationOAuthProviderRequest) returns (Authentication) {
     option (google.api.http) = {
       post: "/v1/{name=users/*/authentication}:unlinkOAuthProvider"
       body: "*"
@@ -262,15 +262,15 @@ enum OAuthProvider {
   OAUTH_PROVIDER_GOOGLE = 1;
 }
 
-message UserAuthentication {
+message Authentication {
   option (google.api.resource) = {
-    type    : "api.velony.app/UserAuthentication"
+    type    : "api.velony.app/Authentication"
     pattern : "users/{user}/authentication"
-    singular: "userAuthentication"
-    plural  : "userAuthentications"
+    singular: "authentication"
+    plural  : "authentications"
   };
 
-  // The resource name of the user authentication.
+  // The resource name of the authentication configuration.
   //
   // Format: `users/{user}/authentication`
   string name = 1 [
@@ -494,28 +494,28 @@ message RemoveUserAvatarRequest {
   ];
 }
 
-message GetUserAuthenticationRequest {
-  // The user authentication to retrieve.
+message GetAuthenticationRequest {
+  // The authentication configuration to retrieve.
   // Use `me` as the user ID to refer to the currently authenticated user.
   //
   // Format: `users/{user}/authentication`
   string name = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-      type: "api.velony.app/UserAuthentication"
+      type: "api.velony.app/Authentication"
     }
   ];
 }
 
-message SetUserPasswordRequest {
-  // The user whose password is being set.
+message SetAuthenticationPasswordRequest {
+  // The authentication configuration whose password is being set.
   // Use `me` as the user ID to refer to the currently authenticated user.
   //
-  // Format: `users/{user}`
+  // Format: `users/{user}/authentication`
   string name = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-      type: "api.velony.app/User"
+      type: "api.velony.app/Authentication"
     }
   ];
 
@@ -526,17 +526,15 @@ message SetUserPasswordRequest {
   ];
 }
 
-message SetUserPasswordResponse {}
-
-message ChangeUserPasswordRequest {
-  // The user whose password is being changed.
+message ChangeAuthenticationPasswordRequest {
+  // The authentication configuration whose password is being changed.
   // Use `me` as the user ID to refer to the currently authenticated user.
   //
-  // Format: `users/{user}`
+  // Format: `users/{user}/authentication`
   string name = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-      type: "api.velony.app/User"
+      type: "api.velony.app/Authentication"
     }
   ];
 
@@ -552,17 +550,15 @@ message ChangeUserPasswordRequest {
   ];
 }
 
-message ChangeUserPasswordResponse {}
-
-message RemoveUserPasswordRequest {
-  // The user whose password is being removed.
+message RemoveAuthenticationPasswordRequest {
+  // The authentication configuration whose password is being removed.
   // Use `me` as the user ID to refer to the currently authenticated user.
   //
-  // Format: `users/{user}`
+  // Format: `users/{user}/authentication`
   string name = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-      type: "api.velony.app/User"
+      type: "api.velony.app/Authentication"
     }
   ];
 
@@ -572,17 +568,15 @@ message RemoveUserPasswordRequest {
   ];
 }
 
-message RemoveUserPasswordResponse {}
-
 message LinkAuthenticationOAuthProviderRequest {
-  // The user authentication to link the OAuth 2.0 provider to.
+  // The authentication configuration to link the OAuth 2.0 provider to.
   // Use `me` as the user ID to refer to the currently authenticated user.
   //
   // Format: `users/{user}/authentication`
   string name = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-      type: "api.velony.app/UserAuthentication"
+      type: "api.velony.app/Authentication"
     }
   ];
 
@@ -608,14 +602,14 @@ message LinkAuthenticationOAuthProviderRequest {
 }
 
 message UnlinkAuthenticationOAuthProviderRequest {
-  // The user authentication to unlink the OAuth 2.0 provider from.
+  // The authentication configuration to unlink the OAuth 2.0 provider from.
   // Use `me` as the user ID to refer to the currently authenticated user.
   //
   // Format: `users/{user}/authentication`
   string name = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
-      type: "api.velony.app/UserAuthentication"
+      type: "api.velony.app/Authentication"
     }
   ];
 

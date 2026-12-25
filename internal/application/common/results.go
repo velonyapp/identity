@@ -10,7 +10,7 @@ type UserResult struct {
 	CreateTime time.Time
 }
 
-type UserAuthenticationResult struct {
+type AuthenticationResult struct {
 	UserID         string
 	PasswordSet    bool
 	OAuthProviders []string

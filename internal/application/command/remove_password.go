@@ -16,7 +16,9 @@ type RemovePassword struct {
 	CurrentPassword string
 }
 
-type RemovePasswordResult struct{}
+type RemovePasswordResult struct {
+	Authentication common.AuthenticationResult
+}
 
 func (RemovePassword) resultType() RemovePasswordResult {
 	return RemovePasswordResult{}
@@ -97,5 +99,17 @@ func (h *removePasswordHandler) Handle(
 		return RemovePasswordResult{}, err
 	}
 
-	return RemovePasswordResult{}, nil
+	oauthStrategies := user.OAuthAuthStrategies()
+	oauthProviders := make([]string, len(oauthStrategies))
+	for i, s := range oauthStrategies {
+		oauthProviders[i] = s.Provider().String()
+	}
+
+	return RemovePasswordResult{
+		Authentication: common.AuthenticationResult{
+			UserID:         user.ID().String(),
+			PasswordSet:    user.HasLocalAuthStrategy(),
+			OAuthProviders: oauthProviders,
+		},
+	}, nil
 }

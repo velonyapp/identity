@@ -17,7 +17,9 @@ type ChangePassword struct {
 	NewPassword     string
 }
 
-type ChangePasswordResult struct{}
+type ChangePasswordResult struct {
+	Authentication common.AuthenticationResult
+}
 
 func (ChangePassword) resultType() ChangePasswordResult {
 	return ChangePasswordResult{}
@@ -106,5 +108,17 @@ func (h *changePasswordHandler) Handle(
 		return ChangePasswordResult{}, err
 	}
 
-	return ChangePasswordResult{}, nil
+	oauthStrategies := user.OAuthAuthStrategies()
+	oauthProviders := make([]string, len(oauthStrategies))
+	for i, s := range oauthStrategies {
+		oauthProviders[i] = s.Provider().String()
+	}
+
+	return ChangePasswordResult{
+		Authentication: common.AuthenticationResult{
+			UserID:         user.ID().String(),
+			PasswordSet:    user.HasLocalAuthStrategy(),
+			OAuthProviders: oauthProviders,
+		},
+	}, nil
 }

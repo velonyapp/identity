@@ -20,7 +20,7 @@ type LinkOAuthProvider struct {
 }
 
 type LinkOAuthProviderResult struct {
-	Authentication common.UserAuthenticationResult
+	Authentication common.AuthenticationResult
 }
 
 func (LinkOAuthProvider) resultType() LinkOAuthProviderResult {
@@ -127,7 +127,7 @@ func (h *linkOAuthProviderHandler) Handle(
 	}
 
 	return LinkOAuthProviderResult{
-		Authentication: common.UserAuthenticationResult{
+		Authentication: common.AuthenticationResult{
 			UserID:         user.ID().String(),
 			PasswordSet:    user.HasLocalAuthStrategy(),
 			OAuthProviders: oauthProviders,

@@ -43,9 +43,9 @@ func NewErrorMapper() ErrorMapper {
 					return reply, kerrors.BadRequest("",
 						presentationservice.ErrInvalidUserBatchSize.Error(),
 					)
-				case errors.Is(err, presentationservice.ErrInvalidUserAuthenticationResourceName):
+				case errors.Is(err, presentationservice.ErrInvalidAuthenticationResourceName):
 					return reply, kerrors.BadRequest("",
-						presentationservice.ErrInvalidUserAuthenticationResourceName.Error(),
+						presentationservice.ErrInvalidAuthenticationResourceName.Error(),
 					)
 				case errors.Is(err, presentationservice.ErrUnauthenticated):
 					return reply, kerrors.Unauthorized("",

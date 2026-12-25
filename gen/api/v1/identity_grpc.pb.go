@@ -30,10 +30,10 @@ const (
 	IdentityService_RemoveUserEmail_FullMethodName                   = "/velony.identity.api.v1.IdentityService/RemoveUserEmail"
 	IdentityService_RequestUserAvatarChange_FullMethodName           = "/velony.identity.api.v1.IdentityService/RequestUserAvatarChange"
 	IdentityService_RemoveUserAvatar_FullMethodName                  = "/velony.identity.api.v1.IdentityService/RemoveUserAvatar"
-	IdentityService_GetUserAuthentication_FullMethodName             = "/velony.identity.api.v1.IdentityService/GetUserAuthentication"
-	IdentityService_SetUserPassword_FullMethodName                   = "/velony.identity.api.v1.IdentityService/SetUserPassword"
-	IdentityService_ChangeUserPassword_FullMethodName                = "/velony.identity.api.v1.IdentityService/ChangeUserPassword"
-	IdentityService_RemoveUserPassword_FullMethodName                = "/velony.identity.api.v1.IdentityService/RemoveUserPassword"
+	IdentityService_GetAuthentication_FullMethodName                 = "/velony.identity.api.v1.IdentityService/GetAuthentication"
+	IdentityService_SetAuthenticationPassword_FullMethodName         = "/velony.identity.api.v1.IdentityService/SetAuthenticationPassword"
+	IdentityService_ChangeAuthenticationPassword_FullMethodName      = "/velony.identity.api.v1.IdentityService/ChangeAuthenticationPassword"
+	IdentityService_RemoveAuthenticationPassword_FullMethodName      = "/velony.identity.api.v1.IdentityService/RemoveAuthenticationPassword"
 	IdentityService_LinkAuthenticationOAuthProvider_FullMethodName   = "/velony.identity.api.v1.IdentityService/LinkAuthenticationOAuthProvider"
 	IdentityService_UnlinkAuthenticationOAuthProvider_FullMethodName = "/velony.identity.api.v1.IdentityService/UnlinkAuthenticationOAuthProvider"
 	IdentityService_Register_FullMethodName                          = "/velony.identity.api.v1.IdentityService/Register"
@@ -76,19 +76,19 @@ type IdentityServiceClient interface {
 	// Removes the avatar associated with a user.
 	RemoveUserAvatar(ctx context.Context, in *RemoveUserAvatarRequest, opts ...grpc.CallOption) (*User, error)
 	// Retrieves the authentication configuration of a user.
-	GetUserAuthentication(ctx context.Context, in *GetUserAuthenticationRequest, opts ...grpc.CallOption) (*UserAuthentication, error)
-	// Sets an initial password for a user that does not have one.
-	SetUserPassword(ctx context.Context, in *SetUserPasswordRequest, opts ...grpc.CallOption) (*SetUserPasswordResponse, error)
-	// Changes the existing password of a user.
-	ChangeUserPassword(ctx context.Context, in *ChangeUserPasswordRequest, opts ...grpc.CallOption) (*ChangeUserPasswordResponse, error)
-	// Removes the password associated with a user.
+	GetAuthentication(ctx context.Context, in *GetAuthenticationRequest, opts ...grpc.CallOption) (*Authentication, error)
+	// Sets an initial password for a user's authentication configuration.
+	SetAuthenticationPassword(ctx context.Context, in *SetAuthenticationPasswordRequest, opts ...grpc.CallOption) (*Authentication, error)
+	// Changes the existing password of a user's authentication configuration.
+	ChangeAuthenticationPassword(ctx context.Context, in *ChangeAuthenticationPasswordRequest, opts ...grpc.CallOption) (*Authentication, error)
+	// Removes the password from a user's authentication configuration.
 	// Requires the user to have at least one other authentication method.
-	RemoveUserPassword(ctx context.Context, in *RemoveUserPasswordRequest, opts ...grpc.CallOption) (*RemoveUserPasswordResponse, error)
+	RemoveAuthenticationPassword(ctx context.Context, in *RemoveAuthenticationPasswordRequest, opts ...grpc.CallOption) (*Authentication, error)
 	// Links an OAuth 2.0 provider to a user's authentication configuration.
-	LinkAuthenticationOAuthProvider(ctx context.Context, in *LinkAuthenticationOAuthProviderRequest, opts ...grpc.CallOption) (*UserAuthentication, error)
+	LinkAuthenticationOAuthProvider(ctx context.Context, in *LinkAuthenticationOAuthProviderRequest, opts ...grpc.CallOption) (*Authentication, error)
 	// Unlinks an OAuth 2.0 provider from a user's authentication configuration.
 	// Requires the user to have at least one other authentication method.
-	UnlinkAuthenticationOAuthProvider(ctx context.Context, in *UnlinkAuthenticationOAuthProviderRequest, opts ...grpc.CallOption) (*UserAuthentication, error)
+	UnlinkAuthenticationOAuthProvider(ctx context.Context, in *UnlinkAuthenticationOAuthProviderRequest, opts ...grpc.CallOption) (*Authentication, error)
 	// Registers a new user account, creates a session, and returns authentication tokens.
 	Register(ctx context.Context, in *RegisterRequest, opts ...grpc.CallOption) (*RegisterResponse, error)
 	// Authenticates a user using a username or email address and password, creating a new session.
@@ -217,49 +217,49 @@ func (c *identityServiceClient) RemoveUserAvatar(ctx context.Context, in *Remove
 	return out, nil
 }
 
-func (c *identityServiceClient) GetUserAuthentication(ctx context.Context, in *GetUserAuthenticationRequest, opts ...grpc.CallOption) (*UserAuthentication, error) {
+func (c *identityServiceClient) GetAuthentication(ctx context.Context, in *GetAuthenticationRequest, opts ...grpc.CallOption) (*Authentication, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UserAuthentication)
-	err := c.cc.Invoke(ctx, IdentityService_GetUserAuthentication_FullMethodName, in, out, cOpts...)
+	out := new(Authentication)
+	err := c.cc.Invoke(ctx, IdentityService_GetAuthentication_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *identityServiceClient) SetUserPassword(ctx context.Context, in *SetUserPasswordRequest, opts ...grpc.CallOption) (*SetUserPasswordResponse, error) {
+func (c *identityServiceClient) SetAuthenticationPassword(ctx context.Context, in *SetAuthenticationPasswordRequest, opts ...grpc.CallOption) (*Authentication, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SetUserPasswordResponse)
-	err := c.cc.Invoke(ctx, IdentityService_SetUserPassword_FullMethodName, in, out, cOpts...)
+	out := new(Authentication)
+	err := c.cc.Invoke(ctx, IdentityService_SetAuthenticationPassword_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *identityServiceClient) ChangeUserPassword(ctx context.Context, in *ChangeUserPasswordRequest, opts ...grpc.CallOption) (*ChangeUserPasswordResponse, error) {
+func (c *identityServiceClient) ChangeAuthenticationPassword(ctx context.Context, in *ChangeAuthenticationPasswordRequest, opts ...grpc.CallOption) (*Authentication, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ChangeUserPasswordResponse)
-	err := c.cc.Invoke(ctx, IdentityService_ChangeUserPassword_FullMethodName, in, out, cOpts...)
+	out := new(Authentication)
+	err := c.cc.Invoke(ctx, IdentityService_ChangeAuthenticationPassword_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *identityServiceClient) RemoveUserPassword(ctx context.Context, in *RemoveUserPasswordRequest, opts ...grpc.CallOption) (*RemoveUserPasswordResponse, error) {
+func (c *identityServiceClient) RemoveAuthenticationPassword(ctx context.Context, in *RemoveAuthenticationPasswordRequest, opts ...grpc.CallOption) (*Authentication, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(RemoveUserPasswordResponse)
-	err := c.cc.Invoke(ctx, IdentityService_RemoveUserPassword_FullMethodName, in, out, cOpts...)
+	out := new(Authentication)
+	err := c.cc.Invoke(ctx, IdentityService_RemoveAuthenticationPassword_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *identityServiceClient) LinkAuthenticationOAuthProvider(ctx context.Context, in *LinkAuthenticationOAuthProviderRequest, opts ...grpc.CallOption) (*UserAuthentication, error) {
+func (c *identityServiceClient) LinkAuthenticationOAuthProvider(ctx context.Context, in *LinkAuthenticationOAuthProviderRequest, opts ...grpc.CallOption) (*Authentication, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UserAuthentication)
+	out := new(Authentication)
 	err := c.cc.Invoke(ctx, IdentityService_LinkAuthenticationOAuthProvider_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
@@ -267,9 +267,9 @@ func (c *identityServiceClient) LinkAuthenticationOAuthProvider(ctx context.Cont
 	return out, nil
 }
 
-func (c *identityServiceClient) UnlinkAuthenticationOAuthProvider(ctx context.Context, in *UnlinkAuthenticationOAuthProviderRequest, opts ...grpc.CallOption) (*UserAuthentication, error) {
+func (c *identityServiceClient) UnlinkAuthenticationOAuthProvider(ctx context.Context, in *UnlinkAuthenticationOAuthProviderRequest, opts ...grpc.CallOption) (*Authentication, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UserAuthentication)
+	out := new(Authentication)
 	err := c.cc.Invoke(ctx, IdentityService_UnlinkAuthenticationOAuthProvider_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
@@ -387,19 +387,19 @@ type IdentityServiceServer interface {
 	// Removes the avatar associated with a user.
 	RemoveUserAvatar(context.Context, *RemoveUserAvatarRequest) (*User, error)
 	// Retrieves the authentication configuration of a user.
-	GetUserAuthentication(context.Context, *GetUserAuthenticationRequest) (*UserAuthentication, error)
-	// Sets an initial password for a user that does not have one.
-	SetUserPassword(context.Context, *SetUserPasswordRequest) (*SetUserPasswordResponse, error)
-	// Changes the existing password of a user.
-	ChangeUserPassword(context.Context, *ChangeUserPasswordRequest) (*ChangeUserPasswordResponse, error)
-	// Removes the password associated with a user.
+	GetAuthentication(context.Context, *GetAuthenticationRequest) (*Authentication, error)
+	// Sets an initial password for a user's authentication configuration.
+	SetAuthenticationPassword(context.Context, *SetAuthenticationPasswordRequest) (*Authentication, error)
+	// Changes the existing password of a user's authentication configuration.
+	ChangeAuthenticationPassword(context.Context, *ChangeAuthenticationPasswordRequest) (*Authentication, error)
+	// Removes the password from a user's authentication configuration.
 	// Requires the user to have at least one other authentication method.
-	RemoveUserPassword(context.Context, *RemoveUserPasswordRequest) (*RemoveUserPasswordResponse, error)
+	RemoveAuthenticationPassword(context.Context, *RemoveAuthenticationPasswordRequest) (*Authentication, error)
 	// Links an OAuth 2.0 provider to a user's authentication configuration.
-	LinkAuthenticationOAuthProvider(context.Context, *LinkAuthenticationOAuthProviderRequest) (*UserAuthentication, error)
+	LinkAuthenticationOAuthProvider(context.Context, *LinkAuthenticationOAuthProviderRequest) (*Authentication, error)
 	// Unlinks an OAuth 2.0 provider from a user's authentication configuration.
 	// Requires the user to have at least one other authentication method.
-	UnlinkAuthenticationOAuthProvider(context.Context, *UnlinkAuthenticationOAuthProviderRequest) (*UserAuthentication, error)
+	UnlinkAuthenticationOAuthProvider(context.Context, *UnlinkAuthenticationOAuthProviderRequest) (*Authentication, error)
 	// Registers a new user account, creates a session, and returns authentication tokens.
 	Register(context.Context, *RegisterRequest) (*RegisterResponse, error)
 	// Authenticates a user using a username or email address and password, creating a new session.
@@ -458,22 +458,22 @@ func (UnimplementedIdentityServiceServer) RequestUserAvatarChange(context.Contex
 func (UnimplementedIdentityServiceServer) RemoveUserAvatar(context.Context, *RemoveUserAvatarRequest) (*User, error) {
 	return nil, status.Error(codes.Unimplemented, "method RemoveUserAvatar not implemented")
 }
-func (UnimplementedIdentityServiceServer) GetUserAuthentication(context.Context, *GetUserAuthenticationRequest) (*UserAuthentication, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetUserAuthentication not implemented")
+func (UnimplementedIdentityServiceServer) GetAuthentication(context.Context, *GetAuthenticationRequest) (*Authentication, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAuthentication not implemented")
 }
-func (UnimplementedIdentityServiceServer) SetUserPassword(context.Context, *SetUserPasswordRequest) (*SetUserPasswordResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method SetUserPassword not implemented")
+func (UnimplementedIdentityServiceServer) SetAuthenticationPassword(context.Context, *SetAuthenticationPasswordRequest) (*Authentication, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetAuthenticationPassword not implemented")
 }
-func (UnimplementedIdentityServiceServer) ChangeUserPassword(context.Context, *ChangeUserPasswordRequest) (*ChangeUserPasswordResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ChangeUserPassword not implemented")
+func (UnimplementedIdentityServiceServer) ChangeAuthenticationPassword(context.Context, *ChangeAuthenticationPasswordRequest) (*Authentication, error) {
+	return nil, status.Error(codes.Unimplemented, "method ChangeAuthenticationPassword not implemented")
 }
-func (UnimplementedIdentityServiceServer) RemoveUserPassword(context.Context, *RemoveUserPasswordRequest) (*RemoveUserPasswordResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method RemoveUserPassword not implemented")
+func (UnimplementedIdentityServiceServer) RemoveAuthenticationPassword(context.Context, *RemoveAuthenticationPasswordRequest) (*Authentication, error) {
+	return nil, status.Error(codes.Unimplemented, "method RemoveAuthenticationPassword not implemented")
 }
-func (UnimplementedIdentityServiceServer) LinkAuthenticationOAuthProvider(context.Context, *LinkAuthenticationOAuthProviderRequest) (*UserAuthentication, error) {
+func (UnimplementedIdentityServiceServer) LinkAuthenticationOAuthProvider(context.Context, *LinkAuthenticationOAuthProviderRequest) (*Authentication, error) {
 	return nil, status.Error(codes.Unimplemented, "method LinkAuthenticationOAuthProvider not implemented")
 }
-func (UnimplementedIdentityServiceServer) UnlinkAuthenticationOAuthProvider(context.Context, *UnlinkAuthenticationOAuthProviderRequest) (*UserAuthentication, error) {
+func (UnimplementedIdentityServiceServer) UnlinkAuthenticationOAuthProvider(context.Context, *UnlinkAuthenticationOAuthProviderRequest) (*Authentication, error) {
 	return nil, status.Error(codes.Unimplemented, "method UnlinkAuthenticationOAuthProvider not implemented")
 }
 func (UnimplementedIdentityServiceServer) Register(context.Context, *RegisterRequest) (*RegisterResponse, error) {
@@ -701,74 +701,74 @@ func _IdentityService_RemoveUserAvatar_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
-func _IdentityService_GetUserAuthentication_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetUserAuthenticationRequest)
+func _IdentityService_GetAuthentication_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAuthenticationRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(IdentityServiceServer).GetUserAuthentication(ctx, in)
+		return srv.(IdentityServiceServer).GetAuthentication(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: IdentityService_GetUserAuthentication_FullMethodName,
+		FullMethod: IdentityService_GetAuthentication_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(IdentityServiceServer).GetUserAuthentication(ctx, req.(*GetUserAuthenticationRequest))
+		return srv.(IdentityServiceServer).GetAuthentication(ctx, req.(*GetAuthenticationRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _IdentityService_SetUserPassword_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SetUserPasswordRequest)
+func _IdentityService_SetAuthenticationPassword_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetAuthenticationPasswordRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(IdentityServiceServer).SetUserPassword(ctx, in)
+		return srv.(IdentityServiceServer).SetAuthenticationPassword(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: IdentityService_SetUserPassword_FullMethodName,
+		FullMethod: IdentityService_SetAuthenticationPassword_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(IdentityServiceServer).SetUserPassword(ctx, req.(*SetUserPasswordRequest))
+		return srv.(IdentityServiceServer).SetAuthenticationPassword(ctx, req.(*SetAuthenticationPasswordRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _IdentityService_ChangeUserPassword_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ChangeUserPasswordRequest)
+func _IdentityService_ChangeAuthenticationPassword_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ChangeAuthenticationPasswordRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(IdentityServiceServer).ChangeUserPassword(ctx, in)
+		return srv.(IdentityServiceServer).ChangeAuthenticationPassword(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: IdentityService_ChangeUserPassword_FullMethodName,
+		FullMethod: IdentityService_ChangeAuthenticationPassword_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(IdentityServiceServer).ChangeUserPassword(ctx, req.(*ChangeUserPasswordRequest))
+		return srv.(IdentityServiceServer).ChangeAuthenticationPassword(ctx, req.(*ChangeAuthenticationPasswordRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _IdentityService_RemoveUserPassword_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(RemoveUserPasswordRequest)
+func _IdentityService_RemoveAuthenticationPassword_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RemoveAuthenticationPasswordRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(IdentityServiceServer).RemoveUserPassword(ctx, in)
+		return srv.(IdentityServiceServer).RemoveAuthenticationPassword(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: IdentityService_RemoveUserPassword_FullMethodName,
+		FullMethod: IdentityService_RemoveAuthenticationPassword_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(IdentityServiceServer).RemoveUserPassword(ctx, req.(*RemoveUserPasswordRequest))
+		return srv.(IdentityServiceServer).RemoveAuthenticationPassword(ctx, req.(*RemoveAuthenticationPasswordRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1001,20 +1001,20 @@ var IdentityService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _IdentityService_RemoveUserAvatar_Handler,
 		},
 		{
-			MethodName: "GetUserAuthentication",
-			Handler:    _IdentityService_GetUserAuthentication_Handler,
+			MethodName: "GetAuthentication",
+			Handler:    _IdentityService_GetAuthentication_Handler,
 		},
 		{
-			MethodName: "SetUserPassword",
-			Handler:    _IdentityService_SetUserPassword_Handler,
+			MethodName: "SetAuthenticationPassword",
+			Handler:    _IdentityService_SetAuthenticationPassword_Handler,
 		},
 		{
-			MethodName: "ChangeUserPassword",
-			Handler:    _IdentityService_ChangeUserPassword_Handler,
+			MethodName: "ChangeAuthenticationPassword",
+			Handler:    _IdentityService_ChangeAuthenticationPassword_Handler,
 		},
 		{
-			MethodName: "RemoveUserPassword",
-			Handler:    _IdentityService_RemoveUserPassword_Handler,
+			MethodName: "RemoveAuthenticationPassword",
+			Handler:    _IdentityService_RemoveAuthenticationPassword_Handler,
 		},
 		{
 			MethodName: "LinkAuthenticationOAuthProvider",

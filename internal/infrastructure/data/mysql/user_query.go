@@ -140,7 +140,7 @@ func (r *userQuery) BatchFind(ctx context.Context, userIDs []vo.UserID) (map[vo.
 	return results, nil
 }
 
-func (r *userQuery) FindAuthentication(ctx context.Context, userID vo.UserID) (*common.UserAuthenticationResult, error) {
+func (r *userQuery) FindAuthentication(ctx context.Context, userID vo.UserID) (*common.AuthenticationResult, error) {
 	const query = `
 		SELECT
 			users.id,
@@ -215,7 +215,7 @@ func (r *userQuery) FindAuthentication(ctx context.Context, userID vo.UserID) (*
 		return nil, err
 	}
 
-	return &common.UserAuthenticationResult{
+	return &common.AuthenticationResult{
 		UserID:         id,
 		PasswordSet:    hasLocal,
 		OAuthProviders: oauthProviders,

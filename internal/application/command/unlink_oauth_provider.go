@@ -17,7 +17,7 @@ type UnlinkOAuthProvider struct {
 }
 
 type UnlinkOAuthProviderResult struct {
-	Authentication common.UserAuthenticationResult
+	Authentication common.AuthenticationResult
 }
 
 func (UnlinkOAuthProvider) resultType() UnlinkOAuthProviderResult {
@@ -92,7 +92,7 @@ func (h *unlinkOAuthProviderHandler) Handle(
 	}
 
 	return UnlinkOAuthProviderResult{
-		Authentication: common.UserAuthenticationResult{
+		Authentication: common.AuthenticationResult{
 			UserID:         user.ID().String(),
 			PasswordSet:    user.HasLocalAuthStrategy(),
 			OAuthProviders: oauthProviders,

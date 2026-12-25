@@ -33,7 +33,7 @@ var ProviderSet = wire.NewSet(
 	query.NewGetUserHandler,
 	query.NewBatchGetUsersHandler,
 	query.NewLookupUsersHandler,
-	query.NewGetUserAuthenticationHandler,
+	query.NewGetAuthenticationHandler,
 	query.NewGetSessionHandler,
 	query.NewListSessionsHandler,
 	domainevent.NewDispatcher,

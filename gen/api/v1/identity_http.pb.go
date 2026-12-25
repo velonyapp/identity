@@ -20,13 +20,13 @@ const _ = http.SupportPackageIsVersion3
 
 const OperationIdentityServiceAuthenticate = "/velony.identity.api.v1.IdentityService/Authenticate"
 const OperationIdentityServiceBatchGetUsers = "/velony.identity.api.v1.IdentityService/BatchGetUsers"
-const OperationIdentityServiceChangeUserPassword = "/velony.identity.api.v1.IdentityService/ChangeUserPassword"
+const OperationIdentityServiceChangeAuthenticationPassword = "/velony.identity.api.v1.IdentityService/ChangeAuthenticationPassword"
 const OperationIdentityServiceChangeUserUsername = "/velony.identity.api.v1.IdentityService/ChangeUserUsername"
 const OperationIdentityServiceConfirmUserEmailChange = "/velony.identity.api.v1.IdentityService/ConfirmUserEmailChange"
 const OperationIdentityServiceDeleteUser = "/velony.identity.api.v1.IdentityService/DeleteUser"
+const OperationIdentityServiceGetAuthentication = "/velony.identity.api.v1.IdentityService/GetAuthentication"
 const OperationIdentityServiceGetSession = "/velony.identity.api.v1.IdentityService/GetSession"
 const OperationIdentityServiceGetUser = "/velony.identity.api.v1.IdentityService/GetUser"
-const OperationIdentityServiceGetUserAuthentication = "/velony.identity.api.v1.IdentityService/GetUserAuthentication"
 const OperationIdentityServiceLinkAuthenticationOAuthProvider = "/velony.identity.api.v1.IdentityService/LinkAuthenticationOAuthProvider"
 const OperationIdentityServiceListSessions = "/velony.identity.api.v1.IdentityService/ListSessions"
 const OperationIdentityServiceLogin = "/velony.identity.api.v1.IdentityService/Login"
@@ -34,13 +34,13 @@ const OperationIdentityServiceLogout = "/velony.identity.api.v1.IdentityService/
 const OperationIdentityServiceLookupUsers = "/velony.identity.api.v1.IdentityService/LookupUsers"
 const OperationIdentityServiceRefreshSession = "/velony.identity.api.v1.IdentityService/RefreshSession"
 const OperationIdentityServiceRegister = "/velony.identity.api.v1.IdentityService/Register"
+const OperationIdentityServiceRemoveAuthenticationPassword = "/velony.identity.api.v1.IdentityService/RemoveAuthenticationPassword"
 const OperationIdentityServiceRemoveUserAvatar = "/velony.identity.api.v1.IdentityService/RemoveUserAvatar"
 const OperationIdentityServiceRemoveUserEmail = "/velony.identity.api.v1.IdentityService/RemoveUserEmail"
-const OperationIdentityServiceRemoveUserPassword = "/velony.identity.api.v1.IdentityService/RemoveUserPassword"
 const OperationIdentityServiceRequestUserAvatarChange = "/velony.identity.api.v1.IdentityService/RequestUserAvatarChange"
 const OperationIdentityServiceRequestUserEmailChange = "/velony.identity.api.v1.IdentityService/RequestUserEmailChange"
 const OperationIdentityServiceRevokeSession = "/velony.identity.api.v1.IdentityService/RevokeSession"
-const OperationIdentityServiceSetUserPassword = "/velony.identity.api.v1.IdentityService/SetUserPassword"
+const OperationIdentityServiceSetAuthenticationPassword = "/velony.identity.api.v1.IdentityService/SetAuthenticationPassword"
 const OperationIdentityServiceUnlinkAuthenticationOAuthProvider = "/velony.identity.api.v1.IdentityService/UnlinkAuthenticationOAuthProvider"
 
 type IdentityServiceHTTPServer interface {
@@ -50,22 +50,22 @@ type IdentityServiceHTTPServer interface {
 	Authenticate(context.Context, *AuthenticateRequest) (*AuthenticateResponse, error)
 	// BatchGetUsers Retrieves multiple users by their resource names.
 	BatchGetUsers(context.Context, *BatchGetUsersRequest) (*BatchGetUsersResponse, error)
-	// ChangeUserPassword Changes the existing password of a user.
-	ChangeUserPassword(context.Context, *ChangeUserPasswordRequest) (*ChangeUserPasswordResponse, error)
+	// ChangeAuthenticationPassword Changes the existing password of a user's authentication configuration.
+	ChangeAuthenticationPassword(context.Context, *ChangeAuthenticationPasswordRequest) (*Authentication, error)
 	// ChangeUserUsername Changes the username of a user.
 	ChangeUserUsername(context.Context, *ChangeUserUsernameRequest) (*User, error)
 	// ConfirmUserEmailChange Confirms a pending email change using a verification token.
 	ConfirmUserEmailChange(context.Context, *ConfirmUserEmailChangeRequest) (*User, error)
 	// DeleteUser Deletes a user account.
 	DeleteUser(context.Context, *DeleteUserRequest) (*emptypb.Empty, error)
+	// GetAuthentication Retrieves the authentication configuration of a user.
+	GetAuthentication(context.Context, *GetAuthenticationRequest) (*Authentication, error)
 	// GetSession Retrieves a session by resource name.
 	GetSession(context.Context, *GetSessionRequest) (*Session, error)
 	// GetUser Retrieves a user by resource name.
 	GetUser(context.Context, *GetUserRequest) (*User, error)
-	// GetUserAuthentication Retrieves the authentication configuration of a user.
-	GetUserAuthentication(context.Context, *GetUserAuthenticationRequest) (*UserAuthentication, error)
 	// LinkAuthenticationOAuthProvider Links an OAuth 2.0 provider to a user's authentication configuration.
-	LinkAuthenticationOAuthProvider(context.Context, *LinkAuthenticationOAuthProviderRequest) (*UserAuthentication, error)
+	LinkAuthenticationOAuthProvider(context.Context, *LinkAuthenticationOAuthProviderRequest) (*Authentication, error)
 	// ListSessions Lists sessions for a user.
 	ListSessions(context.Context, *ListSessionsRequest) (*ListSessionsResponse, error)
 	// Login Authenticates a user using a username or email address and password, creating a new session.
@@ -79,13 +79,13 @@ type IdentityServiceHTTPServer interface {
 	RefreshSession(context.Context, *RefreshSessionRequest) (*RefreshSessionResponse, error)
 	// Register Registers a new user account, creates a session, and returns authentication tokens.
 	Register(context.Context, *RegisterRequest) (*RegisterResponse, error)
+	// RemoveAuthenticationPassword Removes the password from a user's authentication configuration.
+	// Requires the user to have at least one other authentication method.
+	RemoveAuthenticationPassword(context.Context, *RemoveAuthenticationPasswordRequest) (*Authentication, error)
 	// RemoveUserAvatar Removes the avatar associated with a user.
 	RemoveUserAvatar(context.Context, *RemoveUserAvatarRequest) (*User, error)
 	// RemoveUserEmail Removes the email address associated with a user.
 	RemoveUserEmail(context.Context, *RemoveUserEmailRequest) (*User, error)
-	// RemoveUserPassword Removes the password associated with a user.
-	// Requires the user to have at least one other authentication method.
-	RemoveUserPassword(context.Context, *RemoveUserPasswordRequest) (*RemoveUserPasswordResponse, error)
 	// RequestUserAvatarChange Requests an upload URL to change a user's avatar.
 	// The change is automatically confirmed after a successful image upload.
 	RequestUserAvatarChange(context.Context, *RequestUserAvatarChangeRequest) (*RequestUserAvatarChangeResponse, error)
@@ -94,11 +94,11 @@ type IdentityServiceHTTPServer interface {
 	RequestUserEmailChange(context.Context, *RequestUserEmailChangeRequest) (*RequestUserEmailChangeResponse, error)
 	// RevokeSession Revokes a session.
 	RevokeSession(context.Context, *RevokeSessionRequest) (*RevokeSessionResponse, error)
-	// SetUserPassword Sets an initial password for a user that does not have one.
-	SetUserPassword(context.Context, *SetUserPasswordRequest) (*SetUserPasswordResponse, error)
+	// SetAuthenticationPassword Sets an initial password for a user's authentication configuration.
+	SetAuthenticationPassword(context.Context, *SetAuthenticationPasswordRequest) (*Authentication, error)
 	// UnlinkAuthenticationOAuthProvider Unlinks an OAuth 2.0 provider from a user's authentication configuration.
 	// Requires the user to have at least one other authentication method.
-	UnlinkAuthenticationOAuthProvider(context.Context, *UnlinkAuthenticationOAuthProviderRequest) (*UserAuthentication, error)
+	UnlinkAuthenticationOAuthProvider(context.Context, *UnlinkAuthenticationOAuthProviderRequest) (*Authentication, error)
 }
 
 func RegisterIdentityServiceHTTPServer(s *http.Server, srv IdentityServiceHTTPServer) {
@@ -113,10 +113,10 @@ func RegisterIdentityServiceHTTPServer(s *http.Server, srv IdentityServiceHTTPSe
 	r.Handle("POST", "/v1/{name:users/[^/]+}:removeEmail", _IdentityService_RemoveUserEmail0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:users/[^/]+}:requestAvatarChange", _IdentityService_RequestUserAvatarChange0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:users/[^/]+}:removeAvatar", _IdentityService_RemoveUserAvatar0_HTTP_Handler(srv))
-	r.Handle("GET", "/v1/{name:users/[^/]+/authentication}", _IdentityService_GetUserAuthentication0_HTTP_Handler(srv))
-	r.Handle("POST", "/v1/{name:users/[^/]+}:setPassword", _IdentityService_SetUserPassword0_HTTP_Handler(srv))
-	r.Handle("POST", "/v1/{name:users/[^/]+}:changePassword", _IdentityService_ChangeUserPassword0_HTTP_Handler(srv))
-	r.Handle("POST", "/v1/{name:users/[^/]+}:removePassword", _IdentityService_RemoveUserPassword0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/{name:users/[^/]+/authentication}", _IdentityService_GetAuthentication0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1/{name:users/[^/]+/authentication}:setPassword", _IdentityService_SetAuthenticationPassword0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1/{name:users/[^/]+/authentication}:changePassword", _IdentityService_ChangeAuthenticationPassword0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1/{name:users/[^/]+/authentication}:removePassword", _IdentityService_RemoveAuthenticationPassword0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:users/[^/]+/authentication}:linkOAuthProvider", _IdentityService_LinkAuthenticationOAuthProvider0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:users/[^/]+/authentication}:unlinkOAuthProvider", _IdentityService_UnlinkAuthenticationOAuthProvider0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1:register", _IdentityService_Register0_HTTP_Handler(srv))
@@ -343,90 +343,90 @@ func _IdentityService_RemoveUserAvatar0_HTTP_Handler(srv IdentityServiceHTTPServ
 	}
 }
 
-func _IdentityService_GetUserAuthentication0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
+func _IdentityService_GetAuthentication0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in GetUserAuthenticationRequest
+		var in GetAuthenticationRequest
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationIdentityServiceGetUserAuthentication)
+		http.SetOperation(ctx, OperationIdentityServiceGetAuthentication)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetUserAuthentication(ctx, req.(*GetUserAuthenticationRequest))
+			return srv.GetAuthentication(ctx, req.(*GetAuthenticationRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*UserAuthentication)
+		reply := out.(*Authentication)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _IdentityService_SetUserPassword0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
+func _IdentityService_SetAuthenticationPassword0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in SetUserPasswordRequest
+		var in SetAuthenticationPasswordRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationIdentityServiceSetUserPassword)
+		http.SetOperation(ctx, OperationIdentityServiceSetAuthenticationPassword)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SetUserPassword(ctx, req.(*SetUserPasswordRequest))
+			return srv.SetAuthenticationPassword(ctx, req.(*SetAuthenticationPasswordRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*SetUserPasswordResponse)
+		reply := out.(*Authentication)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _IdentityService_ChangeUserPassword0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
+func _IdentityService_ChangeAuthenticationPassword0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in ChangeUserPasswordRequest
+		var in ChangeAuthenticationPasswordRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationIdentityServiceChangeUserPassword)
+		http.SetOperation(ctx, OperationIdentityServiceChangeAuthenticationPassword)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ChangeUserPassword(ctx, req.(*ChangeUserPasswordRequest))
+			return srv.ChangeAuthenticationPassword(ctx, req.(*ChangeAuthenticationPasswordRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*ChangeUserPasswordResponse)
+		reply := out.(*Authentication)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _IdentityService_RemoveUserPassword0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
+func _IdentityService_RemoveAuthenticationPassword0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in RemoveUserPasswordRequest
+		var in RemoveAuthenticationPasswordRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationIdentityServiceRemoveUserPassword)
+		http.SetOperation(ctx, OperationIdentityServiceRemoveAuthenticationPassword)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.RemoveUserPassword(ctx, req.(*RemoveUserPasswordRequest))
+			return srv.RemoveAuthenticationPassword(ctx, req.(*RemoveAuthenticationPasswordRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*RemoveUserPasswordResponse)
+		reply := out.(*Authentication)
 		return ctx.Result(200, reply)
 	}
 }
@@ -448,7 +448,7 @@ func _IdentityService_LinkAuthenticationOAuthProvider0_HTTP_Handler(srv Identity
 		if err != nil {
 			return err
 		}
-		reply := out.(*UserAuthentication)
+		reply := out.(*Authentication)
 		return ctx.Result(200, reply)
 	}
 }
@@ -470,7 +470,7 @@ func _IdentityService_UnlinkAuthenticationOAuthProvider0_HTTP_Handler(srv Identi
 		if err != nil {
 			return err
 		}
-		reply := out.(*UserAuthentication)
+		reply := out.(*Authentication)
 		return ctx.Result(200, reply)
 	}
 }
@@ -646,22 +646,22 @@ type IdentityServiceHTTPClient interface {
 	Authenticate(ctx context.Context, req *AuthenticateRequest, opts ...http.CallOption) (rsp *AuthenticateResponse, err error)
 	// BatchGetUsers Retrieves multiple users by their resource names.
 	BatchGetUsers(ctx context.Context, req *BatchGetUsersRequest, opts ...http.CallOption) (rsp *BatchGetUsersResponse, err error)
-	// ChangeUserPassword Changes the existing password of a user.
-	ChangeUserPassword(ctx context.Context, req *ChangeUserPasswordRequest, opts ...http.CallOption) (rsp *ChangeUserPasswordResponse, err error)
+	// ChangeAuthenticationPassword Changes the existing password of a user's authentication configuration.
+	ChangeAuthenticationPassword(ctx context.Context, req *ChangeAuthenticationPasswordRequest, opts ...http.CallOption) (rsp *Authentication, err error)
 	// ChangeUserUsername Changes the username of a user.
 	ChangeUserUsername(ctx context.Context, req *ChangeUserUsernameRequest, opts ...http.CallOption) (rsp *User, err error)
 	// ConfirmUserEmailChange Confirms a pending email change using a verification token.
 	ConfirmUserEmailChange(ctx context.Context, req *ConfirmUserEmailChangeRequest, opts ...http.CallOption) (rsp *User, err error)
 	// DeleteUser Deletes a user account.
 	DeleteUser(ctx context.Context, req *DeleteUserRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	// GetAuthentication Retrieves the authentication configuration of a user.
+	GetAuthentication(ctx context.Context, req *GetAuthenticationRequest, opts ...http.CallOption) (rsp *Authentication, err error)
 	// GetSession Retrieves a session by resource name.
 	GetSession(ctx context.Context, req *GetSessionRequest, opts ...http.CallOption) (rsp *Session, err error)
 	// GetUser Retrieves a user by resource name.
 	GetUser(ctx context.Context, req *GetUserRequest, opts ...http.CallOption) (rsp *User, err error)
-	// GetUserAuthentication Retrieves the authentication configuration of a user.
-	GetUserAuthentication(ctx context.Context, req *GetUserAuthenticationRequest, opts ...http.CallOption) (rsp *UserAuthentication, err error)
 	// LinkAuthenticationOAuthProvider Links an OAuth 2.0 provider to a user's authentication configuration.
-	LinkAuthenticationOAuthProvider(ctx context.Context, req *LinkAuthenticationOAuthProviderRequest, opts ...http.CallOption) (rsp *UserAuthentication, err error)
+	LinkAuthenticationOAuthProvider(ctx context.Context, req *LinkAuthenticationOAuthProviderRequest, opts ...http.CallOption) (rsp *Authentication, err error)
 	// ListSessions Lists sessions for a user.
 	ListSessions(ctx context.Context, req *ListSessionsRequest, opts ...http.CallOption) (rsp *ListSessionsResponse, err error)
 	// Login Authenticates a user using a username or email address and password, creating a new session.
@@ -675,13 +675,13 @@ type IdentityServiceHTTPClient interface {
 	RefreshSession(ctx context.Context, req *RefreshSessionRequest, opts ...http.CallOption) (rsp *RefreshSessionResponse, err error)
 	// Register Registers a new user account, creates a session, and returns authentication tokens.
 	Register(ctx context.Context, req *RegisterRequest, opts ...http.CallOption) (rsp *RegisterResponse, err error)
+	// RemoveAuthenticationPassword Removes the password from a user's authentication configuration.
+	// Requires the user to have at least one other authentication method.
+	RemoveAuthenticationPassword(ctx context.Context, req *RemoveAuthenticationPasswordRequest, opts ...http.CallOption) (rsp *Authentication, err error)
 	// RemoveUserAvatar Removes the avatar associated with a user.
 	RemoveUserAvatar(ctx context.Context, req *RemoveUserAvatarRequest, opts ...http.CallOption) (rsp *User, err error)
 	// RemoveUserEmail Removes the email address associated with a user.
 	RemoveUserEmail(ctx context.Context, req *RemoveUserEmailRequest, opts ...http.CallOption) (rsp *User, err error)
-	// RemoveUserPassword Removes the password associated with a user.
-	// Requires the user to have at least one other authentication method.
-	RemoveUserPassword(ctx context.Context, req *RemoveUserPasswordRequest, opts ...http.CallOption) (rsp *RemoveUserPasswordResponse, err error)
 	// RequestUserAvatarChange Requests an upload URL to change a user's avatar.
 	// The change is automatically confirmed after a successful image upload.
 	RequestUserAvatarChange(ctx context.Context, req *RequestUserAvatarChangeRequest, opts ...http.CallOption) (rsp *RequestUserAvatarChangeResponse, err error)
@@ -690,11 +690,11 @@ type IdentityServiceHTTPClient interface {
 	RequestUserEmailChange(ctx context.Context, req *RequestUserEmailChangeRequest, opts ...http.CallOption) (rsp *RequestUserEmailChangeResponse, err error)
 	// RevokeSession Revokes a session.
 	RevokeSession(ctx context.Context, req *RevokeSessionRequest, opts ...http.CallOption) (rsp *RevokeSessionResponse, err error)
-	// SetUserPassword Sets an initial password for a user that does not have one.
-	SetUserPassword(ctx context.Context, req *SetUserPasswordRequest, opts ...http.CallOption) (rsp *SetUserPasswordResponse, err error)
+	// SetAuthenticationPassword Sets an initial password for a user's authentication configuration.
+	SetAuthenticationPassword(ctx context.Context, req *SetAuthenticationPasswordRequest, opts ...http.CallOption) (rsp *Authentication, err error)
 	// UnlinkAuthenticationOAuthProvider Unlinks an OAuth 2.0 provider from a user's authentication configuration.
 	// Requires the user to have at least one other authentication method.
-	UnlinkAuthenticationOAuthProvider(ctx context.Context, req *UnlinkAuthenticationOAuthProviderRequest, opts ...http.CallOption) (rsp *UserAuthentication, err error)
+	UnlinkAuthenticationOAuthProvider(ctx context.Context, req *UnlinkAuthenticationOAuthProviderRequest, opts ...http.CallOption) (rsp *Authentication, err error)
 }
 
 type IdentityServiceHTTPClientImpl struct {
@@ -742,15 +742,15 @@ func (c *IdentityServiceHTTPClientImpl) BatchGetUsers(ctx context.Context, in *B
 	return &out, nil
 }
 
-// ChangeUserPassword Changes the existing password of a user.
-func (c *IdentityServiceHTTPClientImpl) ChangeUserPassword(ctx context.Context, in *ChangeUserPasswordRequest, opts ...http.CallOption) (*ChangeUserPasswordResponse, error) {
-	var out ChangeUserPasswordResponse
-	pattern := "/v1/{name=users/*}:changePassword"
+// ChangeAuthenticationPassword Changes the existing password of a user's authentication configuration.
+func (c *IdentityServiceHTTPClientImpl) ChangeAuthenticationPassword(ctx context.Context, in *ChangeAuthenticationPasswordRequest, opts ...http.CallOption) (*Authentication, error) {
+	var out Authentication
+	pattern := "/v1/{name=users/*/authentication}:changePassword"
 	path := http.BuildPath(pattern, in)
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
-		http.Operation(OperationIdentityServiceChangeUserPassword),
+		http.Operation(OperationIdentityServiceChangeAuthenticationPassword),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
@@ -813,6 +813,23 @@ func (c *IdentityServiceHTTPClientImpl) DeleteUser(ctx context.Context, in *Dele
 	return &out, nil
 }
 
+// GetAuthentication Retrieves the authentication configuration of a user.
+func (c *IdentityServiceHTTPClientImpl) GetAuthentication(ctx context.Context, in *GetAuthenticationRequest, opts ...http.CallOption) (*Authentication, error) {
+	var out Authentication
+	pattern := "/v1/{name=users/*/authentication}"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationIdentityServiceGetAuthentication),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // GetSession Retrieves a session by resource name.
 func (c *IdentityServiceHTTPClientImpl) GetSession(ctx context.Context, in *GetSessionRequest, opts ...http.CallOption) (*Session, error) {
 	var out Session
@@ -847,26 +864,9 @@ func (c *IdentityServiceHTTPClientImpl) GetUser(ctx context.Context, in *GetUser
 	return &out, nil
 }
 
-// GetUserAuthentication Retrieves the authentication configuration of a user.
-func (c *IdentityServiceHTTPClientImpl) GetUserAuthentication(ctx context.Context, in *GetUserAuthenticationRequest, opts ...http.CallOption) (*UserAuthentication, error) {
-	var out UserAuthentication
-	pattern := "/v1/{name=users/*/authentication}"
-	path := http.BuildPath(pattern, in, http.WithQueryParams())
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.Operation(OperationIdentityServiceGetUserAuthentication),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // LinkAuthenticationOAuthProvider Links an OAuth 2.0 provider to a user's authentication configuration.
-func (c *IdentityServiceHTTPClientImpl) LinkAuthenticationOAuthProvider(ctx context.Context, in *LinkAuthenticationOAuthProviderRequest, opts ...http.CallOption) (*UserAuthentication, error) {
-	var out UserAuthentication
+func (c *IdentityServiceHTTPClientImpl) LinkAuthenticationOAuthProvider(ctx context.Context, in *LinkAuthenticationOAuthProviderRequest, opts ...http.CallOption) (*Authentication, error) {
+	var out Authentication
 	pattern := "/v1/{name=users/*/authentication}:linkOAuthProvider"
 	path := http.BuildPath(pattern, in)
 	opts = append([]http.CallOption{
@@ -989,6 +989,25 @@ func (c *IdentityServiceHTTPClientImpl) Register(ctx context.Context, in *Regist
 	return &out, nil
 }
 
+// RemoveAuthenticationPassword Removes the password from a user's authentication configuration.
+// Requires the user to have at least one other authentication method.
+func (c *IdentityServiceHTTPClientImpl) RemoveAuthenticationPassword(ctx context.Context, in *RemoveAuthenticationPasswordRequest, opts ...http.CallOption) (*Authentication, error) {
+	var out Authentication
+	pattern := "/v1/{name=users/*/authentication}:removePassword"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationIdentityServiceRemoveAuthenticationPassword),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // RemoveUserAvatar Removes the avatar associated with a user.
 func (c *IdentityServiceHTTPClientImpl) RemoveUserAvatar(ctx context.Context, in *RemoveUserAvatarRequest, opts ...http.CallOption) (*User, error) {
 	var out User
@@ -1016,25 +1035,6 @@ func (c *IdentityServiceHTTPClientImpl) RemoveUserEmail(ctx context.Context, in 
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
 		http.Operation(OperationIdentityServiceRemoveUserEmail),
-		http.PathTemplate(pattern),
-	}, opts...)
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// RemoveUserPassword Removes the password associated with a user.
-// Requires the user to have at least one other authentication method.
-func (c *IdentityServiceHTTPClientImpl) RemoveUserPassword(ctx context.Context, in *RemoveUserPasswordRequest, opts ...http.CallOption) (*RemoveUserPasswordResponse, error) {
-	var out RemoveUserPasswordResponse
-	pattern := "/v1/{name=users/*}:removePassword"
-	path := http.BuildPath(pattern, in)
-	opts = append([]http.CallOption{
-		http.Accept("application/protojson"),
-		http.ContentType("application/protojson"),
-		http.Operation(OperationIdentityServiceRemoveUserPassword),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
@@ -1100,15 +1100,15 @@ func (c *IdentityServiceHTTPClientImpl) RevokeSession(ctx context.Context, in *R
 	return &out, nil
 }
 
-// SetUserPassword Sets an initial password for a user that does not have one.
-func (c *IdentityServiceHTTPClientImpl) SetUserPassword(ctx context.Context, in *SetUserPasswordRequest, opts ...http.CallOption) (*SetUserPasswordResponse, error) {
-	var out SetUserPasswordResponse
-	pattern := "/v1/{name=users/*}:setPassword"
+// SetAuthenticationPassword Sets an initial password for a user's authentication configuration.
+func (c *IdentityServiceHTTPClientImpl) SetAuthenticationPassword(ctx context.Context, in *SetAuthenticationPasswordRequest, opts ...http.CallOption) (*Authentication, error) {
+	var out Authentication
+	pattern := "/v1/{name=users/*/authentication}:setPassword"
 	path := http.BuildPath(pattern, in)
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
-		http.Operation(OperationIdentityServiceSetUserPassword),
+		http.Operation(OperationIdentityServiceSetAuthenticationPassword),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
@@ -1120,8 +1120,8 @@ func (c *IdentityServiceHTTPClientImpl) SetUserPassword(ctx context.Context, in 
 
 // UnlinkAuthenticationOAuthProvider Unlinks an OAuth 2.0 provider from a user's authentication configuration.
 // Requires the user to have at least one other authentication method.
-func (c *IdentityServiceHTTPClientImpl) UnlinkAuthenticationOAuthProvider(ctx context.Context, in *UnlinkAuthenticationOAuthProviderRequest, opts ...http.CallOption) (*UserAuthentication, error) {
-	var out UserAuthentication
+func (c *IdentityServiceHTTPClientImpl) UnlinkAuthenticationOAuthProvider(ctx context.Context, in *UnlinkAuthenticationOAuthProviderRequest, opts ...http.CallOption) (*Authentication, error) {
+	var out Authentication
 	pattern := "/v1/{name=users/*/authentication}:unlinkOAuthProvider"
 	path := http.BuildPath(pattern, in)
 	opts = append([]http.CallOption{
