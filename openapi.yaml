@@ -45,6 +45,26 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /v1/users/{user}/authentication:
+        get:
+            tags:
+                - IdentityService
+            description: Retrieves the authentication configuration of a user.
+            operationId: IdentityService_GetUserAuthentication
+            parameters:
+                - name: user
+                  in: path
+                  description: The user id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.identity.api.v1.UserAuthentication'
     /v1/users/{user}/sessions:
         get:
             tags:
@@ -787,5 +807,18 @@ components:
                     type: string
                     description: The time when the user was registered.
                     format: date-time
+        velony.identity.api.v1.UserAuthentication:
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: "The resource name of the user authentication.\r\n\r\n Format: `users/{user}/authentication`"
+                strategies:
+                    readOnly: true
+                    type: array
+                    items:
+                        type: integer
+                        format: enum
+                    description: The authentication strategies enabled for the user.
 tags:
     - name: IdentityService

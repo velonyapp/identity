@@ -11,6 +11,7 @@ func NewBus(
 	getUserHandler GetUserHandler,
 	batchGetUsersHandler BatchGetUsersHandler,
 	lookupUsersHandler LookupUsersHandler,
+	getUserAuthenticationHandler GetUserAuthenticationHandler,
 	getSessionHandler GetSessionHandler,
 	listSessionsHandler ListSessionsHandler,
 ) *Bus {
@@ -19,6 +20,7 @@ func NewBus(
 	register(bus, getUserHandler)
 	register(bus, batchGetUsersHandler)
 	register(bus, lookupUsersHandler)
+	register(bus, getUserAuthenticationHandler)
 	register(bus, getSessionHandler)
 	register(bus, listSessionsHandler)
 

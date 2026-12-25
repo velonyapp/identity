@@ -7,6 +7,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	v1 "github.com/velonyapp/identity/gen/api/v1"
 	"github.com/velonyapp/identity/internal/application/command"
+	"github.com/velonyapp/identity/internal/application/common"
 	"github.com/velonyapp/identity/internal/application/query"
 
 	kjwt "github.com/go-kratos/kratos/contrib/middleware/jwt/v3"
@@ -17,18 +18,20 @@ import (
 )
 
 var (
-	ErrInvalidUserResourceName    = errors.New("invalid user resource name")
-	ErrInvalidUserBatchSize       = errors.New("cannot fetch more than 100 users at once")
-	ErrInvalidSessionResourceName = errors.New("invalid session resource name")
+	ErrInvalidUserResourceName               = errors.New("invalid user resource name")
+	ErrInvalidUserBatchSize                  = errors.New("cannot fetch more than 100 users at once")
+	ErrInvalidUserAuthenticationResourceName = errors.New("invalid user authentication resource name")
+	ErrInvalidSessionResourceName            = errors.New("invalid session resource name")
 
 	ErrUnauthenticated = errors.New("unauthenticated")
 	ErrForbidden       = errors.New("unauthorized")
 )
 
 const (
-	userResourcePattern    = "users/{user}"
-	userMaximumBatchSize   = 100
-	sessionResourcePattern = "users/{user}/sessions/{session}"
+	userResourcePattern               = "users/{user}"
+	userMaximumBatchSize              = 100
+	userAuthenticationResourcePattern = "users/{user}/authentication"
+	sessionResourcePattern            = "users/{user}/sessions/{session}"
 )
 
 type API struct {
@@ -408,6 +411,46 @@ func (s *API) RemoveUserAvatar(ctx context.Context, req *v1.RemoveUserAvatarRequ
 	}, nil
 }
 
+func (s *API) GetUserAuthentication(ctx context.Context, req *v1.GetUserAuthenticationRequest) (*v1.UserAuthentication, error) {
+	userID, err := parseUserAuthenticationName(req.Name)
+	if err != nil {
+		return nil, err
+	}
+
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if isSelf(userID) {
+		userID = subject
+	}
+
+	if userID != subject {
+		return nil, ErrForbidden
+	}
+
+	result, err := query.Send(ctx, s.queryBus, query.GetUserAuthentication{
+		UserID: userID,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	strategies := make([]v1.UserAuthentication_Strategy, 0, len(result.Authentication.Strategies))
+	for _, strategy := range result.Authentication.Strategies {
+		switch strategy {
+		case common.AuthStrategyLocal:
+			strategies = append(strategies, v1.UserAuthentication_LOCAL)
+		}
+	}
+
+	return &v1.UserAuthentication{
+		Name:       formatUserAuthenticationName(result.Authentication.UserID),
+		Strategies: strategies,
+	}, nil
+}
+
 func (s *API) SetUserPassword(ctx context.Context, req *v1.SetUserPasswordRequest) (*v1.SetUserPasswordResponse, error) {
 	userID, err := parseUserName(req.Name)
 	if err != nil {
@@ -737,6 +780,19 @@ func parseUserName(name string) (string, error) {
 
 func formatUserName(userID string) string {
 	return resourcename.Sprint(userResourcePattern, userID)
+}
+
+func parseUserAuthenticationName(name string) (string, error) {
+	var userID string
+	if err := resourcename.Sscan(name, userAuthenticationResourcePattern, &userID); err != nil {
+		return "", ErrInvalidUserAuthenticationResourceName
+	}
+
+	return userID, nil
+}
+
+func formatUserAuthenticationName(userID string) string {
+	return resourcename.Sprint(userAuthenticationResourcePattern, userID)
 }
 
 func parseSessionName(name string) (string, string, error) {

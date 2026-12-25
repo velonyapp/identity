@@ -100,6 +100,14 @@ service IdentityService {
     };
   }
 
+  // Retrieves the authentication configuration of a user.
+  rpc GetUserAuthentication(GetUserAuthenticationRequest) returns (UserAuthentication) {
+    option (google.api.http) = {
+      get: "/v1/{name=users/*/authentication}"
+    };
+    option (google.api.method_signature) = "name";
+  }
+
   // Sets an initial password for a user that does not have one.
   rpc SetUserPassword(SetUserPasswordRequest) returns (SetUserPasswordResponse) {
     option (google.api.http) = {
@@ -218,6 +226,35 @@ message User {
 
   // The time when the user was registered.
   google.protobuf.Timestamp create_time = 5 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+}
+
+message UserAuthentication {
+  option (google.api.resource) = {
+    type    : "api.velony.app/UserAuthentication"
+    pattern : "users/{user}/authentication"
+    singular: "userAuthentication"
+    plural  : "userAuthentications"
+  };
+
+  enum Strategy {
+    // Unspecified authentication strategy.
+    STRATEGY_UNSPECIFIED = 0;
+
+    // Password-based local authentication.
+    LOCAL = 1;
+  }
+
+  // The resource name of the user authentication.
+  //
+  // Format: `users/{user}/authentication`
+  string name = 1 [
+    (google.api.field_behavior) = IDENTIFIER
+  ];
+
+  // The authentication strategies enabled for the user.
+  repeated Strategy strategies = 2 [
     (google.api.field_behavior) = OUTPUT_ONLY
   ];
 }
@@ -414,6 +451,18 @@ message RemoveUserAvatarRequest {
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
       type: "api.velony.app/User"
+    }
+  ];
+}
+
+message GetUserAuthenticationRequest {
+  // The user authentication to retrieve.
+  //
+  // Format: `users/{user}/authentication`
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/UserAuthentication"
     }
   ];
 }

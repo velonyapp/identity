@@ -25,6 +25,54 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type UserAuthentication_Strategy int32
+
+const (
+	// Unspecified authentication strategy.
+	UserAuthentication_STRATEGY_UNSPECIFIED UserAuthentication_Strategy = 0
+	// Password-based local authentication.
+	UserAuthentication_LOCAL UserAuthentication_Strategy = 1
+)
+
+// Enum value maps for UserAuthentication_Strategy.
+var (
+	UserAuthentication_Strategy_name = map[int32]string{
+		0: "STRATEGY_UNSPECIFIED",
+		1: "LOCAL",
+	}
+	UserAuthentication_Strategy_value = map[string]int32{
+		"STRATEGY_UNSPECIFIED": 0,
+		"LOCAL":                1,
+	}
+)
+
+func (x UserAuthentication_Strategy) Enum() *UserAuthentication_Strategy {
+	p := new(UserAuthentication_Strategy)
+	*p = x
+	return p
+}
+
+func (x UserAuthentication_Strategy) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (UserAuthentication_Strategy) Descriptor() protoreflect.EnumDescriptor {
+	return file_velony_identity_api_v1_identity_proto_enumTypes[0].Descriptor()
+}
+
+func (UserAuthentication_Strategy) Type() protoreflect.EnumType {
+	return &file_velony_identity_api_v1_identity_proto_enumTypes[0]
+}
+
+func (x UserAuthentication_Strategy) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use UserAuthentication_Strategy.Descriptor instead.
+func (UserAuthentication_Strategy) EnumDescriptor() ([]byte, []int) {
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{1, 0}
+}
+
 type User struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The resource name of the user.
@@ -108,6 +156,62 @@ func (x *User) GetCreateTime() *timestamppb.Timestamp {
 	return nil
 }
 
+type UserAuthentication struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The resource name of the user authentication.
+	//
+	// Format: `users/{user}/authentication`
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The authentication strategies enabled for the user.
+	Strategies    []UserAuthentication_Strategy `protobuf:"varint,2,rep,packed,name=strategies,proto3,enum=velony.identity.api.v1.UserAuthentication_Strategy" json:"strategies,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserAuthentication) Reset() {
+	*x = UserAuthentication{}
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserAuthentication) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserAuthentication) ProtoMessage() {}
+
+func (x *UserAuthentication) ProtoReflect() protoreflect.Message {
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserAuthentication.ProtoReflect.Descriptor instead.
+func (*UserAuthentication) Descriptor() ([]byte, []int) {
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *UserAuthentication) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *UserAuthentication) GetStrategies() []UserAuthentication_Strategy {
+	if x != nil {
+		return x.Strategies
+	}
+	return nil
+}
+
 type Session struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The resource name of the session.
@@ -130,7 +234,7 @@ type Session struct {
 
 func (x *Session) Reset() {
 	*x = Session{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[1]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -142,7 +246,7 @@ func (x *Session) String() string {
 func (*Session) ProtoMessage() {}
 
 func (x *Session) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[1]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -155,7 +259,7 @@ func (x *Session) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Session.ProtoReflect.Descriptor instead.
 func (*Session) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{1}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *Session) GetName() string {
@@ -212,7 +316,7 @@ type GetUserRequest struct {
 
 func (x *GetUserRequest) Reset() {
 	*x = GetUserRequest{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[2]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -224,7 +328,7 @@ func (x *GetUserRequest) String() string {
 func (*GetUserRequest) ProtoMessage() {}
 
 func (x *GetUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[2]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -237,7 +341,7 @@ func (x *GetUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserRequest.ProtoReflect.Descriptor instead.
 func (*GetUserRequest) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{2}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetUserRequest) GetName() string {
@@ -260,7 +364,7 @@ type BatchGetUsersRequest struct {
 
 func (x *BatchGetUsersRequest) Reset() {
 	*x = BatchGetUsersRequest{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[3]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -272,7 +376,7 @@ func (x *BatchGetUsersRequest) String() string {
 func (*BatchGetUsersRequest) ProtoMessage() {}
 
 func (x *BatchGetUsersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[3]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -285,7 +389,7 @@ func (x *BatchGetUsersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchGetUsersRequest.ProtoReflect.Descriptor instead.
 func (*BatchGetUsersRequest) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{3}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *BatchGetUsersRequest) GetNames() []string {
@@ -305,7 +409,7 @@ type BatchGetUsersResponse struct {
 
 func (x *BatchGetUsersResponse) Reset() {
 	*x = BatchGetUsersResponse{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[4]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -317,7 +421,7 @@ func (x *BatchGetUsersResponse) String() string {
 func (*BatchGetUsersResponse) ProtoMessage() {}
 
 func (x *BatchGetUsersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[4]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -330,7 +434,7 @@ func (x *BatchGetUsersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchGetUsersResponse.ProtoReflect.Descriptor instead.
 func (*BatchGetUsersResponse) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{4}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *BatchGetUsersResponse) GetUsers() []*User {
@@ -353,7 +457,7 @@ type LookupUsersRequest struct {
 
 func (x *LookupUsersRequest) Reset() {
 	*x = LookupUsersRequest{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[5]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -365,7 +469,7 @@ func (x *LookupUsersRequest) String() string {
 func (*LookupUsersRequest) ProtoMessage() {}
 
 func (x *LookupUsersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[5]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -378,7 +482,7 @@ func (x *LookupUsersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LookupUsersRequest.ProtoReflect.Descriptor instead.
 func (*LookupUsersRequest) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{5}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *LookupUsersRequest) GetNames() []string {
@@ -399,7 +503,7 @@ type LookupUsersResponse struct {
 
 func (x *LookupUsersResponse) Reset() {
 	*x = LookupUsersResponse{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[6]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -411,7 +515,7 @@ func (x *LookupUsersResponse) String() string {
 func (*LookupUsersResponse) ProtoMessage() {}
 
 func (x *LookupUsersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[6]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -424,7 +528,7 @@ func (x *LookupUsersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LookupUsersResponse.ProtoReflect.Descriptor instead.
 func (*LookupUsersResponse) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{6}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *LookupUsersResponse) GetUsers() map[string]*User {
@@ -446,7 +550,7 @@ type DeleteUserRequest struct {
 
 func (x *DeleteUserRequest) Reset() {
 	*x = DeleteUserRequest{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[7]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -458,7 +562,7 @@ func (x *DeleteUserRequest) String() string {
 func (*DeleteUserRequest) ProtoMessage() {}
 
 func (x *DeleteUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[7]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -471,7 +575,7 @@ func (x *DeleteUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteUserRequest.ProtoReflect.Descriptor instead.
 func (*DeleteUserRequest) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{7}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *DeleteUserRequest) GetName() string {
@@ -495,7 +599,7 @@ type ChangeUserUsernameRequest struct {
 
 func (x *ChangeUserUsernameRequest) Reset() {
 	*x = ChangeUserUsernameRequest{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[8]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -507,7 +611,7 @@ func (x *ChangeUserUsernameRequest) String() string {
 func (*ChangeUserUsernameRequest) ProtoMessage() {}
 
 func (x *ChangeUserUsernameRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[8]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -520,7 +624,7 @@ func (x *ChangeUserUsernameRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChangeUserUsernameRequest.ProtoReflect.Descriptor instead.
 func (*ChangeUserUsernameRequest) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{8}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ChangeUserUsernameRequest) GetName() string {
@@ -551,7 +655,7 @@ type RequestUserEmailChangeRequest struct {
 
 func (x *RequestUserEmailChangeRequest) Reset() {
 	*x = RequestUserEmailChangeRequest{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[9]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -563,7 +667,7 @@ func (x *RequestUserEmailChangeRequest) String() string {
 func (*RequestUserEmailChangeRequest) ProtoMessage() {}
 
 func (x *RequestUserEmailChangeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[9]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -576,7 +680,7 @@ func (x *RequestUserEmailChangeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RequestUserEmailChangeRequest.ProtoReflect.Descriptor instead.
 func (*RequestUserEmailChangeRequest) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{9}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *RequestUserEmailChangeRequest) GetName() string {
@@ -601,7 +705,7 @@ type RequestUserEmailChangeResponse struct {
 
 func (x *RequestUserEmailChangeResponse) Reset() {
 	*x = RequestUserEmailChangeResponse{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[10]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -613,7 +717,7 @@ func (x *RequestUserEmailChangeResponse) String() string {
 func (*RequestUserEmailChangeResponse) ProtoMessage() {}
 
 func (x *RequestUserEmailChangeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[10]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -626,7 +730,7 @@ func (x *RequestUserEmailChangeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RequestUserEmailChangeResponse.ProtoReflect.Descriptor instead.
 func (*RequestUserEmailChangeResponse) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{10}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{11}
 }
 
 type ConfirmUserEmailChangeRequest struct {
@@ -643,7 +747,7 @@ type ConfirmUserEmailChangeRequest struct {
 
 func (x *ConfirmUserEmailChangeRequest) Reset() {
 	*x = ConfirmUserEmailChangeRequest{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[11]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -655,7 +759,7 @@ func (x *ConfirmUserEmailChangeRequest) String() string {
 func (*ConfirmUserEmailChangeRequest) ProtoMessage() {}
 
 func (x *ConfirmUserEmailChangeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[11]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -668,7 +772,7 @@ func (x *ConfirmUserEmailChangeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfirmUserEmailChangeRequest.ProtoReflect.Descriptor instead.
 func (*ConfirmUserEmailChangeRequest) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{11}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ConfirmUserEmailChangeRequest) GetName() string {
@@ -697,7 +801,7 @@ type RemoveUserEmailRequest struct {
 
 func (x *RemoveUserEmailRequest) Reset() {
 	*x = RemoveUserEmailRequest{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[12]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -709,7 +813,7 @@ func (x *RemoveUserEmailRequest) String() string {
 func (*RemoveUserEmailRequest) ProtoMessage() {}
 
 func (x *RemoveUserEmailRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[12]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -722,7 +826,7 @@ func (x *RemoveUserEmailRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveUserEmailRequest.ProtoReflect.Descriptor instead.
 func (*RemoveUserEmailRequest) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{12}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *RemoveUserEmailRequest) GetName() string {
@@ -744,7 +848,7 @@ type RequestUserAvatarChangeRequest struct {
 
 func (x *RequestUserAvatarChangeRequest) Reset() {
 	*x = RequestUserAvatarChangeRequest{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[13]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -756,7 +860,7 @@ func (x *RequestUserAvatarChangeRequest) String() string {
 func (*RequestUserAvatarChangeRequest) ProtoMessage() {}
 
 func (x *RequestUserAvatarChangeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[13]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -769,7 +873,7 @@ func (x *RequestUserAvatarChangeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RequestUserAvatarChangeRequest.ProtoReflect.Descriptor instead.
 func (*RequestUserAvatarChangeRequest) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{13}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *RequestUserAvatarChangeRequest) GetName() string {
@@ -789,7 +893,7 @@ type RequestUserAvatarChangeResponse struct {
 
 func (x *RequestUserAvatarChangeResponse) Reset() {
 	*x = RequestUserAvatarChangeResponse{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[14]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -801,7 +905,7 @@ func (x *RequestUserAvatarChangeResponse) String() string {
 func (*RequestUserAvatarChangeResponse) ProtoMessage() {}
 
 func (x *RequestUserAvatarChangeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[14]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -814,7 +918,7 @@ func (x *RequestUserAvatarChangeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RequestUserAvatarChangeResponse.ProtoReflect.Descriptor instead.
 func (*RequestUserAvatarChangeResponse) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{14}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *RequestUserAvatarChangeResponse) GetUploadUrl() string {
@@ -836,7 +940,7 @@ type RemoveUserAvatarRequest struct {
 
 func (x *RemoveUserAvatarRequest) Reset() {
 	*x = RemoveUserAvatarRequest{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[15]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -848,7 +952,7 @@ func (x *RemoveUserAvatarRequest) String() string {
 func (*RemoveUserAvatarRequest) ProtoMessage() {}
 
 func (x *RemoveUserAvatarRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[15]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -861,10 +965,57 @@ func (x *RemoveUserAvatarRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveUserAvatarRequest.ProtoReflect.Descriptor instead.
 func (*RemoveUserAvatarRequest) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{15}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *RemoveUserAvatarRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type GetUserAuthenticationRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The user authentication to retrieve.
+	//
+	// Format: `users/{user}/authentication`
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetUserAuthenticationRequest) Reset() {
+	*x = GetUserAuthenticationRequest{}
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetUserAuthenticationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetUserAuthenticationRequest) ProtoMessage() {}
+
+func (x *GetUserAuthenticationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetUserAuthenticationRequest.ProtoReflect.Descriptor instead.
+func (*GetUserAuthenticationRequest) Descriptor() ([]byte, []int) {
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *GetUserAuthenticationRequest) GetName() string {
 	if x != nil {
 		return x.Name
 	}
@@ -886,7 +1037,7 @@ type SetUserPasswordRequest struct {
 
 func (x *SetUserPasswordRequest) Reset() {
 	*x = SetUserPasswordRequest{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[16]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -898,7 +1049,7 @@ func (x *SetUserPasswordRequest) String() string {
 func (*SetUserPasswordRequest) ProtoMessage() {}
 
 func (x *SetUserPasswordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[16]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -911,7 +1062,7 @@ func (x *SetUserPasswordRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetUserPasswordRequest.ProtoReflect.Descriptor instead.
 func (*SetUserPasswordRequest) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{16}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *SetUserPasswordRequest) GetName() string {
@@ -936,7 +1087,7 @@ type SetUserPasswordResponse struct {
 
 func (x *SetUserPasswordResponse) Reset() {
 	*x = SetUserPasswordResponse{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[17]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -948,7 +1099,7 @@ func (x *SetUserPasswordResponse) String() string {
 func (*SetUserPasswordResponse) ProtoMessage() {}
 
 func (x *SetUserPasswordResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[17]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -961,7 +1112,7 @@ func (x *SetUserPasswordResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetUserPasswordResponse.ProtoReflect.Descriptor instead.
 func (*SetUserPasswordResponse) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{17}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{19}
 }
 
 type ChangeUserPasswordRequest struct {
@@ -981,7 +1132,7 @@ type ChangeUserPasswordRequest struct {
 
 func (x *ChangeUserPasswordRequest) Reset() {
 	*x = ChangeUserPasswordRequest{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[18]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -993,7 +1144,7 @@ func (x *ChangeUserPasswordRequest) String() string {
 func (*ChangeUserPasswordRequest) ProtoMessage() {}
 
 func (x *ChangeUserPasswordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[18]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1006,7 +1157,7 @@ func (x *ChangeUserPasswordRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChangeUserPasswordRequest.ProtoReflect.Descriptor instead.
 func (*ChangeUserPasswordRequest) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{18}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ChangeUserPasswordRequest) GetName() string {
@@ -1038,7 +1189,7 @@ type ChangeUserPasswordResponse struct {
 
 func (x *ChangeUserPasswordResponse) Reset() {
 	*x = ChangeUserPasswordResponse{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[19]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1050,7 +1201,7 @@ func (x *ChangeUserPasswordResponse) String() string {
 func (*ChangeUserPasswordResponse) ProtoMessage() {}
 
 func (x *ChangeUserPasswordResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[19]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1063,7 +1214,7 @@ func (x *ChangeUserPasswordResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChangeUserPasswordResponse.ProtoReflect.Descriptor instead.
 func (*ChangeUserPasswordResponse) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{19}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{21}
 }
 
 type RemoveUserPasswordRequest struct {
@@ -1080,7 +1231,7 @@ type RemoveUserPasswordRequest struct {
 
 func (x *RemoveUserPasswordRequest) Reset() {
 	*x = RemoveUserPasswordRequest{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[20]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1092,7 +1243,7 @@ func (x *RemoveUserPasswordRequest) String() string {
 func (*RemoveUserPasswordRequest) ProtoMessage() {}
 
 func (x *RemoveUserPasswordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[20]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1105,7 +1256,7 @@ func (x *RemoveUserPasswordRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveUserPasswordRequest.ProtoReflect.Descriptor instead.
 func (*RemoveUserPasswordRequest) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{20}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *RemoveUserPasswordRequest) GetName() string {
@@ -1130,7 +1281,7 @@ type RemoveUserPasswordResponse struct {
 
 func (x *RemoveUserPasswordResponse) Reset() {
 	*x = RemoveUserPasswordResponse{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[21]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1142,7 +1293,7 @@ func (x *RemoveUserPasswordResponse) String() string {
 func (*RemoveUserPasswordResponse) ProtoMessage() {}
 
 func (x *RemoveUserPasswordResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[21]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1155,7 +1306,7 @@ func (x *RemoveUserPasswordResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveUserPasswordResponse.ProtoReflect.Descriptor instead.
 func (*RemoveUserPasswordResponse) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{21}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{23}
 }
 
 type RegisterRequest struct {
@@ -1171,7 +1322,7 @@ type RegisterRequest struct {
 
 func (x *RegisterRequest) Reset() {
 	*x = RegisterRequest{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[22]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1183,7 +1334,7 @@ func (x *RegisterRequest) String() string {
 func (*RegisterRequest) ProtoMessage() {}
 
 func (x *RegisterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[22]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1196,7 +1347,7 @@ func (x *RegisterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterRequest.ProtoReflect.Descriptor instead.
 func (*RegisterRequest) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{22}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *RegisterRequest) GetUsername() string {
@@ -1233,7 +1384,7 @@ type RegisterResponse struct {
 
 func (x *RegisterResponse) Reset() {
 	*x = RegisterResponse{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[23]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1245,7 +1396,7 @@ func (x *RegisterResponse) String() string {
 func (*RegisterResponse) ProtoMessage() {}
 
 func (x *RegisterResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[23]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1258,7 +1409,7 @@ func (x *RegisterResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterResponse.ProtoReflect.Descriptor instead.
 func (*RegisterResponse) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{23}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *RegisterResponse) GetSession() string {
@@ -1308,7 +1459,7 @@ type LoginRequest struct {
 
 func (x *LoginRequest) Reset() {
 	*x = LoginRequest{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[24]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1320,7 +1471,7 @@ func (x *LoginRequest) String() string {
 func (*LoginRequest) ProtoMessage() {}
 
 func (x *LoginRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[24]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1333,7 +1484,7 @@ func (x *LoginRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoginRequest.ProtoReflect.Descriptor instead.
 func (*LoginRequest) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{24}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *LoginRequest) GetIdentity() string {
@@ -1370,7 +1521,7 @@ type LoginResponse struct {
 
 func (x *LoginResponse) Reset() {
 	*x = LoginResponse{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[25]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1382,7 +1533,7 @@ func (x *LoginResponse) String() string {
 func (*LoginResponse) ProtoMessage() {}
 
 func (x *LoginResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[25]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1395,7 +1546,7 @@ func (x *LoginResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoginResponse.ProtoReflect.Descriptor instead.
 func (*LoginResponse) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{25}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *LoginResponse) GetSession() string {
@@ -1441,7 +1592,7 @@ type LogoutRequest struct {
 
 func (x *LogoutRequest) Reset() {
 	*x = LogoutRequest{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[26]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1453,7 +1604,7 @@ func (x *LogoutRequest) String() string {
 func (*LogoutRequest) ProtoMessage() {}
 
 func (x *LogoutRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[26]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1466,7 +1617,7 @@ func (x *LogoutRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogoutRequest.ProtoReflect.Descriptor instead.
 func (*LogoutRequest) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{26}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{28}
 }
 
 type LogoutResponse struct {
@@ -1477,7 +1628,7 @@ type LogoutResponse struct {
 
 func (x *LogoutResponse) Reset() {
 	*x = LogoutResponse{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[27]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1489,7 +1640,7 @@ func (x *LogoutResponse) String() string {
 func (*LogoutResponse) ProtoMessage() {}
 
 func (x *LogoutResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[27]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1502,7 +1653,7 @@ func (x *LogoutResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogoutResponse.ProtoReflect.Descriptor instead.
 func (*LogoutResponse) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{27}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{29}
 }
 
 type GetSessionRequest struct {
@@ -1517,7 +1668,7 @@ type GetSessionRequest struct {
 
 func (x *GetSessionRequest) Reset() {
 	*x = GetSessionRequest{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[28]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1529,7 +1680,7 @@ func (x *GetSessionRequest) String() string {
 func (*GetSessionRequest) ProtoMessage() {}
 
 func (x *GetSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[28]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1542,7 +1693,7 @@ func (x *GetSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSessionRequest.ProtoReflect.Descriptor instead.
 func (*GetSessionRequest) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{28}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *GetSessionRequest) GetName() string {
@@ -1564,7 +1715,7 @@ type ListSessionsRequest struct {
 
 func (x *ListSessionsRequest) Reset() {
 	*x = ListSessionsRequest{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[29]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1576,7 +1727,7 @@ func (x *ListSessionsRequest) String() string {
 func (*ListSessionsRequest) ProtoMessage() {}
 
 func (x *ListSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[29]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1589,7 +1740,7 @@ func (x *ListSessionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{29}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *ListSessionsRequest) GetParent() string {
@@ -1609,7 +1760,7 @@ type ListSessionsResponse struct {
 
 func (x *ListSessionsResponse) Reset() {
 	*x = ListSessionsResponse{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[30]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1621,7 +1772,7 @@ func (x *ListSessionsResponse) String() string {
 func (*ListSessionsResponse) ProtoMessage() {}
 
 func (x *ListSessionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[30]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1634,7 +1785,7 @@ func (x *ListSessionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSessionsResponse.ProtoReflect.Descriptor instead.
 func (*ListSessionsResponse) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{30}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *ListSessionsResponse) GetSessions() []*Session {
@@ -1658,7 +1809,7 @@ type RefreshSessionRequest struct {
 
 func (x *RefreshSessionRequest) Reset() {
 	*x = RefreshSessionRequest{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[31]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1670,7 +1821,7 @@ func (x *RefreshSessionRequest) String() string {
 func (*RefreshSessionRequest) ProtoMessage() {}
 
 func (x *RefreshSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[31]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1683,7 +1834,7 @@ func (x *RefreshSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RefreshSessionRequest.ProtoReflect.Descriptor instead.
 func (*RefreshSessionRequest) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{31}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *RefreshSessionRequest) GetName() string {
@@ -1712,7 +1863,7 @@ type RefreshSessionResponse struct {
 
 func (x *RefreshSessionResponse) Reset() {
 	*x = RefreshSessionResponse{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[32]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1724,7 +1875,7 @@ func (x *RefreshSessionResponse) String() string {
 func (*RefreshSessionResponse) ProtoMessage() {}
 
 func (x *RefreshSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[32]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1737,7 +1888,7 @@ func (x *RefreshSessionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RefreshSessionResponse.ProtoReflect.Descriptor instead.
 func (*RefreshSessionResponse) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{32}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *RefreshSessionResponse) GetAccessToken() string {
@@ -1766,7 +1917,7 @@ type RevokeSessionRequest struct {
 
 func (x *RevokeSessionRequest) Reset() {
 	*x = RevokeSessionRequest{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[33]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1778,7 +1929,7 @@ func (x *RevokeSessionRequest) String() string {
 func (*RevokeSessionRequest) ProtoMessage() {}
 
 func (x *RevokeSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[33]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1791,7 +1942,7 @@ func (x *RevokeSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeSessionRequest.ProtoReflect.Descriptor instead.
 func (*RevokeSessionRequest) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{33}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *RevokeSessionRequest) GetName() string {
@@ -1809,7 +1960,7 @@ type RevokeSessionResponse struct {
 
 func (x *RevokeSessionResponse) Reset() {
 	*x = RevokeSessionResponse{}
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[34]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1821,7 +1972,7 @@ func (x *RevokeSessionResponse) String() string {
 func (*RevokeSessionResponse) ProtoMessage() {}
 
 func (x *RevokeSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[34]
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1834,7 +1985,7 @@ func (x *RevokeSessionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeSessionResponse.ProtoReflect.Descriptor instead.
 func (*RevokeSessionResponse) Descriptor() ([]byte, []int) {
-	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{34}
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{36}
 }
 
 var File_velony_identity_api_v1_identity_proto protoreflect.FileDescriptor
@@ -1852,7 +2003,16 @@ const file_velony_identity_api_v1_identity_proto_rawDesc = "" +
 	"createTime:3\xeaA0\n" +
 	"\x13api.velony.app/User\x12\fusers/{user}*\x05users2\x04userB\b\n" +
 	"\x06_emailB\r\n" +
-	"\v_avatar_key\"\xb2\x03\n" +
+	"\v_avatar_key\"\xa6\x02\n" +
+	"\x12UserAuthentication\x12\x17\n" +
+	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12X\n" +
+	"\n" +
+	"strategies\x18\x02 \x03(\x0e23.velony.identity.api.v1.UserAuthentication.StrategyB\x03\xe0A\x03R\n" +
+	"strategies\"/\n" +
+	"\bStrategy\x12\x18\n" +
+	"\x14STRATEGY_UNSPECIFIED\x10\x00\x12\t\n" +
+	"\x05LOCAL\x10\x01:l\xeaAi\n" +
+	"!api.velony.app/UserAuthentication\x12\x1busers/{user}/authentication*\x13userAuthentications2\x12userAuthentication\"\xb2\x03\n" +
 	"\aSession\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12'\n" +
 	"\n" +
@@ -1911,7 +2071,10 @@ const file_velony_identity_api_v1_identity_proto_rawDesc = "" +
 	"upload_url\x18\x01 \x01(\tR\tuploadUrl\"J\n" +
 	"\x17RemoveUserAvatarRequest\x12/\n" +
 	"\x04name\x18\x01 \x01(\tB\x1b\xe0A\x02\xfaA\x15\n" +
-	"\x13api.velony.app/UserR\x04name\"j\n" +
+	"\x13api.velony.app/UserR\x04name\"]\n" +
+	"\x1cGetUserAuthenticationRequest\x12=\n" +
+	"\x04name\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
+	"!api.velony.app/UserAuthenticationR\x04name\"j\n" +
 	"\x16SetUserPasswordRequest\x12/\n" +
 	"\x04name\x18\x01 \x01(\tB\x1b\xe0A\x02\xfaA\x15\n" +
 	"\x13api.velony.app/UserR\x04name\x12\x1f\n" +
@@ -1968,7 +2131,7 @@ const file_velony_identity_api_v1_identity_proto_rawDesc = "" +
 	"\x14RevokeSessionRequest\x122\n" +
 	"\x04name\x18\x01 \x01(\tB\x1e\xe0A\x02\xfaA\x18\n" +
 	"\x16api.velony.app/SessionR\x04name\"\x17\n" +
-	"\x15RevokeSessionResponse2\xe5\x17\n" +
+	"\x15RevokeSessionResponse2\x93\x19\n" +
 	"\x0fIdentityService\x12r\n" +
 	"\aGetUser\x12&.velony.identity.api.v1.GetUserRequest\x1a\x1c.velony.identity.api.v1.User\"!\xdaA\x04name\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/{name=users/*}\x12\x88\x01\n" +
 	"\rBatchGetUsers\x12,.velony.identity.api.v1.BatchGetUsersRequest\x1a-.velony.identity.api.v1.BatchGetUsersResponse\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/users:batchGet\x12\x80\x01\n" +
@@ -1980,7 +2143,8 @@ const file_velony_identity_api_v1_identity_proto_rawDesc = "" +
 	"\x16ConfirmUserEmailChange\x125.velony.identity.api.v1.ConfirmUserEmailChangeRequest\x1a\x1c.velony.identity.api.v1.User\"0\x82\xd3\xe4\x93\x02*:\x01*\"%/v1/{name=users/*}:confirmEmailChange\x12\x8a\x01\n" +
 	"\x0fRemoveUserEmail\x12..velony.identity.api.v1.RemoveUserEmailRequest\x1a\x1c.velony.identity.api.v1.User\")\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/v1/{name=users/*}:removeEmail\x12\xbd\x01\n" +
 	"\x17RequestUserAvatarChange\x126.velony.identity.api.v1.RequestUserAvatarChangeRequest\x1a7.velony.identity.api.v1.RequestUserAvatarChangeResponse\"1\x82\xd3\xe4\x93\x02+:\x01*\"&/v1/{name=users/*}:requestAvatarChange\x12\x8d\x01\n" +
-	"\x10RemoveUserAvatar\x12/.velony.identity.api.v1.RemoveUserAvatarRequest\x1a\x1c.velony.identity.api.v1.User\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/{name=users/*}:removeAvatar\x12\x9d\x01\n" +
+	"\x10RemoveUserAvatar\x12/.velony.identity.api.v1.RemoveUserAvatarRequest\x1a\x1c.velony.identity.api.v1.User\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/{name=users/*}:removeAvatar\x12\xab\x01\n" +
+	"\x15GetUserAuthentication\x124.velony.identity.api.v1.GetUserAuthenticationRequest\x1a*.velony.identity.api.v1.UserAuthentication\"0\xdaA\x04name\x82\xd3\xe4\x93\x02#\x12!/v1/{name=users/*/authentication}\x12\x9d\x01\n" +
 	"\x0fSetUserPassword\x12..velony.identity.api.v1.SetUserPasswordRequest\x1a/.velony.identity.api.v1.SetUserPasswordResponse\")\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/v1/{name=users/*}:setPassword\x12\xa9\x01\n" +
 	"\x12ChangeUserPassword\x121.velony.identity.api.v1.ChangeUserPasswordRequest\x1a2.velony.identity.api.v1.ChangeUserPasswordResponse\",\x82\xd3\xe4\x93\x02&:\x01*\"!/v1/{name=users/*}:changePassword\x12\xa9\x01\n" +
 	"\x12RemoveUserPassword\x121.velony.identity.api.v1.RemoveUserPasswordRequest\x1a2.velony.identity.api.v1.RemoveUserPasswordResponse\",\x82\xd3\xe4\x93\x02&:\x01*\"!/v1/{name=users/*}:removePassword\x12\x8a\x01\n" +
@@ -2006,106 +2170,113 @@ func file_velony_identity_api_v1_identity_proto_rawDescGZIP() []byte {
 	return file_velony_identity_api_v1_identity_proto_rawDescData
 }
 
-var file_velony_identity_api_v1_identity_proto_msgTypes = make([]protoimpl.MessageInfo, 36)
+var file_velony_identity_api_v1_identity_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_velony_identity_api_v1_identity_proto_msgTypes = make([]protoimpl.MessageInfo, 38)
 var file_velony_identity_api_v1_identity_proto_goTypes = []any{
-	(*User)(nil),                            // 0: velony.identity.api.v1.User
-	(*Session)(nil),                         // 1: velony.identity.api.v1.Session
-	(*GetUserRequest)(nil),                  // 2: velony.identity.api.v1.GetUserRequest
-	(*BatchGetUsersRequest)(nil),            // 3: velony.identity.api.v1.BatchGetUsersRequest
-	(*BatchGetUsersResponse)(nil),           // 4: velony.identity.api.v1.BatchGetUsersResponse
-	(*LookupUsersRequest)(nil),              // 5: velony.identity.api.v1.LookupUsersRequest
-	(*LookupUsersResponse)(nil),             // 6: velony.identity.api.v1.LookupUsersResponse
-	(*DeleteUserRequest)(nil),               // 7: velony.identity.api.v1.DeleteUserRequest
-	(*ChangeUserUsernameRequest)(nil),       // 8: velony.identity.api.v1.ChangeUserUsernameRequest
-	(*RequestUserEmailChangeRequest)(nil),   // 9: velony.identity.api.v1.RequestUserEmailChangeRequest
-	(*RequestUserEmailChangeResponse)(nil),  // 10: velony.identity.api.v1.RequestUserEmailChangeResponse
-	(*ConfirmUserEmailChangeRequest)(nil),   // 11: velony.identity.api.v1.ConfirmUserEmailChangeRequest
-	(*RemoveUserEmailRequest)(nil),          // 12: velony.identity.api.v1.RemoveUserEmailRequest
-	(*RequestUserAvatarChangeRequest)(nil),  // 13: velony.identity.api.v1.RequestUserAvatarChangeRequest
-	(*RequestUserAvatarChangeResponse)(nil), // 14: velony.identity.api.v1.RequestUserAvatarChangeResponse
-	(*RemoveUserAvatarRequest)(nil),         // 15: velony.identity.api.v1.RemoveUserAvatarRequest
-	(*SetUserPasswordRequest)(nil),          // 16: velony.identity.api.v1.SetUserPasswordRequest
-	(*SetUserPasswordResponse)(nil),         // 17: velony.identity.api.v1.SetUserPasswordResponse
-	(*ChangeUserPasswordRequest)(nil),       // 18: velony.identity.api.v1.ChangeUserPasswordRequest
-	(*ChangeUserPasswordResponse)(nil),      // 19: velony.identity.api.v1.ChangeUserPasswordResponse
-	(*RemoveUserPasswordRequest)(nil),       // 20: velony.identity.api.v1.RemoveUserPasswordRequest
-	(*RemoveUserPasswordResponse)(nil),      // 21: velony.identity.api.v1.RemoveUserPasswordResponse
-	(*RegisterRequest)(nil),                 // 22: velony.identity.api.v1.RegisterRequest
-	(*RegisterResponse)(nil),                // 23: velony.identity.api.v1.RegisterResponse
-	(*LoginRequest)(nil),                    // 24: velony.identity.api.v1.LoginRequest
-	(*LoginResponse)(nil),                   // 25: velony.identity.api.v1.LoginResponse
-	(*LogoutRequest)(nil),                   // 26: velony.identity.api.v1.LogoutRequest
-	(*LogoutResponse)(nil),                  // 27: velony.identity.api.v1.LogoutResponse
-	(*GetSessionRequest)(nil),               // 28: velony.identity.api.v1.GetSessionRequest
-	(*ListSessionsRequest)(nil),             // 29: velony.identity.api.v1.ListSessionsRequest
-	(*ListSessionsResponse)(nil),            // 30: velony.identity.api.v1.ListSessionsResponse
-	(*RefreshSessionRequest)(nil),           // 31: velony.identity.api.v1.RefreshSessionRequest
-	(*RefreshSessionResponse)(nil),          // 32: velony.identity.api.v1.RefreshSessionResponse
-	(*RevokeSessionRequest)(nil),            // 33: velony.identity.api.v1.RevokeSessionRequest
-	(*RevokeSessionResponse)(nil),           // 34: velony.identity.api.v1.RevokeSessionResponse
-	nil,                                     // 35: velony.identity.api.v1.LookupUsersResponse.UsersEntry
-	(*timestamppb.Timestamp)(nil),           // 36: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),                   // 37: google.protobuf.Empty
+	(UserAuthentication_Strategy)(0),        // 0: velony.identity.api.v1.UserAuthentication.Strategy
+	(*User)(nil),                            // 1: velony.identity.api.v1.User
+	(*UserAuthentication)(nil),              // 2: velony.identity.api.v1.UserAuthentication
+	(*Session)(nil),                         // 3: velony.identity.api.v1.Session
+	(*GetUserRequest)(nil),                  // 4: velony.identity.api.v1.GetUserRequest
+	(*BatchGetUsersRequest)(nil),            // 5: velony.identity.api.v1.BatchGetUsersRequest
+	(*BatchGetUsersResponse)(nil),           // 6: velony.identity.api.v1.BatchGetUsersResponse
+	(*LookupUsersRequest)(nil),              // 7: velony.identity.api.v1.LookupUsersRequest
+	(*LookupUsersResponse)(nil),             // 8: velony.identity.api.v1.LookupUsersResponse
+	(*DeleteUserRequest)(nil),               // 9: velony.identity.api.v1.DeleteUserRequest
+	(*ChangeUserUsernameRequest)(nil),       // 10: velony.identity.api.v1.ChangeUserUsernameRequest
+	(*RequestUserEmailChangeRequest)(nil),   // 11: velony.identity.api.v1.RequestUserEmailChangeRequest
+	(*RequestUserEmailChangeResponse)(nil),  // 12: velony.identity.api.v1.RequestUserEmailChangeResponse
+	(*ConfirmUserEmailChangeRequest)(nil),   // 13: velony.identity.api.v1.ConfirmUserEmailChangeRequest
+	(*RemoveUserEmailRequest)(nil),          // 14: velony.identity.api.v1.RemoveUserEmailRequest
+	(*RequestUserAvatarChangeRequest)(nil),  // 15: velony.identity.api.v1.RequestUserAvatarChangeRequest
+	(*RequestUserAvatarChangeResponse)(nil), // 16: velony.identity.api.v1.RequestUserAvatarChangeResponse
+	(*RemoveUserAvatarRequest)(nil),         // 17: velony.identity.api.v1.RemoveUserAvatarRequest
+	(*GetUserAuthenticationRequest)(nil),    // 18: velony.identity.api.v1.GetUserAuthenticationRequest
+	(*SetUserPasswordRequest)(nil),          // 19: velony.identity.api.v1.SetUserPasswordRequest
+	(*SetUserPasswordResponse)(nil),         // 20: velony.identity.api.v1.SetUserPasswordResponse
+	(*ChangeUserPasswordRequest)(nil),       // 21: velony.identity.api.v1.ChangeUserPasswordRequest
+	(*ChangeUserPasswordResponse)(nil),      // 22: velony.identity.api.v1.ChangeUserPasswordResponse
+	(*RemoveUserPasswordRequest)(nil),       // 23: velony.identity.api.v1.RemoveUserPasswordRequest
+	(*RemoveUserPasswordResponse)(nil),      // 24: velony.identity.api.v1.RemoveUserPasswordResponse
+	(*RegisterRequest)(nil),                 // 25: velony.identity.api.v1.RegisterRequest
+	(*RegisterResponse)(nil),                // 26: velony.identity.api.v1.RegisterResponse
+	(*LoginRequest)(nil),                    // 27: velony.identity.api.v1.LoginRequest
+	(*LoginResponse)(nil),                   // 28: velony.identity.api.v1.LoginResponse
+	(*LogoutRequest)(nil),                   // 29: velony.identity.api.v1.LogoutRequest
+	(*LogoutResponse)(nil),                  // 30: velony.identity.api.v1.LogoutResponse
+	(*GetSessionRequest)(nil),               // 31: velony.identity.api.v1.GetSessionRequest
+	(*ListSessionsRequest)(nil),             // 32: velony.identity.api.v1.ListSessionsRequest
+	(*ListSessionsResponse)(nil),            // 33: velony.identity.api.v1.ListSessionsResponse
+	(*RefreshSessionRequest)(nil),           // 34: velony.identity.api.v1.RefreshSessionRequest
+	(*RefreshSessionResponse)(nil),          // 35: velony.identity.api.v1.RefreshSessionResponse
+	(*RevokeSessionRequest)(nil),            // 36: velony.identity.api.v1.RevokeSessionRequest
+	(*RevokeSessionResponse)(nil),           // 37: velony.identity.api.v1.RevokeSessionResponse
+	nil,                                     // 38: velony.identity.api.v1.LookupUsersResponse.UsersEntry
+	(*timestamppb.Timestamp)(nil),           // 39: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),                   // 40: google.protobuf.Empty
 }
 var file_velony_identity_api_v1_identity_proto_depIdxs = []int32{
-	36, // 0: velony.identity.api.v1.User.create_time:type_name -> google.protobuf.Timestamp
-	36, // 1: velony.identity.api.v1.Session.create_time:type_name -> google.protobuf.Timestamp
-	36, // 2: velony.identity.api.v1.Session.last_active_time:type_name -> google.protobuf.Timestamp
-	36, // 3: velony.identity.api.v1.Session.expire_time:type_name -> google.protobuf.Timestamp
-	0,  // 4: velony.identity.api.v1.BatchGetUsersResponse.users:type_name -> velony.identity.api.v1.User
-	35, // 5: velony.identity.api.v1.LookupUsersResponse.users:type_name -> velony.identity.api.v1.LookupUsersResponse.UsersEntry
-	36, // 6: velony.identity.api.v1.RegisterResponse.access_token_expire_time:type_name -> google.protobuf.Timestamp
-	36, // 7: velony.identity.api.v1.RegisterResponse.refresh_token_expire_time:type_name -> google.protobuf.Timestamp
-	36, // 8: velony.identity.api.v1.LoginResponse.access_token_expire_time:type_name -> google.protobuf.Timestamp
-	36, // 9: velony.identity.api.v1.LoginResponse.refresh_token_expire_time:type_name -> google.protobuf.Timestamp
-	1,  // 10: velony.identity.api.v1.ListSessionsResponse.sessions:type_name -> velony.identity.api.v1.Session
-	36, // 11: velony.identity.api.v1.RefreshSessionResponse.access_token_expire_time:type_name -> google.protobuf.Timestamp
-	0,  // 12: velony.identity.api.v1.LookupUsersResponse.UsersEntry.value:type_name -> velony.identity.api.v1.User
-	2,  // 13: velony.identity.api.v1.IdentityService.GetUser:input_type -> velony.identity.api.v1.GetUserRequest
-	3,  // 14: velony.identity.api.v1.IdentityService.BatchGetUsers:input_type -> velony.identity.api.v1.BatchGetUsersRequest
-	5,  // 15: velony.identity.api.v1.IdentityService.LookupUsers:input_type -> velony.identity.api.v1.LookupUsersRequest
-	7,  // 16: velony.identity.api.v1.IdentityService.DeleteUser:input_type -> velony.identity.api.v1.DeleteUserRequest
-	8,  // 17: velony.identity.api.v1.IdentityService.ChangeUserUsername:input_type -> velony.identity.api.v1.ChangeUserUsernameRequest
-	9,  // 18: velony.identity.api.v1.IdentityService.RequestUserEmailChange:input_type -> velony.identity.api.v1.RequestUserEmailChangeRequest
-	11, // 19: velony.identity.api.v1.IdentityService.ConfirmUserEmailChange:input_type -> velony.identity.api.v1.ConfirmUserEmailChangeRequest
-	12, // 20: velony.identity.api.v1.IdentityService.RemoveUserEmail:input_type -> velony.identity.api.v1.RemoveUserEmailRequest
-	13, // 21: velony.identity.api.v1.IdentityService.RequestUserAvatarChange:input_type -> velony.identity.api.v1.RequestUserAvatarChangeRequest
-	15, // 22: velony.identity.api.v1.IdentityService.RemoveUserAvatar:input_type -> velony.identity.api.v1.RemoveUserAvatarRequest
-	16, // 23: velony.identity.api.v1.IdentityService.SetUserPassword:input_type -> velony.identity.api.v1.SetUserPasswordRequest
-	18, // 24: velony.identity.api.v1.IdentityService.ChangeUserPassword:input_type -> velony.identity.api.v1.ChangeUserPasswordRequest
-	20, // 25: velony.identity.api.v1.IdentityService.RemoveUserPassword:input_type -> velony.identity.api.v1.RemoveUserPasswordRequest
-	22, // 26: velony.identity.api.v1.IdentityService.Register:input_type -> velony.identity.api.v1.RegisterRequest
-	24, // 27: velony.identity.api.v1.IdentityService.Login:input_type -> velony.identity.api.v1.LoginRequest
-	26, // 28: velony.identity.api.v1.IdentityService.Logout:input_type -> velony.identity.api.v1.LogoutRequest
-	28, // 29: velony.identity.api.v1.IdentityService.GetSession:input_type -> velony.identity.api.v1.GetSessionRequest
-	29, // 30: velony.identity.api.v1.IdentityService.ListSessions:input_type -> velony.identity.api.v1.ListSessionsRequest
-	31, // 31: velony.identity.api.v1.IdentityService.RefreshSession:input_type -> velony.identity.api.v1.RefreshSessionRequest
-	33, // 32: velony.identity.api.v1.IdentityService.RevokeSession:input_type -> velony.identity.api.v1.RevokeSessionRequest
-	0,  // 33: velony.identity.api.v1.IdentityService.GetUser:output_type -> velony.identity.api.v1.User
-	4,  // 34: velony.identity.api.v1.IdentityService.BatchGetUsers:output_type -> velony.identity.api.v1.BatchGetUsersResponse
-	6,  // 35: velony.identity.api.v1.IdentityService.LookupUsers:output_type -> velony.identity.api.v1.LookupUsersResponse
-	37, // 36: velony.identity.api.v1.IdentityService.DeleteUser:output_type -> google.protobuf.Empty
-	0,  // 37: velony.identity.api.v1.IdentityService.ChangeUserUsername:output_type -> velony.identity.api.v1.User
-	10, // 38: velony.identity.api.v1.IdentityService.RequestUserEmailChange:output_type -> velony.identity.api.v1.RequestUserEmailChangeResponse
-	0,  // 39: velony.identity.api.v1.IdentityService.ConfirmUserEmailChange:output_type -> velony.identity.api.v1.User
-	0,  // 40: velony.identity.api.v1.IdentityService.RemoveUserEmail:output_type -> velony.identity.api.v1.User
-	14, // 41: velony.identity.api.v1.IdentityService.RequestUserAvatarChange:output_type -> velony.identity.api.v1.RequestUserAvatarChangeResponse
-	0,  // 42: velony.identity.api.v1.IdentityService.RemoveUserAvatar:output_type -> velony.identity.api.v1.User
-	17, // 43: velony.identity.api.v1.IdentityService.SetUserPassword:output_type -> velony.identity.api.v1.SetUserPasswordResponse
-	19, // 44: velony.identity.api.v1.IdentityService.ChangeUserPassword:output_type -> velony.identity.api.v1.ChangeUserPasswordResponse
-	21, // 45: velony.identity.api.v1.IdentityService.RemoveUserPassword:output_type -> velony.identity.api.v1.RemoveUserPasswordResponse
-	23, // 46: velony.identity.api.v1.IdentityService.Register:output_type -> velony.identity.api.v1.RegisterResponse
-	25, // 47: velony.identity.api.v1.IdentityService.Login:output_type -> velony.identity.api.v1.LoginResponse
-	27, // 48: velony.identity.api.v1.IdentityService.Logout:output_type -> velony.identity.api.v1.LogoutResponse
-	1,  // 49: velony.identity.api.v1.IdentityService.GetSession:output_type -> velony.identity.api.v1.Session
-	30, // 50: velony.identity.api.v1.IdentityService.ListSessions:output_type -> velony.identity.api.v1.ListSessionsResponse
-	32, // 51: velony.identity.api.v1.IdentityService.RefreshSession:output_type -> velony.identity.api.v1.RefreshSessionResponse
-	34, // 52: velony.identity.api.v1.IdentityService.RevokeSession:output_type -> velony.identity.api.v1.RevokeSessionResponse
-	33, // [33:53] is the sub-list for method output_type
-	13, // [13:33] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	39, // 0: velony.identity.api.v1.User.create_time:type_name -> google.protobuf.Timestamp
+	0,  // 1: velony.identity.api.v1.UserAuthentication.strategies:type_name -> velony.identity.api.v1.UserAuthentication.Strategy
+	39, // 2: velony.identity.api.v1.Session.create_time:type_name -> google.protobuf.Timestamp
+	39, // 3: velony.identity.api.v1.Session.last_active_time:type_name -> google.protobuf.Timestamp
+	39, // 4: velony.identity.api.v1.Session.expire_time:type_name -> google.protobuf.Timestamp
+	1,  // 5: velony.identity.api.v1.BatchGetUsersResponse.users:type_name -> velony.identity.api.v1.User
+	38, // 6: velony.identity.api.v1.LookupUsersResponse.users:type_name -> velony.identity.api.v1.LookupUsersResponse.UsersEntry
+	39, // 7: velony.identity.api.v1.RegisterResponse.access_token_expire_time:type_name -> google.protobuf.Timestamp
+	39, // 8: velony.identity.api.v1.RegisterResponse.refresh_token_expire_time:type_name -> google.protobuf.Timestamp
+	39, // 9: velony.identity.api.v1.LoginResponse.access_token_expire_time:type_name -> google.protobuf.Timestamp
+	39, // 10: velony.identity.api.v1.LoginResponse.refresh_token_expire_time:type_name -> google.protobuf.Timestamp
+	3,  // 11: velony.identity.api.v1.ListSessionsResponse.sessions:type_name -> velony.identity.api.v1.Session
+	39, // 12: velony.identity.api.v1.RefreshSessionResponse.access_token_expire_time:type_name -> google.protobuf.Timestamp
+	1,  // 13: velony.identity.api.v1.LookupUsersResponse.UsersEntry.value:type_name -> velony.identity.api.v1.User
+	4,  // 14: velony.identity.api.v1.IdentityService.GetUser:input_type -> velony.identity.api.v1.GetUserRequest
+	5,  // 15: velony.identity.api.v1.IdentityService.BatchGetUsers:input_type -> velony.identity.api.v1.BatchGetUsersRequest
+	7,  // 16: velony.identity.api.v1.IdentityService.LookupUsers:input_type -> velony.identity.api.v1.LookupUsersRequest
+	9,  // 17: velony.identity.api.v1.IdentityService.DeleteUser:input_type -> velony.identity.api.v1.DeleteUserRequest
+	10, // 18: velony.identity.api.v1.IdentityService.ChangeUserUsername:input_type -> velony.identity.api.v1.ChangeUserUsernameRequest
+	11, // 19: velony.identity.api.v1.IdentityService.RequestUserEmailChange:input_type -> velony.identity.api.v1.RequestUserEmailChangeRequest
+	13, // 20: velony.identity.api.v1.IdentityService.ConfirmUserEmailChange:input_type -> velony.identity.api.v1.ConfirmUserEmailChangeRequest
+	14, // 21: velony.identity.api.v1.IdentityService.RemoveUserEmail:input_type -> velony.identity.api.v1.RemoveUserEmailRequest
+	15, // 22: velony.identity.api.v1.IdentityService.RequestUserAvatarChange:input_type -> velony.identity.api.v1.RequestUserAvatarChangeRequest
+	17, // 23: velony.identity.api.v1.IdentityService.RemoveUserAvatar:input_type -> velony.identity.api.v1.RemoveUserAvatarRequest
+	18, // 24: velony.identity.api.v1.IdentityService.GetUserAuthentication:input_type -> velony.identity.api.v1.GetUserAuthenticationRequest
+	19, // 25: velony.identity.api.v1.IdentityService.SetUserPassword:input_type -> velony.identity.api.v1.SetUserPasswordRequest
+	21, // 26: velony.identity.api.v1.IdentityService.ChangeUserPassword:input_type -> velony.identity.api.v1.ChangeUserPasswordRequest
+	23, // 27: velony.identity.api.v1.IdentityService.RemoveUserPassword:input_type -> velony.identity.api.v1.RemoveUserPasswordRequest
+	25, // 28: velony.identity.api.v1.IdentityService.Register:input_type -> velony.identity.api.v1.RegisterRequest
+	27, // 29: velony.identity.api.v1.IdentityService.Login:input_type -> velony.identity.api.v1.LoginRequest
+	29, // 30: velony.identity.api.v1.IdentityService.Logout:input_type -> velony.identity.api.v1.LogoutRequest
+	31, // 31: velony.identity.api.v1.IdentityService.GetSession:input_type -> velony.identity.api.v1.GetSessionRequest
+	32, // 32: velony.identity.api.v1.IdentityService.ListSessions:input_type -> velony.identity.api.v1.ListSessionsRequest
+	34, // 33: velony.identity.api.v1.IdentityService.RefreshSession:input_type -> velony.identity.api.v1.RefreshSessionRequest
+	36, // 34: velony.identity.api.v1.IdentityService.RevokeSession:input_type -> velony.identity.api.v1.RevokeSessionRequest
+	1,  // 35: velony.identity.api.v1.IdentityService.GetUser:output_type -> velony.identity.api.v1.User
+	6,  // 36: velony.identity.api.v1.IdentityService.BatchGetUsers:output_type -> velony.identity.api.v1.BatchGetUsersResponse
+	8,  // 37: velony.identity.api.v1.IdentityService.LookupUsers:output_type -> velony.identity.api.v1.LookupUsersResponse
+	40, // 38: velony.identity.api.v1.IdentityService.DeleteUser:output_type -> google.protobuf.Empty
+	1,  // 39: velony.identity.api.v1.IdentityService.ChangeUserUsername:output_type -> velony.identity.api.v1.User
+	12, // 40: velony.identity.api.v1.IdentityService.RequestUserEmailChange:output_type -> velony.identity.api.v1.RequestUserEmailChangeResponse
+	1,  // 41: velony.identity.api.v1.IdentityService.ConfirmUserEmailChange:output_type -> velony.identity.api.v1.User
+	1,  // 42: velony.identity.api.v1.IdentityService.RemoveUserEmail:output_type -> velony.identity.api.v1.User
+	16, // 43: velony.identity.api.v1.IdentityService.RequestUserAvatarChange:output_type -> velony.identity.api.v1.RequestUserAvatarChangeResponse
+	1,  // 44: velony.identity.api.v1.IdentityService.RemoveUserAvatar:output_type -> velony.identity.api.v1.User
+	2,  // 45: velony.identity.api.v1.IdentityService.GetUserAuthentication:output_type -> velony.identity.api.v1.UserAuthentication
+	20, // 46: velony.identity.api.v1.IdentityService.SetUserPassword:output_type -> velony.identity.api.v1.SetUserPasswordResponse
+	22, // 47: velony.identity.api.v1.IdentityService.ChangeUserPassword:output_type -> velony.identity.api.v1.ChangeUserPasswordResponse
+	24, // 48: velony.identity.api.v1.IdentityService.RemoveUserPassword:output_type -> velony.identity.api.v1.RemoveUserPasswordResponse
+	26, // 49: velony.identity.api.v1.IdentityService.Register:output_type -> velony.identity.api.v1.RegisterResponse
+	28, // 50: velony.identity.api.v1.IdentityService.Login:output_type -> velony.identity.api.v1.LoginResponse
+	30, // 51: velony.identity.api.v1.IdentityService.Logout:output_type -> velony.identity.api.v1.LogoutResponse
+	3,  // 52: velony.identity.api.v1.IdentityService.GetSession:output_type -> velony.identity.api.v1.Session
+	33, // 53: velony.identity.api.v1.IdentityService.ListSessions:output_type -> velony.identity.api.v1.ListSessionsResponse
+	35, // 54: velony.identity.api.v1.IdentityService.RefreshSession:output_type -> velony.identity.api.v1.RefreshSessionResponse
+	37, // 55: velony.identity.api.v1.IdentityService.RevokeSession:output_type -> velony.identity.api.v1.RevokeSessionResponse
+	35, // [35:56] is the sub-list for method output_type
+	14, // [14:35] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_velony_identity_api_v1_identity_proto_init() }
@@ -2114,19 +2285,20 @@ func file_velony_identity_api_v1_identity_proto_init() {
 		return
 	}
 	file_velony_identity_api_v1_identity_proto_msgTypes[0].OneofWrappers = []any{}
-	file_velony_identity_api_v1_identity_proto_msgTypes[1].OneofWrappers = []any{}
+	file_velony_identity_api_v1_identity_proto_msgTypes[2].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_velony_identity_api_v1_identity_proto_rawDesc), len(file_velony_identity_api_v1_identity_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   36,
+			NumEnums:      1,
+			NumMessages:   38,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_velony_identity_api_v1_identity_proto_goTypes,
 		DependencyIndexes: file_velony_identity_api_v1_identity_proto_depIdxs,
+		EnumInfos:         file_velony_identity_api_v1_identity_proto_enumTypes,
 		MessageInfos:      file_velony_identity_api_v1_identity_proto_msgTypes,
 	}.Build()
 	File_velony_identity_api_v1_identity_proto = out.File

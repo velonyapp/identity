@@ -30,6 +30,7 @@ const (
 	IdentityService_RemoveUserEmail_FullMethodName         = "/velony.identity.api.v1.IdentityService/RemoveUserEmail"
 	IdentityService_RequestUserAvatarChange_FullMethodName = "/velony.identity.api.v1.IdentityService/RequestUserAvatarChange"
 	IdentityService_RemoveUserAvatar_FullMethodName        = "/velony.identity.api.v1.IdentityService/RemoveUserAvatar"
+	IdentityService_GetUserAuthentication_FullMethodName   = "/velony.identity.api.v1.IdentityService/GetUserAuthentication"
 	IdentityService_SetUserPassword_FullMethodName         = "/velony.identity.api.v1.IdentityService/SetUserPassword"
 	IdentityService_ChangeUserPassword_FullMethodName      = "/velony.identity.api.v1.IdentityService/ChangeUserPassword"
 	IdentityService_RemoveUserPassword_FullMethodName      = "/velony.identity.api.v1.IdentityService/RemoveUserPassword"
@@ -74,6 +75,8 @@ type IdentityServiceClient interface {
 	RequestUserAvatarChange(ctx context.Context, in *RequestUserAvatarChangeRequest, opts ...grpc.CallOption) (*RequestUserAvatarChangeResponse, error)
 	// Removes the avatar associated with a user.
 	RemoveUserAvatar(ctx context.Context, in *RemoveUserAvatarRequest, opts ...grpc.CallOption) (*User, error)
+	// Retrieves the authentication configuration of a user.
+	GetUserAuthentication(ctx context.Context, in *GetUserAuthenticationRequest, opts ...grpc.CallOption) (*UserAuthentication, error)
 	// Sets an initial password for a user that does not have one.
 	SetUserPassword(ctx context.Context, in *SetUserPasswordRequest, opts ...grpc.CallOption) (*SetUserPasswordResponse, error)
 	// Changes the existing password of a user.
@@ -199,6 +202,16 @@ func (c *identityServiceClient) RemoveUserAvatar(ctx context.Context, in *Remove
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(User)
 	err := c.cc.Invoke(ctx, IdentityService_RemoveUserAvatar_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *identityServiceClient) GetUserAuthentication(ctx context.Context, in *GetUserAuthenticationRequest, opts ...grpc.CallOption) (*UserAuthentication, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UserAuthentication)
+	err := c.cc.Invoke(ctx, IdentityService_GetUserAuthentication_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -337,6 +350,8 @@ type IdentityServiceServer interface {
 	RequestUserAvatarChange(context.Context, *RequestUserAvatarChangeRequest) (*RequestUserAvatarChangeResponse, error)
 	// Removes the avatar associated with a user.
 	RemoveUserAvatar(context.Context, *RemoveUserAvatarRequest) (*User, error)
+	// Retrieves the authentication configuration of a user.
+	GetUserAuthentication(context.Context, *GetUserAuthenticationRequest) (*UserAuthentication, error)
 	// Sets an initial password for a user that does not have one.
 	SetUserPassword(context.Context, *SetUserPasswordRequest) (*SetUserPasswordResponse, error)
 	// Changes the existing password of a user.
@@ -397,6 +412,9 @@ func (UnimplementedIdentityServiceServer) RequestUserAvatarChange(context.Contex
 }
 func (UnimplementedIdentityServiceServer) RemoveUserAvatar(context.Context, *RemoveUserAvatarRequest) (*User, error) {
 	return nil, status.Error(codes.Unimplemented, "method RemoveUserAvatar not implemented")
+}
+func (UnimplementedIdentityServiceServer) GetUserAuthentication(context.Context, *GetUserAuthenticationRequest) (*UserAuthentication, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetUserAuthentication not implemented")
 }
 func (UnimplementedIdentityServiceServer) SetUserPassword(context.Context, *SetUserPasswordRequest) (*SetUserPasswordResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetUserPassword not implemented")
@@ -629,6 +647,24 @@ func _IdentityService_RemoveUserAvatar_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _IdentityService_GetUserAuthentication_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetUserAuthenticationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IdentityServiceServer).GetUserAuthentication(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IdentityService_GetUserAuthentication_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IdentityServiceServer).GetUserAuthentication(ctx, req.(*GetUserAuthenticationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _IdentityService_SetUserPassword_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(SetUserPasswordRequest)
 	if err := dec(in); err != nil {
@@ -855,6 +891,10 @@ var IdentityService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RemoveUserAvatar",
 			Handler:    _IdentityService_RemoveUserAvatar_Handler,
+		},
+		{
+			MethodName: "GetUserAuthentication",
+			Handler:    _IdentityService_GetUserAuthentication_Handler,
 		},
 		{
 			MethodName: "SetUserPassword",

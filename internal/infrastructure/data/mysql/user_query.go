@@ -140,6 +140,50 @@ func (r *userQuery) BatchFind(ctx context.Context, userIDs []vo.UserID) (map[vo.
 	return results, nil
 }
 
+func (r *userQuery) FindAuthentication(ctx context.Context, userID vo.UserID) (*common.UserAuthenticationResult, error) {
+	const query = `
+		SELECT
+			users.id,
+			local_auth_strategies.user_id IS NOT NULL
+		FROM users
+		LEFT JOIN local_auth_strategies
+			ON local_auth_strategies.user_id = users.id
+		WHERE users.id = ?
+		LIMIT 1
+	`
+
+	var (
+		id       string
+		hasLocal bool
+	)
+
+	if err := executor(ctx, r.db).QueryRowContext(ctx, query, userID.String()).Scan(
+		&id,
+		&hasLocal,
+	); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, nil
+		}
+
+		r.log.ErrorContext(ctx,
+			"failed to find user authentication",
+			slog.String("user_id", userID.String()),
+			slog.Any("error", err),
+		)
+		return nil, err
+	}
+
+	var strategies []common.AuthStrategy
+	if hasLocal {
+		strategies = append(strategies, common.AuthStrategyLocal)
+	}
+
+	return &common.UserAuthenticationResult{
+		UserID:     id,
+		Strategies: strategies,
+	}, nil
+}
+
 func scanQueryUser(scanner queryUserScanner) (common.UserResult, error) {
 	var (
 		id           string

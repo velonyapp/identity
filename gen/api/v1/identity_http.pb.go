@@ -25,6 +25,7 @@ const OperationIdentityServiceConfirmUserEmailChange = "/velony.identity.api.v1.
 const OperationIdentityServiceDeleteUser = "/velony.identity.api.v1.IdentityService/DeleteUser"
 const OperationIdentityServiceGetSession = "/velony.identity.api.v1.IdentityService/GetSession"
 const OperationIdentityServiceGetUser = "/velony.identity.api.v1.IdentityService/GetUser"
+const OperationIdentityServiceGetUserAuthentication = "/velony.identity.api.v1.IdentityService/GetUserAuthentication"
 const OperationIdentityServiceListSessions = "/velony.identity.api.v1.IdentityService/ListSessions"
 const OperationIdentityServiceLogin = "/velony.identity.api.v1.IdentityService/Login"
 const OperationIdentityServiceLogout = "/velony.identity.api.v1.IdentityService/Logout"
@@ -54,6 +55,8 @@ type IdentityServiceHTTPServer interface {
 	GetSession(context.Context, *GetSessionRequest) (*Session, error)
 	// GetUser Retrieves a user by resource name.
 	GetUser(context.Context, *GetUserRequest) (*User, error)
+	// GetUserAuthentication Retrieves the authentication configuration of a user.
+	GetUserAuthentication(context.Context, *GetUserAuthenticationRequest) (*UserAuthentication, error)
 	// ListSessions Lists sessions for a user.
 	ListSessions(context.Context, *ListSessionsRequest) (*ListSessionsResponse, error)
 	// Login Authenticates a user using a username or email address and password, creating a new session.
@@ -98,6 +101,7 @@ func RegisterIdentityServiceHTTPServer(s *http.Server, srv IdentityServiceHTTPSe
 	r.Handle("POST", "/v1/{name:users/[^/]+}:removeEmail", _IdentityService_RemoveUserEmail0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:users/[^/]+}:requestAvatarChange", _IdentityService_RequestUserAvatarChange0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:users/[^/]+}:removeAvatar", _IdentityService_RemoveUserAvatar0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/{name:users/[^/]+/authentication}", _IdentityService_GetUserAuthentication0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:users/[^/]+}:setPassword", _IdentityService_SetUserPassword0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:users/[^/]+}:changePassword", _IdentityService_ChangeUserPassword0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:users/[^/]+}:removePassword", _IdentityService_RemoveUserPassword0_HTTP_Handler(srv))
@@ -320,6 +324,28 @@ func _IdentityService_RemoveUserAvatar0_HTTP_Handler(srv IdentityServiceHTTPServ
 			return err
 		}
 		reply := out.(*User)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _IdentityService_GetUserAuthentication0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in GetUserAuthenticationRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationIdentityServiceGetUserAuthentication)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetUserAuthentication(ctx, req.(*GetUserAuthenticationRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*UserAuthentication)
 		return ctx.Result(200, reply)
 	}
 }
@@ -550,6 +576,8 @@ type IdentityServiceHTTPClient interface {
 	GetSession(ctx context.Context, req *GetSessionRequest, opts ...http.CallOption) (rsp *Session, err error)
 	// GetUser Retrieves a user by resource name.
 	GetUser(ctx context.Context, req *GetUserRequest, opts ...http.CallOption) (rsp *User, err error)
+	// GetUserAuthentication Retrieves the authentication configuration of a user.
+	GetUserAuthentication(ctx context.Context, req *GetUserAuthenticationRequest, opts ...http.CallOption) (rsp *UserAuthentication, err error)
 	// ListSessions Lists sessions for a user.
 	ListSessions(ctx context.Context, req *ListSessionsRequest, opts ...http.CallOption) (rsp *ListSessionsResponse, err error)
 	// Login Authenticates a user using a username or email address and password, creating a new session.
@@ -703,6 +731,23 @@ func (c *IdentityServiceHTTPClientImpl) GetUser(ctx context.Context, in *GetUser
 	opts = append([]http.CallOption{
 		http.Accept("application/protojson"),
 		http.Operation(OperationIdentityServiceGetUser),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetUserAuthentication Retrieves the authentication configuration of a user.
+func (c *IdentityServiceHTTPClientImpl) GetUserAuthentication(ctx context.Context, in *GetUserAuthenticationRequest, opts ...http.CallOption) (*UserAuthentication, error) {
+	var out UserAuthentication
+	pattern := "/v1/{name=users/*/authentication}"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationIdentityServiceGetUserAuthentication),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)

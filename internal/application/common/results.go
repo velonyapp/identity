@@ -10,6 +10,17 @@ type UserResult struct {
 	CreateTime time.Time
 }
 
+type AuthStrategy string
+
+const (
+	AuthStrategyLocal AuthStrategy = "LOCAL"
+)
+
+type UserAuthenticationResult struct {
+	UserID     string
+	Strategies []AuthStrategy
+}
+
 type SessionResult struct {
 	ID             string
 	UserID         string
