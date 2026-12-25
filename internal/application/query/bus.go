@@ -14,23 +14,15 @@ func NewBus(
 ) *Bus {
 	bus := &Bus{}
 
-	Register(bus, getUserHandler)
-	Register(bus, batchGetUsersHandler)
-	Register(bus, lookupUsersHandler)
+	register(bus, getUserHandler)
+	register(bus, batchGetUsersHandler)
+	register(bus, lookupUsersHandler)
 
 	return bus
 }
 
 type Bus struct {
 	handlers sync.Map
-}
-
-func Register[R any, Q Query[R]](bus *Bus, handler Handler[Q, R]) {
-	t := typeOf[Q]()
-
-	bus.handlers.Store(t, erasedHandler(func(ctx context.Context, query any) (any, error) {
-		return handler.Handle(ctx, query.(Q))
-	}))
 }
 
 func Send[R any, Q Query[R]](ctx context.Context, bus *Bus, query Q) (R, error) {
@@ -47,6 +39,14 @@ func Send[R any, Q Query[R]](ctx context.Context, bus *Bus, query Q) (R, error) 
 	}
 
 	return result.(R), nil
+}
+
+func register[R any, Q Query[R]](bus *Bus, handler Handler[Q, R]) {
+	t := typeOf[Q]()
+
+	bus.handlers.Store(t, erasedHandler(func(ctx context.Context, query any) (any, error) {
+		return handler.Handle(ctx, query.(Q))
+	}))
 }
 
 func typeOf[T any]() reflect.Type {

@@ -23,32 +23,24 @@ func NewBus(
 ) *Bus {
 	bus := &Bus{}
 
-	Register(bus, changeUsernameHandler)
-	Register(bus, requestEmailChangeHandler)
-	Register(bus, confirmEmailChangeHandler)
-	Register(bus, removeEmailHandler)
-	Register(bus, requestAvatarChangeHandler)
-	Register(bus, confirmAvatarChangeHandler)
-	Register(bus, removeAvatarHandler)
-	Register(bus, deleteUserHandler)
-	Register(bus, registerUserHandler)
-	Register(bus, loginUserHandler)
-	Register(bus, logoutUserHandler)
-	Register(bus, refreshUserSessionHandler)
+	register(bus, changeUsernameHandler)
+	register(bus, requestEmailChangeHandler)
+	register(bus, confirmEmailChangeHandler)
+	register(bus, removeEmailHandler)
+	register(bus, requestAvatarChangeHandler)
+	register(bus, confirmAvatarChangeHandler)
+	register(bus, removeAvatarHandler)
+	register(bus, deleteUserHandler)
+	register(bus, registerUserHandler)
+	register(bus, loginUserHandler)
+	register(bus, logoutUserHandler)
+	register(bus, refreshUserSessionHandler)
 
 	return bus
 }
 
 type Bus struct {
 	handlers sync.Map
-}
-
-func Register[R any, C Command[R]](bus *Bus, handler Handler[C, R]) {
-	t := typeOf[C]()
-
-	bus.handlers.Store(t, erasedHandler(func(ctx context.Context, cmd any) (any, error) {
-		return handler.Handle(ctx, cmd.(C))
-	}))
 }
 
 func Send[R any, C Command[R]](ctx context.Context, bus *Bus, cmd C) (R, error) {
@@ -65,6 +57,14 @@ func Send[R any, C Command[R]](ctx context.Context, bus *Bus, cmd C) (R, error) 
 	}
 
 	return result.(R), nil
+}
+
+func register[R any, C Command[R]](bus *Bus, handler Handler[C, R]) {
+	t := typeOf[C]()
+
+	bus.handlers.Store(t, erasedHandler(func(ctx context.Context, cmd any) (any, error) {
+		return handler.Handle(ctx, cmd.(C))
+	}))
 }
 
 func typeOf[T any]() reflect.Type {
