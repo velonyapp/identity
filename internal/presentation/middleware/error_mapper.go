@@ -107,6 +107,22 @@ func NewErrorMapper() ErrorMapper {
 					return reply, kerrors.BadRequest(apiv1.ErrorReason_PASSWORD_INVALID.String(),
 						applicationcommon.ErrInvalidPassword.Error(),
 					)
+				case errors.Is(err, applicationcommon.ErrInvalidCurrentPassword):
+					return reply, kerrors.BadRequest(apiv1.ErrorReason_CURRENT_PASSWORD_INVALID.String(),
+						applicationcommon.ErrInvalidCurrentPassword.Error(),
+					)
+				case errors.Is(err, applicationcommon.ErrPasswordAlreadySet):
+					return reply, kerrors.Conflict("",
+						applicationcommon.ErrPasswordAlreadySet.Error(),
+					)
+				case errors.Is(err, applicationcommon.ErrPasswordNotSet):
+					return reply, kerrors.BadRequest("",
+						applicationcommon.ErrPasswordNotSet.Error(),
+					)
+				case errors.Is(err, applicationcommon.ErrCannotRemoveLastAuthStrategy):
+					return reply, kerrors.BadRequest(apiv1.ErrorReason_CANNOT_REMOVE_LAST_AUTH_STRATEGY.String(),
+						applicationcommon.ErrCannotRemoveLastAuthStrategy.Error(),
+					)
 				case errors.Is(err, applicationcommon.ErrInvalidRequestToken):
 					return reply, kerrors.BadRequest(apiv1.ErrorReason_REQUEST_TOKEN_INVALID.String(),
 						applicationcommon.ErrInvalidRequestToken.Error(),

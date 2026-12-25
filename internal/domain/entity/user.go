@@ -22,6 +22,7 @@ var (
 	ErrAvatarNotSet                         = errors.New("avatar not set")
 	ErrAvatarChangeNotRequested             = errors.New("avatar change not requested")
 	ErrAvatarChangeRequestExpired           = errors.New("avatar change request expired")
+	ErrLocalAuthStrategyAlreadySet          = errors.New("local authentication strategy already set")
 	ErrLocalAuthStrategyNotSet              = errors.New("local authentication strategy not set")
 	ErrGoogleAuthStrategyNotSet             = errors.New("google authentication strategy not set")
 	ErrCannotRemoveLastAuthStrategy         = errors.New("cannot remove the last authentication strategy")
@@ -443,9 +444,28 @@ func (u *User) Delete(now time.Time) error {
 	return nil
 }
 
+func (u *User) SetLocalAuthStrategy(localAuthStrategy vo.LocalAuthStrategy) error {
+	if u.IsDeleted() {
+		return ErrUserDeleted
+	}
+	if u.HasLocalAuthStrategy() {
+		return ErrLocalAuthStrategyAlreadySet
+	}
+
+	value := localAuthStrategy
+	u.localAuthStrategy = &value
+
+	u.markDirty()
+
+	return nil
+}
+
 func (u *User) ChangeLocalAuthStrategy(localAuthStrategy vo.LocalAuthStrategy) error {
 	if u.IsDeleted() {
 		return ErrUserDeleted
+	}
+	if !u.HasLocalAuthStrategy() {
+		return ErrLocalAuthStrategyNotSet
 	}
 
 	value := localAuthStrategy

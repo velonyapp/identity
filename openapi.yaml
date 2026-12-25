@@ -155,6 +155,32 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/velony.identity.api.v1.RevokeSessionResponse'
+    /v1/users/{user}:changePassword:
+        post:
+            tags:
+                - IdentityService
+            description: Changes the existing password of a user.
+            operationId: IdentityService_ChangeUserPassword
+            parameters:
+                - name: user
+                  in: path
+                  description: The user id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/velony.identity.api.v1.ChangeUserPasswordRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.identity.api.v1.ChangeUserPasswordResponse'
     /v1/users/{user}:changeUsername:
         post:
             tags:
@@ -259,6 +285,32 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/velony.identity.api.v1.User'
+    /v1/users/{user}:removePassword:
+        post:
+            tags:
+                - IdentityService
+            description: "Removes the password associated with a user.\r\n Requires the user to have at least one other authentication method."
+            operationId: IdentityService_RemoveUserPassword
+            parameters:
+                - name: user
+                  in: path
+                  description: The user id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/velony.identity.api.v1.RemoveUserPasswordRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.identity.api.v1.RemoveUserPasswordResponse'
     /v1/users/{user}:requestAvatarChange:
         post:
             tags:
@@ -311,6 +363,32 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/velony.identity.api.v1.RequestUserEmailChangeResponse'
+    /v1/users/{user}:setPassword:
+        post:
+            tags:
+                - IdentityService
+            description: Sets an initial password for a user that does not have one.
+            operationId: IdentityService_SetUserPassword
+            parameters:
+                - name: user
+                  in: path
+                  description: The user id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/velony.identity.api.v1.SetUserPasswordRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.identity.api.v1.SetUserPasswordResponse'
     /v1/users:batchGet:
         get:
             tags:
@@ -420,6 +498,25 @@ components:
                     items:
                         $ref: '#/components/schemas/velony.identity.api.v1.User'
                     description: Users requested
+        velony.identity.api.v1.ChangeUserPasswordRequest:
+            required:
+                - name
+                - currentPassword
+                - newPassword
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: "The user whose password is being changed.\r\n\r\n Format: `users/{user}`"
+                currentPassword:
+                    type: string
+                    description: The user's current password.
+                newPassword:
+                    type: string
+                    description: "The new password, 8–64 characters long, containing at least one uppercase letter,\r\n lowercase letter, number, and symbol, with no whitespace."
+        velony.identity.api.v1.ChangeUserPasswordResponse:
+            type: object
+            properties: {}
         velony.identity.api.v1.ChangeUserUsernameRequest:
             required:
                 - name
@@ -568,6 +665,21 @@ components:
                 name:
                     type: string
                     description: "The user whose email is being removed.\r\n\r\n Format: `users/{user}`"
+        velony.identity.api.v1.RemoveUserPasswordRequest:
+            required:
+                - name
+                - currentPassword
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: "The user whose password is being removed.\r\n\r\n Format: `users/{user}`"
+                currentPassword:
+                    type: string
+                    description: The user's current password.
+        velony.identity.api.v1.RemoveUserPasswordResponse:
+            type: object
+            properties: {}
         velony.identity.api.v1.RequestUserAvatarChangeRequest:
             required:
                 - name
@@ -637,6 +749,21 @@ components:
                     type: string
                     description: The time when the session expires.
                     format: date-time
+        velony.identity.api.v1.SetUserPasswordRequest:
+            required:
+                - name
+                - password
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: "The user whose password is being set.\r\n\r\n Format: `users/{user}`"
+                password:
+                    type: string
+                    description: "The password, 8–64 characters long, containing at least one uppercase letter,\r\n lowercase letter, number, and symbol, with no whitespace."
+        velony.identity.api.v1.SetUserPasswordResponse:
+            type: object
+            properties: {}
         velony.identity.api.v1.User:
             type: object
             properties:

@@ -24,40 +24,46 @@ const (
 type ErrorReason int32
 
 const (
-	ErrorReason_ERROR_REASON_UNSPECIFIED ErrorReason = 0
-	ErrorReason_USERNAME_ALREADY_EXISTS  ErrorReason = 1
-	ErrorReason_EMAIL_ALREADY_EXISTS     ErrorReason = 2
-	ErrorReason_USERNAME_INVALID         ErrorReason = 3
-	ErrorReason_PASSWORD_INVALID         ErrorReason = 4
-	ErrorReason_CHANGE_NOT_REQUESTED     ErrorReason = 5
-	ErrorReason_CHANGE_REQUEST_EXPIRED   ErrorReason = 6
-	ErrorReason_REQUEST_TOKEN_INVALID    ErrorReason = 7
-	ErrorReason_VERSION_CONFLICT         ErrorReason = 8
+	ErrorReason_ERROR_REASON_UNSPECIFIED         ErrorReason = 0
+	ErrorReason_USERNAME_ALREADY_EXISTS          ErrorReason = 1
+	ErrorReason_EMAIL_ALREADY_EXISTS             ErrorReason = 2
+	ErrorReason_USERNAME_INVALID                 ErrorReason = 3
+	ErrorReason_PASSWORD_INVALID                 ErrorReason = 4
+	ErrorReason_CHANGE_NOT_REQUESTED             ErrorReason = 5
+	ErrorReason_CHANGE_REQUEST_EXPIRED           ErrorReason = 6
+	ErrorReason_REQUEST_TOKEN_INVALID            ErrorReason = 7
+	ErrorReason_VERSION_CONFLICT                 ErrorReason = 8
+	ErrorReason_CURRENT_PASSWORD_INVALID         ErrorReason = 9
+	ErrorReason_CANNOT_REMOVE_LAST_AUTH_STRATEGY ErrorReason = 10
 )
 
 // Enum value maps for ErrorReason.
 var (
 	ErrorReason_name = map[int32]string{
-		0: "ERROR_REASON_UNSPECIFIED",
-		1: "USERNAME_ALREADY_EXISTS",
-		2: "EMAIL_ALREADY_EXISTS",
-		3: "USERNAME_INVALID",
-		4: "PASSWORD_INVALID",
-		5: "CHANGE_NOT_REQUESTED",
-		6: "CHANGE_REQUEST_EXPIRED",
-		7: "REQUEST_TOKEN_INVALID",
-		8: "VERSION_CONFLICT",
+		0:  "ERROR_REASON_UNSPECIFIED",
+		1:  "USERNAME_ALREADY_EXISTS",
+		2:  "EMAIL_ALREADY_EXISTS",
+		3:  "USERNAME_INVALID",
+		4:  "PASSWORD_INVALID",
+		5:  "CHANGE_NOT_REQUESTED",
+		6:  "CHANGE_REQUEST_EXPIRED",
+		7:  "REQUEST_TOKEN_INVALID",
+		8:  "VERSION_CONFLICT",
+		9:  "CURRENT_PASSWORD_INVALID",
+		10: "CANNOT_REMOVE_LAST_AUTH_STRATEGY",
 	}
 	ErrorReason_value = map[string]int32{
-		"ERROR_REASON_UNSPECIFIED": 0,
-		"USERNAME_ALREADY_EXISTS":  1,
-		"EMAIL_ALREADY_EXISTS":     2,
-		"USERNAME_INVALID":         3,
-		"PASSWORD_INVALID":         4,
-		"CHANGE_NOT_REQUESTED":     5,
-		"CHANGE_REQUEST_EXPIRED":   6,
-		"REQUEST_TOKEN_INVALID":    7,
-		"VERSION_CONFLICT":         8,
+		"ERROR_REASON_UNSPECIFIED":         0,
+		"USERNAME_ALREADY_EXISTS":          1,
+		"EMAIL_ALREADY_EXISTS":             2,
+		"USERNAME_INVALID":                 3,
+		"PASSWORD_INVALID":                 4,
+		"CHANGE_NOT_REQUESTED":             5,
+		"CHANGE_REQUEST_EXPIRED":           6,
+		"REQUEST_TOKEN_INVALID":            7,
+		"VERSION_CONFLICT":                 8,
+		"CURRENT_PASSWORD_INVALID":         9,
+		"CANNOT_REMOVE_LAST_AUTH_STRATEGY": 10,
 	}
 )
 
@@ -92,7 +98,7 @@ var File_velony_identity_api_v1_error_reason_proto protoreflect.FileDescriptor
 
 const file_velony_identity_api_v1_error_reason_proto_rawDesc = "" +
 	"\n" +
-	")velony/identity/api/v1/error_reason.proto\x12\x16velony.identity.api.v1*\xf5\x01\n" +
+	")velony/identity/api/v1/error_reason.proto\x12\x16velony.identity.api.v1*\xb9\x02\n" +
 	"\vErrorReason\x12\x1c\n" +
 	"\x18ERROR_REASON_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17USERNAME_ALREADY_EXISTS\x10\x01\x12\x18\n" +
@@ -102,7 +108,10 @@ const file_velony_identity_api_v1_error_reason_proto_rawDesc = "" +
 	"\x14CHANGE_NOT_REQUESTED\x10\x05\x12\x1a\n" +
 	"\x16CHANGE_REQUEST_EXPIRED\x10\x06\x12\x19\n" +
 	"\x15REQUEST_TOKEN_INVALID\x10\a\x12\x14\n" +
-	"\x10VERSION_CONFLICT\x10\bB0Z.github.com/velonyapp/identity/gen/api/v1;apiv1b\x06proto3"
+	"\x10VERSION_CONFLICT\x10\b\x12\x1c\n" +
+	"\x18CURRENT_PASSWORD_INVALID\x10\t\x12$\n" +
+	" CANNOT_REMOVE_LAST_AUTH_STRATEGY\x10\n" +
+	"B0Z.github.com/velonyapp/identity/gen/api/v1;apiv1b\x06proto3"
 
 var (
 	file_velony_identity_api_v1_error_reason_proto_rawDescOnce sync.Once

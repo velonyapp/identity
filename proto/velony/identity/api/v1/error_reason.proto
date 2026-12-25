@@ -5,13 +5,15 @@ package velony.identity.api.v1;
 option go_package = "github.com/velonyapp/identity/gen/api/v1;apiv1";
 
 enum ErrorReason {
-  ERROR_REASON_UNSPECIFIED = 0;
-  USERNAME_ALREADY_EXISTS  = 1;
-  EMAIL_ALREADY_EXISTS     = 2;
-  USERNAME_INVALID         = 3;
-  PASSWORD_INVALID         = 4;
-  CHANGE_NOT_REQUESTED     = 5;
-  CHANGE_REQUEST_EXPIRED   = 6;
-  REQUEST_TOKEN_INVALID    = 7;
-  VERSION_CONFLICT         = 8;
+  ERROR_REASON_UNSPECIFIED         = 0;
+  USERNAME_ALREADY_EXISTS          = 1;
+  EMAIL_ALREADY_EXISTS             = 2;
+  USERNAME_INVALID                 = 3;
+  PASSWORD_INVALID                 = 4;
+  CHANGE_NOT_REQUESTED             = 5;
+  CHANGE_REQUEST_EXPIRED           = 6;
+  REQUEST_TOKEN_INVALID            = 7;
+  VERSION_CONFLICT                 = 8;
+  CURRENT_PASSWORD_INVALID         = 9;
+  CANNOT_REMOVE_LAST_AUTH_STRATEGY = 10;
 }

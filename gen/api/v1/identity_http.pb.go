@@ -19,6 +19,7 @@ var _ = new(context.Context)
 const _ = http.SupportPackageIsVersion3
 
 const OperationIdentityServiceBatchGetUsers = "/velony.identity.api.v1.IdentityService/BatchGetUsers"
+const OperationIdentityServiceChangeUserPassword = "/velony.identity.api.v1.IdentityService/ChangeUserPassword"
 const OperationIdentityServiceChangeUserUsername = "/velony.identity.api.v1.IdentityService/ChangeUserUsername"
 const OperationIdentityServiceConfirmUserEmailChange = "/velony.identity.api.v1.IdentityService/ConfirmUserEmailChange"
 const OperationIdentityServiceDeleteUser = "/velony.identity.api.v1.IdentityService/DeleteUser"
@@ -32,13 +33,17 @@ const OperationIdentityServiceRefreshSession = "/velony.identity.api.v1.Identity
 const OperationIdentityServiceRegister = "/velony.identity.api.v1.IdentityService/Register"
 const OperationIdentityServiceRemoveUserAvatar = "/velony.identity.api.v1.IdentityService/RemoveUserAvatar"
 const OperationIdentityServiceRemoveUserEmail = "/velony.identity.api.v1.IdentityService/RemoveUserEmail"
+const OperationIdentityServiceRemoveUserPassword = "/velony.identity.api.v1.IdentityService/RemoveUserPassword"
 const OperationIdentityServiceRequestUserAvatarChange = "/velony.identity.api.v1.IdentityService/RequestUserAvatarChange"
 const OperationIdentityServiceRequestUserEmailChange = "/velony.identity.api.v1.IdentityService/RequestUserEmailChange"
 const OperationIdentityServiceRevokeSession = "/velony.identity.api.v1.IdentityService/RevokeSession"
+const OperationIdentityServiceSetUserPassword = "/velony.identity.api.v1.IdentityService/SetUserPassword"
 
 type IdentityServiceHTTPServer interface {
 	// BatchGetUsers Retrieves multiple users by their resource names.
 	BatchGetUsers(context.Context, *BatchGetUsersRequest) (*BatchGetUsersResponse, error)
+	// ChangeUserPassword Changes the existing password of a user.
+	ChangeUserPassword(context.Context, *ChangeUserPasswordRequest) (*ChangeUserPasswordResponse, error)
 	// ChangeUserUsername Changes the username of a user.
 	ChangeUserUsername(context.Context, *ChangeUserUsernameRequest) (*User, error)
 	// ConfirmUserEmailChange Confirms a pending email change using a verification token.
@@ -66,6 +71,9 @@ type IdentityServiceHTTPServer interface {
 	RemoveUserAvatar(context.Context, *RemoveUserAvatarRequest) (*User, error)
 	// RemoveUserEmail Removes the email address associated with a user.
 	RemoveUserEmail(context.Context, *RemoveUserEmailRequest) (*User, error)
+	// RemoveUserPassword Removes the password associated with a user.
+	// Requires the user to have at least one other authentication method.
+	RemoveUserPassword(context.Context, *RemoveUserPasswordRequest) (*RemoveUserPasswordResponse, error)
 	// RequestUserAvatarChange Requests an upload URL to change a user's avatar.
 	// The change is automatically confirmed after a successful image upload.
 	RequestUserAvatarChange(context.Context, *RequestUserAvatarChangeRequest) (*RequestUserAvatarChangeResponse, error)
@@ -74,6 +82,8 @@ type IdentityServiceHTTPServer interface {
 	RequestUserEmailChange(context.Context, *RequestUserEmailChangeRequest) (*RequestUserEmailChangeResponse, error)
 	// RevokeSession Revokes a session.
 	RevokeSession(context.Context, *RevokeSessionRequest) (*RevokeSessionResponse, error)
+	// SetUserPassword Sets an initial password for a user that does not have one.
+	SetUserPassword(context.Context, *SetUserPasswordRequest) (*SetUserPasswordResponse, error)
 }
 
 func RegisterIdentityServiceHTTPServer(s *http.Server, srv IdentityServiceHTTPServer) {
@@ -88,6 +98,9 @@ func RegisterIdentityServiceHTTPServer(s *http.Server, srv IdentityServiceHTTPSe
 	r.Handle("POST", "/v1/{name:users/[^/]+}:removeEmail", _IdentityService_RemoveUserEmail0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:users/[^/]+}:requestAvatarChange", _IdentityService_RequestUserAvatarChange0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:users/[^/]+}:removeAvatar", _IdentityService_RemoveUserAvatar0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1/{name:users/[^/]+}:setPassword", _IdentityService_SetUserPassword0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1/{name:users/[^/]+}:changePassword", _IdentityService_ChangeUserPassword0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1/{name:users/[^/]+}:removePassword", _IdentityService_RemoveUserPassword0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1:register", _IdentityService_Register0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1:login", _IdentityService_Login0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1:logout", _IdentityService_Logout0_HTTP_Handler(srv))
@@ -311,6 +324,72 @@ func _IdentityService_RemoveUserAvatar0_HTTP_Handler(srv IdentityServiceHTTPServ
 	}
 }
 
+func _IdentityService_SetUserPassword0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in SetUserPasswordRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationIdentityServiceSetUserPassword)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.SetUserPassword(ctx, req.(*SetUserPasswordRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*SetUserPasswordResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _IdentityService_ChangeUserPassword0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ChangeUserPasswordRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationIdentityServiceChangeUserPassword)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ChangeUserPassword(ctx, req.(*ChangeUserPasswordRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ChangeUserPasswordResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _IdentityService_RemoveUserPassword0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in RemoveUserPasswordRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationIdentityServiceRemoveUserPassword)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.RemoveUserPassword(ctx, req.(*RemoveUserPasswordRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*RemoveUserPasswordResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _IdentityService_Register0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in RegisterRequest
@@ -459,6 +538,8 @@ func _IdentityService_RevokeSession0_HTTP_Handler(srv IdentityServiceHTTPServer)
 type IdentityServiceHTTPClient interface {
 	// BatchGetUsers Retrieves multiple users by their resource names.
 	BatchGetUsers(ctx context.Context, req *BatchGetUsersRequest, opts ...http.CallOption) (rsp *BatchGetUsersResponse, err error)
+	// ChangeUserPassword Changes the existing password of a user.
+	ChangeUserPassword(ctx context.Context, req *ChangeUserPasswordRequest, opts ...http.CallOption) (rsp *ChangeUserPasswordResponse, err error)
 	// ChangeUserUsername Changes the username of a user.
 	ChangeUserUsername(ctx context.Context, req *ChangeUserUsernameRequest, opts ...http.CallOption) (rsp *User, err error)
 	// ConfirmUserEmailChange Confirms a pending email change using a verification token.
@@ -486,6 +567,9 @@ type IdentityServiceHTTPClient interface {
 	RemoveUserAvatar(ctx context.Context, req *RemoveUserAvatarRequest, opts ...http.CallOption) (rsp *User, err error)
 	// RemoveUserEmail Removes the email address associated with a user.
 	RemoveUserEmail(ctx context.Context, req *RemoveUserEmailRequest, opts ...http.CallOption) (rsp *User, err error)
+	// RemoveUserPassword Removes the password associated with a user.
+	// Requires the user to have at least one other authentication method.
+	RemoveUserPassword(ctx context.Context, req *RemoveUserPasswordRequest, opts ...http.CallOption) (rsp *RemoveUserPasswordResponse, err error)
 	// RequestUserAvatarChange Requests an upload URL to change a user's avatar.
 	// The change is automatically confirmed after a successful image upload.
 	RequestUserAvatarChange(ctx context.Context, req *RequestUserAvatarChangeRequest, opts ...http.CallOption) (rsp *RequestUserAvatarChangeResponse, err error)
@@ -494,6 +578,8 @@ type IdentityServiceHTTPClient interface {
 	RequestUserEmailChange(ctx context.Context, req *RequestUserEmailChangeRequest, opts ...http.CallOption) (rsp *RequestUserEmailChangeResponse, err error)
 	// RevokeSession Revokes a session.
 	RevokeSession(ctx context.Context, req *RevokeSessionRequest, opts ...http.CallOption) (rsp *RevokeSessionResponse, err error)
+	// SetUserPassword Sets an initial password for a user that does not have one.
+	SetUserPassword(ctx context.Context, req *SetUserPasswordRequest, opts ...http.CallOption) (rsp *SetUserPasswordResponse, err error)
 }
 
 type IdentityServiceHTTPClientImpl struct {
@@ -515,6 +601,24 @@ func (c *IdentityServiceHTTPClientImpl) BatchGetUsers(ctx context.Context, in *B
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ChangeUserPassword Changes the existing password of a user.
+func (c *IdentityServiceHTTPClientImpl) ChangeUserPassword(ctx context.Context, in *ChangeUserPasswordRequest, opts ...http.CallOption) (*ChangeUserPasswordResponse, error) {
+	var out ChangeUserPasswordResponse
+	pattern := "/v1/{name=users/*}:changePassword"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationIdentityServiceChangeUserPassword),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -751,6 +855,25 @@ func (c *IdentityServiceHTTPClientImpl) RemoveUserEmail(ctx context.Context, in 
 	return &out, nil
 }
 
+// RemoveUserPassword Removes the password associated with a user.
+// Requires the user to have at least one other authentication method.
+func (c *IdentityServiceHTTPClientImpl) RemoveUserPassword(ctx context.Context, in *RemoveUserPasswordRequest, opts ...http.CallOption) (*RemoveUserPasswordResponse, error) {
+	var out RemoveUserPasswordResponse
+	pattern := "/v1/{name=users/*}:removePassword"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationIdentityServiceRemoveUserPassword),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // RequestUserAvatarChange Requests an upload URL to change a user's avatar.
 // The change is automatically confirmed after a successful image upload.
 func (c *IdentityServiceHTTPClientImpl) RequestUserAvatarChange(ctx context.Context, in *RequestUserAvatarChangeRequest, opts ...http.CallOption) (*RequestUserAvatarChangeResponse, error) {
@@ -798,6 +921,24 @@ func (c *IdentityServiceHTTPClientImpl) RevokeSession(ctx context.Context, in *R
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
 		http.Operation(OperationIdentityServiceRevokeSession),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SetUserPassword Sets an initial password for a user that does not have one.
+func (c *IdentityServiceHTTPClientImpl) SetUserPassword(ctx context.Context, in *SetUserPasswordRequest, opts ...http.CallOption) (*SetUserPasswordResponse, error) {
+	var out SetUserPasswordResponse
+	pattern := "/v1/{name=users/*}:setPassword"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationIdentityServiceSetUserPassword),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)

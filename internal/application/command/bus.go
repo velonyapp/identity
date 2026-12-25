@@ -15,6 +15,9 @@ func NewBus(
 	requestAvatarChangeHandler RequestAvatarChangeHandler,
 	confirmAvatarChangeHandler ConfirmAvatarChangeHandler,
 	removeAvatarHandler RemoveAvatarHandler,
+	setPasswordHandler SetPasswordHandler,
+	changePasswordHandler ChangePasswordHandler,
+	removePasswordHandler RemovePasswordHandler,
 	deleteUserHandler DeleteUserHandler,
 	registerHandler RegisterHandler,
 	loginHandler LoginHandler,
@@ -31,6 +34,9 @@ func NewBus(
 	register(bus, requestAvatarChangeHandler)
 	register(bus, confirmAvatarChangeHandler)
 	register(bus, removeAvatarHandler)
+	register(bus, setPasswordHandler)
+	register(bus, changePasswordHandler)
+	register(bus, removePasswordHandler)
 	register(bus, deleteUserHandler)
 	register(bus, registerHandler)
 	register(bus, loginHandler)

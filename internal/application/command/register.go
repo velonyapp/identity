@@ -90,7 +90,7 @@ func (h *registerHandler) Handle(
 	)
 
 	localAuthStrategy := vo.NewLocalAuthStrategy(passwordHash)
-	if err := user.ChangeLocalAuthStrategy(localAuthStrategy); err != nil {
+	if err := user.SetLocalAuthStrategy(localAuthStrategy); err != nil {
 		return RegisterResult{}, err
 	}
 

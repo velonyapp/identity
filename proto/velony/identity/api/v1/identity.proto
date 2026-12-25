@@ -100,6 +100,31 @@ service IdentityService {
     };
   }
 
+  // Sets an initial password for a user that does not have one.
+  rpc SetUserPassword(SetUserPasswordRequest) returns (SetUserPasswordResponse) {
+    option (google.api.http) = {
+      post: "/v1/{name=users/*}:setPassword"
+      body: "*"
+    };
+  }
+
+  // Changes the existing password of a user.
+  rpc ChangeUserPassword(ChangeUserPasswordRequest) returns (ChangeUserPasswordResponse) {
+    option (google.api.http) = {
+      post: "/v1/{name=users/*}:changePassword"
+      body: "*"
+    };
+  }
+
+  // Removes the password associated with a user.
+  // Requires the user to have at least one other authentication method.
+  rpc RemoveUserPassword(RemoveUserPasswordRequest) returns (RemoveUserPasswordResponse) {
+    option (google.api.http) = {
+      post: "/v1/{name=users/*}:removePassword"
+      body: "*"
+    };
+  }
+
   // Registers a new user account, creates a session, and returns authentication tokens.
   rpc Register(RegisterRequest) returns (RegisterResponse) {
     option (google.api.http) = {
@@ -392,6 +417,70 @@ message RemoveUserAvatarRequest {
     }
   ];
 }
+
+message SetUserPasswordRequest {
+  // The user whose password is being set.
+  //
+  // Format: `users/{user}`
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/User"
+    }
+  ];
+
+  // The password, 8–64 characters long, containing at least one uppercase letter,
+  // lowercase letter, number, and symbol, with no whitespace.
+  string password = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message SetUserPasswordResponse {}
+
+message ChangeUserPasswordRequest {
+  // The user whose password is being changed.
+  //
+  // Format: `users/{user}`
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/User"
+    }
+  ];
+
+  // The user's current password.
+  string current_password = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // The new password, 8–64 characters long, containing at least one uppercase letter,
+  // lowercase letter, number, and symbol, with no whitespace.
+  string new_password = 3 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message ChangeUserPasswordResponse {}
+
+message RemoveUserPasswordRequest {
+  // The user whose password is being removed.
+  //
+  // Format: `users/{user}`
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/User"
+    }
+  ];
+
+  // The user's current password.
+  string current_password = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message RemoveUserPasswordResponse {}
 
 message RegisterRequest {
   // The username, 3–31 characters long, containing only letters, numbers, and underscores.

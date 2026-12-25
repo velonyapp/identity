@@ -408,6 +408,94 @@ func (s *API) RemoveUserAvatar(ctx context.Context, req *v1.RemoveUserAvatarRequ
 	}, nil
 }
 
+func (s *API) SetUserPassword(ctx context.Context, req *v1.SetUserPasswordRequest) (*v1.SetUserPasswordResponse, error) {
+	userID, err := parseUserName(req.Name)
+	if err != nil {
+		return nil, err
+	}
+
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if isSelf(userID) {
+		userID = subject
+	}
+
+	if userID != subject {
+		return nil, ErrForbidden
+	}
+
+	if _, err := command.Send(ctx, s.commandBus, command.SetPassword{
+		UserID:   userID,
+		Password: req.Password,
+	}); err != nil {
+		return nil, err
+	}
+
+	return &v1.SetUserPasswordResponse{}, nil
+}
+
+func (s *API) ChangeUserPassword(ctx context.Context, req *v1.ChangeUserPasswordRequest) (*v1.ChangeUserPasswordResponse, error) {
+	userID, err := parseUserName(req.Name)
+	if err != nil {
+		return nil, err
+	}
+
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if isSelf(userID) {
+		userID = subject
+	}
+
+	if userID != subject {
+		return nil, ErrForbidden
+	}
+
+	if _, err := command.Send(ctx, s.commandBus, command.ChangePassword{
+		UserID:          userID,
+		CurrentPassword: req.CurrentPassword,
+		NewPassword:     req.NewPassword,
+	}); err != nil {
+		return nil, err
+	}
+
+	return &v1.ChangeUserPasswordResponse{}, nil
+}
+
+func (s *API) RemoveUserPassword(ctx context.Context, req *v1.RemoveUserPasswordRequest) (*v1.RemoveUserPasswordResponse, error) {
+	userID, err := parseUserName(req.Name)
+	if err != nil {
+		return nil, err
+	}
+
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if isSelf(userID) {
+		userID = subject
+	}
+
+	if userID != subject {
+		return nil, ErrForbidden
+	}
+
+	if _, err := command.Send(ctx, s.commandBus, command.RemovePassword{
+		UserID:          userID,
+		CurrentPassword: req.CurrentPassword,
+	}); err != nil {
+		return nil, err
+	}
+
+	return &v1.RemoveUserPasswordResponse{}, nil
+}
+
 func (s *API) Register(ctx context.Context, req *v1.RegisterRequest) (*v1.RegisterResponse, error) {
 	result, err := command.Send(ctx, s.commandBus, command.Register{
 		Username:  req.Username,

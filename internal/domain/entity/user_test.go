@@ -342,18 +342,29 @@ func TestUserLocalAuthStrategy(t *testing.T) {
 	now := time.Date(2026, time.November, 4, 0, 0, 0, 0, time.UTC)
 	username, _ := vo.NewUsername("original")
 	hash, _ := vo.NewPasswordHash([]byte("hashed-password"))
+	newHash, _ := vo.NewPasswordHash([]byte("new-hashed-password"))
 	strategy := vo.NewLocalAuthStrategy(hash)
+	newStrategy := vo.NewLocalAuthStrategy(newHash)
 
 	user := NewUser(username, now)
 
+	if err := user.ChangeLocalAuthStrategy(strategy); !errors.Is(err, ErrLocalAuthStrategyNotSet) {
+		t.Fatalf("expected %v, got %v", ErrLocalAuthStrategyNotSet, err)
+	}
 	if err := user.RemoveLocalAuthStrategy(); !errors.Is(err, ErrLocalAuthStrategyNotSet) {
 		t.Fatalf("expected %v, got %v", ErrLocalAuthStrategyNotSet, err)
 	}
-	if err := user.ChangeLocalAuthStrategy(strategy); err != nil {
+	if err := user.SetLocalAuthStrategy(strategy); err != nil {
 		t.Fatal(err)
 	}
 	if !user.HasLocalAuthStrategy() || user.AuthStrategyCount() != 1 {
 		t.Fatal("local auth strategy must be set")
+	}
+	if err := user.SetLocalAuthStrategy(newStrategy); !errors.Is(err, ErrLocalAuthStrategyAlreadySet) {
+		t.Fatalf("expected %v, got %v", ErrLocalAuthStrategyAlreadySet, err)
+	}
+	if err := user.ChangeLocalAuthStrategy(newStrategy); err != nil {
+		t.Fatal(err)
 	}
 	if err := user.RemoveLocalAuthStrategy(); !errors.Is(err, ErrCannotRemoveLastAuthStrategy) {
 		t.Fatalf("expected %v, got %v", ErrCannotRemoveLastAuthStrategy, err)
@@ -403,6 +414,7 @@ func TestUserDeleteBlocksAllMutations(t *testing.T) {
 		{"RequestAvatarChange", func() error { return user.RequestAvatarChange(vo.GenerateAvatarID(), time.Minute, time.Minute, now) }},
 		{"ConfirmAvatarChange", func() error { return user.ConfirmAvatarChange(now) }},
 		{"RemoveAvatar", func() error { return user.RemoveAvatar() }},
+		{"SetLocalAuthStrategy", func() error { return user.SetLocalAuthStrategy(strategy) }},
 		{"ChangeLocalAuthStrategy", func() error { return user.ChangeLocalAuthStrategy(strategy) }},
 		{"RemoveLocalAuthStrategy", func() error { return user.RemoveLocalAuthStrategy() }},
 	}
