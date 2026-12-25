@@ -28,15 +28,18 @@ type RemoveEmailHandler Handler[RemoveEmail, RemoveEmailResult]
 
 type removeEmailHandler struct {
 	userRepo   repo.User
+	avatarRepo repo.Avatar
 	unitOfWork port.UnitOfWork
 }
 
 func NewRemoveEmailHandler(
 	userRepo repo.User,
+	avatarRepo repo.Avatar,
 	unitOfWork port.UnitOfWork,
 ) RemoveEmailHandler {
 	return &removeEmailHandler{
 		userRepo:   userRepo,
+		avatarRepo: avatarRepo,
 		unitOfWork: unitOfWork,
 	}
 }
@@ -63,6 +66,15 @@ func (h *removeEmailHandler) Handle(
 				ID:         user.ID().String(),
 				Username:   user.Username().String(),
 				CreateTime: user.CreateTime(),
+			}
+			if user.HasAvatar() {
+				avatar, err := h.avatarRepo.FindByID(ctx, *user.AvatarID())
+				if err != nil {
+					return RemoveEmailResult{}, err
+				}
+
+				value := avatar.Key().String()
+				userResult.AvatarKey = &value
 			}
 
 			return RemoveEmailResult{
@@ -92,9 +104,14 @@ func (h *removeEmailHandler) Handle(
 		Username:   user.Username().String(),
 		CreateTime: user.CreateTime(),
 	}
-	if user.HasEmail() {
-		value := user.Email().String()
-		userResult.Email = &value
+	if user.HasAvatar() {
+		avatar, err := h.avatarRepo.FindByID(ctx, *user.AvatarID())
+		if err != nil {
+			return RemoveEmailResult{}, err
+		}
+
+		value := avatar.Key().String()
+		userResult.AvatarKey = &value
 	}
 
 	return RemoveEmailResult{

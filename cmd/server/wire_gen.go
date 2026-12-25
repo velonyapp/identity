@@ -49,7 +49,7 @@ func wireApp(confAuth *conf.Auth, confTransport *conf.Transport, data *conf.Data
 	emailChangeRequestTokenManager := auth.NewEmailChangeRequestTokenManager(logger)
 	requestEmailChangeHandler := command.NewRequestEmailChangeHandler(user, unitOfWork, jobPublisher, emailChangeRequestTokenManager)
 	confirmEmailChangeHandler := command.NewConfirmEmailChangeHandler(user, avatar, unitOfWork, emailChangeRequestTokenManager)
-	removeEmailHandler := command.NewRemoveEmailHandler(user, unitOfWork)
+	removeEmailHandler := command.NewRemoveEmailHandler(user, avatar, unitOfWork)
 	assetServiceClient, cleanup, err := asset.NewClient(gateway, logger)
 	if err != nil {
 		return nil, nil, err
