@@ -145,7 +145,7 @@ func (s *API) LookupUsers(ctx context.Context, req *v1.LookupUsersRequest) (*v1.
 		if isSelf(userID) {
 			subject, err := parseSubject(ctx)
 			if err != nil {
-				continue
+				return nil, err
 			}
 
 			userID = subject
