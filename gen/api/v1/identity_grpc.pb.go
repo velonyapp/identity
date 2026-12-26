@@ -44,6 +44,7 @@ const (
 	IdentityService_ListSessions_FullMethodName                      = "/velony.identity.api.v1.IdentityService/ListSessions"
 	IdentityService_RefreshSession_FullMethodName                    = "/velony.identity.api.v1.IdentityService/RefreshSession"
 	IdentityService_RevokeSession_FullMethodName                     = "/velony.identity.api.v1.IdentityService/RevokeSession"
+	IdentityService_BatchRevokeSessions_FullMethodName               = "/velony.identity.api.v1.IdentityService/BatchRevokeSessions"
 )
 
 // IdentityServiceClient is the client API for IdentityService service.
@@ -107,6 +108,8 @@ type IdentityServiceClient interface {
 	RefreshSession(ctx context.Context, in *RefreshSessionRequest, opts ...grpc.CallOption) (*RefreshSessionResponse, error)
 	// Revokes a session.
 	RevokeSession(ctx context.Context, in *RevokeSessionRequest, opts ...grpc.CallOption) (*RevokeSessionResponse, error)
+	// Revokes multiple sessions for a user.
+	BatchRevokeSessions(ctx context.Context, in *BatchRevokeSessionsRequest, opts ...grpc.CallOption) (*BatchRevokeSessionsResponse, error)
 }
 
 type identityServiceClient struct {
@@ -357,6 +360,16 @@ func (c *identityServiceClient) RevokeSession(ctx context.Context, in *RevokeSes
 	return out, nil
 }
 
+func (c *identityServiceClient) BatchRevokeSessions(ctx context.Context, in *BatchRevokeSessionsRequest, opts ...grpc.CallOption) (*BatchRevokeSessionsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchRevokeSessionsResponse)
+	err := c.cc.Invoke(ctx, IdentityService_BatchRevokeSessions_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // IdentityServiceServer is the server API for IdentityService service.
 // All implementations must embed UnimplementedIdentityServiceServer
 // for forward compatibility.
@@ -418,6 +431,8 @@ type IdentityServiceServer interface {
 	RefreshSession(context.Context, *RefreshSessionRequest) (*RefreshSessionResponse, error)
 	// Revokes a session.
 	RevokeSession(context.Context, *RevokeSessionRequest) (*RevokeSessionResponse, error)
+	// Revokes multiple sessions for a user.
+	BatchRevokeSessions(context.Context, *BatchRevokeSessionsRequest) (*BatchRevokeSessionsResponse, error)
 	mustEmbedUnimplementedIdentityServiceServer()
 }
 
@@ -499,6 +514,9 @@ func (UnimplementedIdentityServiceServer) RefreshSession(context.Context, *Refre
 }
 func (UnimplementedIdentityServiceServer) RevokeSession(context.Context, *RevokeSessionRequest) (*RevokeSessionResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RevokeSession not implemented")
+}
+func (UnimplementedIdentityServiceServer) BatchRevokeSessions(context.Context, *BatchRevokeSessionsRequest) (*BatchRevokeSessionsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method BatchRevokeSessions not implemented")
 }
 func (UnimplementedIdentityServiceServer) mustEmbedUnimplementedIdentityServiceServer() {}
 func (UnimplementedIdentityServiceServer) testEmbeddedByValue()                         {}
@@ -953,6 +971,24 @@ func _IdentityService_RevokeSession_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _IdentityService_BatchRevokeSessions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchRevokeSessionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IdentityServiceServer).BatchRevokeSessions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IdentityService_BatchRevokeSessions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IdentityServiceServer).BatchRevokeSessions(ctx, req.(*BatchRevokeSessionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // IdentityService_ServiceDesc is the grpc.ServiceDesc for IdentityService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1055,6 +1091,10 @@ var IdentityService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RevokeSession",
 			Handler:    _IdentityService_RevokeSession_Handler,
+		},
+		{
+			MethodName: "BatchRevokeSessions",
+			Handler:    _IdentityService_BatchRevokeSessions_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

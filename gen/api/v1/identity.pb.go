@@ -2218,6 +2218,102 @@ func (*RevokeSessionResponse) Descriptor() ([]byte, []int) {
 	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{37}
 }
 
+type BatchRevokeSessionsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The user whose sessions are being revoked.
+	// Use `me` as the user ID to refer to the currently authenticated user.
+	//
+	// Format: `users/{user}`
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// The sessions to revoke.
+	// Use `me` as the user ID to refer to the currently authenticated user.
+	//
+	// Format: `users/{user}/sessions/{session}`
+	Names         []string `protobuf:"bytes,2,rep,name=names,proto3" json:"names,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchRevokeSessionsRequest) Reset() {
+	*x = BatchRevokeSessionsRequest{}
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchRevokeSessionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchRevokeSessionsRequest) ProtoMessage() {}
+
+func (x *BatchRevokeSessionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchRevokeSessionsRequest.ProtoReflect.Descriptor instead.
+func (*BatchRevokeSessionsRequest) Descriptor() ([]byte, []int) {
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *BatchRevokeSessionsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *BatchRevokeSessionsRequest) GetNames() []string {
+	if x != nil {
+		return x.Names
+	}
+	return nil
+}
+
+type BatchRevokeSessionsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchRevokeSessionsResponse) Reset() {
+	*x = BatchRevokeSessionsResponse{}
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchRevokeSessionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchRevokeSessionsResponse) ProtoMessage() {}
+
+func (x *BatchRevokeSessionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_velony_identity_api_v1_identity_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchRevokeSessionsResponse.ProtoReflect.Descriptor instead.
+func (*BatchRevokeSessionsResponse) Descriptor() ([]byte, []int) {
+	return file_velony_identity_api_v1_identity_proto_rawDescGZIP(), []int{39}
+}
+
 var File_velony_identity_api_v1_identity_proto protoreflect.FileDescriptor
 
 const file_velony_identity_api_v1_identity_proto_rawDesc = "" +
@@ -2377,12 +2473,17 @@ const file_velony_identity_api_v1_identity_proto_rawDesc = "" +
 	"\x14RevokeSessionRequest\x122\n" +
 	"\x04name\x18\x01 \x01(\tB\x1e\xe0A\x02\xfaA\x18\n" +
 	"\x16api.velony.app/SessionR\x04name\"\x17\n" +
-	"\x15RevokeSessionResponse*}\n" +
+	"\x15RevokeSessionResponse\"\x8a\x01\n" +
+	"\x1aBatchRevokeSessionsRequest\x126\n" +
+	"\x06parent\x18\x01 \x01(\tB\x1e\xe0A\x02\xfaA\x18\x12\x16api.velony.app/SessionR\x06parent\x124\n" +
+	"\x05names\x18\x02 \x03(\tB\x1e\xe0A\x02\xfaA\x18\n" +
+	"\x16api.velony.app/SessionR\x05names\"\x1d\n" +
+	"\x1bBatchRevokeSessionsResponse*}\n" +
 	"\rOAuthProvider\x12\x1e\n" +
 	"\x1aOAUTH_PROVIDER_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15OAUTH_PROVIDER_GOOGLE\x10\x01\x12\x18\n" +
 	"\x14OAUTH_PROVIDER_APPLE\x10\x02\x12\x17\n" +
-	"\x13OAUTH_PROVIDER_META\x10\x032\x93\x1e\n" +
+	"\x13OAUTH_PROVIDER_META\x10\x032\xd9\x1f\n" +
 	"\x0fIdentityService\x12r\n" +
 	"\aGetUser\x12&.velony.identity.api.v1.GetUserRequest\x1a\x1c.velony.identity.api.v1.User\"!\xdaA\x04name\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/{name=users/*}\x12\x88\x01\n" +
 	"\rBatchGetUsers\x12,.velony.identity.api.v1.BatchGetUsersRequest\x1a-.velony.identity.api.v1.BatchGetUsersResponse\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/users:batchGet\x12\x80\x01\n" +
@@ -2410,7 +2511,8 @@ const file_velony_identity_api_v1_identity_proto_rawDesc = "" +
 	"GetSession\x12).velony.identity.api.v1.GetSessionRequest\x1a\x1f.velony.identity.api.v1.Session\",\xdaA\x04name\x82\xd3\xe4\x93\x02\x1f\x12\x1d/v1/{name=users/*/sessions/*}\x12\x99\x01\n" +
 	"\fListSessions\x12+.velony.identity.api.v1.ListSessionsRequest\x1a,.velony.identity.api.v1.ListSessionsResponse\".\xdaA\x06parent\x82\xd3\xe4\x93\x02\x1f\x12\x1d/v1/{parent=users/*}/sessions\x12\xb6\x01\n" +
 	"\x0eRefreshSession\x12-.velony.identity.api.v1.RefreshSessionRequest\x1a..velony.identity.api.v1.RefreshSessionResponse\"E\xdaA\x12name,refresh_token\x82\xd3\xe4\x93\x02*:\x01*\"%/v1/{name=users/*/sessions/*}:refresh\x12\xa4\x01\n" +
-	"\rRevokeSession\x12,.velony.identity.api.v1.RevokeSessionRequest\x1a-.velony.identity.api.v1.RevokeSessionResponse\"6\xdaA\x04name\x82\xd3\xe4\x93\x02):\x01*\"$/v1/{name=users/*/sessions/*}:revoke\x1a\x11\xcaA\x0eapi.velony.appB0Z.github.com/velonyapp/identity/gen/api/v1;apiv1b\x06proto3"
+	"\rRevokeSession\x12,.velony.identity.api.v1.RevokeSessionRequest\x1a-.velony.identity.api.v1.RevokeSessionResponse\"6\xdaA\x04name\x82\xd3\xe4\x93\x02):\x01*\"$/v1/{name=users/*/sessions/*}:revoke\x12\xc3\x01\n" +
+	"\x13BatchRevokeSessions\x122.velony.identity.api.v1.BatchRevokeSessionsRequest\x1a3.velony.identity.api.v1.BatchRevokeSessionsResponse\"C\xdaA\fparent,names\x82\xd3\xe4\x93\x02.:\x01*\")/v1/{parent=users/*}/sessions:batchRevoke\x1a\x11\xcaA\x0eapi.velony.appB0Z.github.com/velonyapp/identity/gen/api/v1;apiv1b\x06proto3"
 
 var (
 	file_velony_identity_api_v1_identity_proto_rawDescOnce sync.Once
@@ -2425,7 +2527,7 @@ func file_velony_identity_api_v1_identity_proto_rawDescGZIP() []byte {
 }
 
 var file_velony_identity_api_v1_identity_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_velony_identity_api_v1_identity_proto_msgTypes = make([]protoimpl.MessageInfo, 39)
+var file_velony_identity_api_v1_identity_proto_msgTypes = make([]protoimpl.MessageInfo, 41)
 var file_velony_identity_api_v1_identity_proto_goTypes = []any{
 	(OAuthProvider)(0),                               // 0: velony.identity.api.v1.OAuthProvider
 	(*User)(nil),                                     // 1: velony.identity.api.v1.User
@@ -2466,29 +2568,31 @@ var file_velony_identity_api_v1_identity_proto_goTypes = []any{
 	(*RefreshSessionResponse)(nil),                   // 36: velony.identity.api.v1.RefreshSessionResponse
 	(*RevokeSessionRequest)(nil),                     // 37: velony.identity.api.v1.RevokeSessionRequest
 	(*RevokeSessionResponse)(nil),                    // 38: velony.identity.api.v1.RevokeSessionResponse
-	nil,                                              // 39: velony.identity.api.v1.LookupUsersResponse.UsersEntry
-	(*timestamppb.Timestamp)(nil),                    // 40: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),                            // 41: google.protobuf.Empty
+	(*BatchRevokeSessionsRequest)(nil),               // 39: velony.identity.api.v1.BatchRevokeSessionsRequest
+	(*BatchRevokeSessionsResponse)(nil),              // 40: velony.identity.api.v1.BatchRevokeSessionsResponse
+	nil,                                              // 41: velony.identity.api.v1.LookupUsersResponse.UsersEntry
+	(*timestamppb.Timestamp)(nil),                    // 42: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),                            // 43: google.protobuf.Empty
 }
 var file_velony_identity_api_v1_identity_proto_depIdxs = []int32{
-	40, // 0: velony.identity.api.v1.User.create_time:type_name -> google.protobuf.Timestamp
+	42, // 0: velony.identity.api.v1.User.create_time:type_name -> google.protobuf.Timestamp
 	0,  // 1: velony.identity.api.v1.Authentication.oauth_providers:type_name -> velony.identity.api.v1.OAuthProvider
-	40, // 2: velony.identity.api.v1.Session.create_time:type_name -> google.protobuf.Timestamp
-	40, // 3: velony.identity.api.v1.Session.last_active_time:type_name -> google.protobuf.Timestamp
-	40, // 4: velony.identity.api.v1.Session.expire_time:type_name -> google.protobuf.Timestamp
+	42, // 2: velony.identity.api.v1.Session.create_time:type_name -> google.protobuf.Timestamp
+	42, // 3: velony.identity.api.v1.Session.last_active_time:type_name -> google.protobuf.Timestamp
+	42, // 4: velony.identity.api.v1.Session.expire_time:type_name -> google.protobuf.Timestamp
 	1,  // 5: velony.identity.api.v1.BatchGetUsersResponse.users:type_name -> velony.identity.api.v1.User
-	39, // 6: velony.identity.api.v1.LookupUsersResponse.users:type_name -> velony.identity.api.v1.LookupUsersResponse.UsersEntry
+	41, // 6: velony.identity.api.v1.LookupUsersResponse.users:type_name -> velony.identity.api.v1.LookupUsersResponse.UsersEntry
 	0,  // 7: velony.identity.api.v1.LinkAuthenticationOAuthProviderRequest.provider:type_name -> velony.identity.api.v1.OAuthProvider
 	0,  // 8: velony.identity.api.v1.UnlinkAuthenticationOAuthProviderRequest.provider:type_name -> velony.identity.api.v1.OAuthProvider
-	40, // 9: velony.identity.api.v1.RegisterResponse.access_token_expire_time:type_name -> google.protobuf.Timestamp
-	40, // 10: velony.identity.api.v1.RegisterResponse.refresh_token_expire_time:type_name -> google.protobuf.Timestamp
-	40, // 11: velony.identity.api.v1.LoginResponse.access_token_expire_time:type_name -> google.protobuf.Timestamp
-	40, // 12: velony.identity.api.v1.LoginResponse.refresh_token_expire_time:type_name -> google.protobuf.Timestamp
+	42, // 9: velony.identity.api.v1.RegisterResponse.access_token_expire_time:type_name -> google.protobuf.Timestamp
+	42, // 10: velony.identity.api.v1.RegisterResponse.refresh_token_expire_time:type_name -> google.protobuf.Timestamp
+	42, // 11: velony.identity.api.v1.LoginResponse.access_token_expire_time:type_name -> google.protobuf.Timestamp
+	42, // 12: velony.identity.api.v1.LoginResponse.refresh_token_expire_time:type_name -> google.protobuf.Timestamp
 	0,  // 13: velony.identity.api.v1.AuthenticateRequest.provider:type_name -> velony.identity.api.v1.OAuthProvider
-	40, // 14: velony.identity.api.v1.AuthenticateResponse.access_token_expire_time:type_name -> google.protobuf.Timestamp
-	40, // 15: velony.identity.api.v1.AuthenticateResponse.refresh_token_expire_time:type_name -> google.protobuf.Timestamp
+	42, // 14: velony.identity.api.v1.AuthenticateResponse.access_token_expire_time:type_name -> google.protobuf.Timestamp
+	42, // 15: velony.identity.api.v1.AuthenticateResponse.refresh_token_expire_time:type_name -> google.protobuf.Timestamp
 	3,  // 16: velony.identity.api.v1.ListSessionsResponse.sessions:type_name -> velony.identity.api.v1.Session
-	40, // 17: velony.identity.api.v1.RefreshSessionResponse.access_token_expire_time:type_name -> google.protobuf.Timestamp
+	42, // 17: velony.identity.api.v1.RefreshSessionResponse.access_token_expire_time:type_name -> google.protobuf.Timestamp
 	1,  // 18: velony.identity.api.v1.LookupUsersResponse.UsersEntry.value:type_name -> velony.identity.api.v1.User
 	4,  // 19: velony.identity.api.v1.IdentityService.GetUser:input_type -> velony.identity.api.v1.GetUserRequest
 	5,  // 20: velony.identity.api.v1.IdentityService.BatchGetUsers:input_type -> velony.identity.api.v1.BatchGetUsersRequest
@@ -2514,32 +2618,34 @@ var file_velony_identity_api_v1_identity_proto_depIdxs = []int32{
 	33, // 40: velony.identity.api.v1.IdentityService.ListSessions:input_type -> velony.identity.api.v1.ListSessionsRequest
 	35, // 41: velony.identity.api.v1.IdentityService.RefreshSession:input_type -> velony.identity.api.v1.RefreshSessionRequest
 	37, // 42: velony.identity.api.v1.IdentityService.RevokeSession:input_type -> velony.identity.api.v1.RevokeSessionRequest
-	1,  // 43: velony.identity.api.v1.IdentityService.GetUser:output_type -> velony.identity.api.v1.User
-	6,  // 44: velony.identity.api.v1.IdentityService.BatchGetUsers:output_type -> velony.identity.api.v1.BatchGetUsersResponse
-	8,  // 45: velony.identity.api.v1.IdentityService.LookupUsers:output_type -> velony.identity.api.v1.LookupUsersResponse
-	41, // 46: velony.identity.api.v1.IdentityService.DeleteUser:output_type -> google.protobuf.Empty
-	1,  // 47: velony.identity.api.v1.IdentityService.ChangeUserUsername:output_type -> velony.identity.api.v1.User
-	12, // 48: velony.identity.api.v1.IdentityService.RequestUserEmailChange:output_type -> velony.identity.api.v1.RequestUserEmailChangeResponse
-	1,  // 49: velony.identity.api.v1.IdentityService.ConfirmUserEmailChange:output_type -> velony.identity.api.v1.User
-	1,  // 50: velony.identity.api.v1.IdentityService.RemoveUserEmail:output_type -> velony.identity.api.v1.User
-	16, // 51: velony.identity.api.v1.IdentityService.RequestUserAvatarChange:output_type -> velony.identity.api.v1.RequestUserAvatarChangeResponse
-	1,  // 52: velony.identity.api.v1.IdentityService.RemoveUserAvatar:output_type -> velony.identity.api.v1.User
-	2,  // 53: velony.identity.api.v1.IdentityService.GetAuthentication:output_type -> velony.identity.api.v1.Authentication
-	2,  // 54: velony.identity.api.v1.IdentityService.SetAuthenticationPassword:output_type -> velony.identity.api.v1.Authentication
-	2,  // 55: velony.identity.api.v1.IdentityService.ChangeAuthenticationPassword:output_type -> velony.identity.api.v1.Authentication
-	2,  // 56: velony.identity.api.v1.IdentityService.RemoveAuthenticationPassword:output_type -> velony.identity.api.v1.Authentication
-	2,  // 57: velony.identity.api.v1.IdentityService.LinkAuthenticationOAuthProvider:output_type -> velony.identity.api.v1.Authentication
-	2,  // 58: velony.identity.api.v1.IdentityService.UnlinkAuthenticationOAuthProvider:output_type -> velony.identity.api.v1.Authentication
-	25, // 59: velony.identity.api.v1.IdentityService.Register:output_type -> velony.identity.api.v1.RegisterResponse
-	27, // 60: velony.identity.api.v1.IdentityService.Login:output_type -> velony.identity.api.v1.LoginResponse
-	29, // 61: velony.identity.api.v1.IdentityService.Authenticate:output_type -> velony.identity.api.v1.AuthenticateResponse
-	31, // 62: velony.identity.api.v1.IdentityService.Logout:output_type -> velony.identity.api.v1.LogoutResponse
-	3,  // 63: velony.identity.api.v1.IdentityService.GetSession:output_type -> velony.identity.api.v1.Session
-	34, // 64: velony.identity.api.v1.IdentityService.ListSessions:output_type -> velony.identity.api.v1.ListSessionsResponse
-	36, // 65: velony.identity.api.v1.IdentityService.RefreshSession:output_type -> velony.identity.api.v1.RefreshSessionResponse
-	38, // 66: velony.identity.api.v1.IdentityService.RevokeSession:output_type -> velony.identity.api.v1.RevokeSessionResponse
-	43, // [43:67] is the sub-list for method output_type
-	19, // [19:43] is the sub-list for method input_type
+	39, // 43: velony.identity.api.v1.IdentityService.BatchRevokeSessions:input_type -> velony.identity.api.v1.BatchRevokeSessionsRequest
+	1,  // 44: velony.identity.api.v1.IdentityService.GetUser:output_type -> velony.identity.api.v1.User
+	6,  // 45: velony.identity.api.v1.IdentityService.BatchGetUsers:output_type -> velony.identity.api.v1.BatchGetUsersResponse
+	8,  // 46: velony.identity.api.v1.IdentityService.LookupUsers:output_type -> velony.identity.api.v1.LookupUsersResponse
+	43, // 47: velony.identity.api.v1.IdentityService.DeleteUser:output_type -> google.protobuf.Empty
+	1,  // 48: velony.identity.api.v1.IdentityService.ChangeUserUsername:output_type -> velony.identity.api.v1.User
+	12, // 49: velony.identity.api.v1.IdentityService.RequestUserEmailChange:output_type -> velony.identity.api.v1.RequestUserEmailChangeResponse
+	1,  // 50: velony.identity.api.v1.IdentityService.ConfirmUserEmailChange:output_type -> velony.identity.api.v1.User
+	1,  // 51: velony.identity.api.v1.IdentityService.RemoveUserEmail:output_type -> velony.identity.api.v1.User
+	16, // 52: velony.identity.api.v1.IdentityService.RequestUserAvatarChange:output_type -> velony.identity.api.v1.RequestUserAvatarChangeResponse
+	1,  // 53: velony.identity.api.v1.IdentityService.RemoveUserAvatar:output_type -> velony.identity.api.v1.User
+	2,  // 54: velony.identity.api.v1.IdentityService.GetAuthentication:output_type -> velony.identity.api.v1.Authentication
+	2,  // 55: velony.identity.api.v1.IdentityService.SetAuthenticationPassword:output_type -> velony.identity.api.v1.Authentication
+	2,  // 56: velony.identity.api.v1.IdentityService.ChangeAuthenticationPassword:output_type -> velony.identity.api.v1.Authentication
+	2,  // 57: velony.identity.api.v1.IdentityService.RemoveAuthenticationPassword:output_type -> velony.identity.api.v1.Authentication
+	2,  // 58: velony.identity.api.v1.IdentityService.LinkAuthenticationOAuthProvider:output_type -> velony.identity.api.v1.Authentication
+	2,  // 59: velony.identity.api.v1.IdentityService.UnlinkAuthenticationOAuthProvider:output_type -> velony.identity.api.v1.Authentication
+	25, // 60: velony.identity.api.v1.IdentityService.Register:output_type -> velony.identity.api.v1.RegisterResponse
+	27, // 61: velony.identity.api.v1.IdentityService.Login:output_type -> velony.identity.api.v1.LoginResponse
+	29, // 62: velony.identity.api.v1.IdentityService.Authenticate:output_type -> velony.identity.api.v1.AuthenticateResponse
+	31, // 63: velony.identity.api.v1.IdentityService.Logout:output_type -> velony.identity.api.v1.LogoutResponse
+	3,  // 64: velony.identity.api.v1.IdentityService.GetSession:output_type -> velony.identity.api.v1.Session
+	34, // 65: velony.identity.api.v1.IdentityService.ListSessions:output_type -> velony.identity.api.v1.ListSessionsResponse
+	36, // 66: velony.identity.api.v1.IdentityService.RefreshSession:output_type -> velony.identity.api.v1.RefreshSessionResponse
+	38, // 67: velony.identity.api.v1.IdentityService.RevokeSession:output_type -> velony.identity.api.v1.RevokeSessionResponse
+	40, // 68: velony.identity.api.v1.IdentityService.BatchRevokeSessions:output_type -> velony.identity.api.v1.BatchRevokeSessionsResponse
+	44, // [44:69] is the sub-list for method output_type
+	19, // [19:44] is the sub-list for method input_type
 	19, // [19:19] is the sub-list for extension type_name
 	19, // [19:19] is the sub-list for extension extendee
 	0,  // [0:19] is the sub-list for field type_name
@@ -2558,7 +2664,7 @@ func file_velony_identity_api_v1_identity_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_velony_identity_api_v1_identity_proto_rawDesc), len(file_velony_identity_api_v1_identity_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   39,
+			NumMessages:   41,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -22,6 +22,7 @@ var (
 	ErrInvalidUserBatchSize              = errors.New("cannot fetch more than 100 users at once")
 	ErrInvalidAuthenticationResourceName = errors.New("invalid authentication resource name")
 	ErrInvalidSessionResourceName        = errors.New("invalid session resource name")
+	ErrSessionParentMismatch             = errors.New("session does not match parent user")
 
 	ErrUnauthenticated = errors.New("unauthenticated")
 	ErrForbidden       = errors.New("unauthorized")
@@ -808,6 +809,53 @@ func (s *API) RevokeSession(ctx context.Context, req *v1.RevokeSessionRequest) (
 	}
 
 	return &v1.RevokeSessionResponse{}, nil
+}
+
+func (s *API) BatchRevokeSessions(ctx context.Context, req *v1.BatchRevokeSessionsRequest) (*v1.BatchRevokeSessionsResponse, error) {
+	parentUserID, err := parseUserName(req.Parent)
+	if err != nil {
+		return nil, err
+	}
+
+	subject, err := parseSubject(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if isSelf(parentUserID) {
+		parentUserID = subject
+	}
+
+	if parentUserID != subject {
+		return nil, ErrForbidden
+	}
+
+	sessionIDs := make([]string, len(req.Names))
+	for i, name := range req.Names {
+		userID, sessionID, err := parseSessionName(name)
+		if err != nil {
+			return nil, err
+		}
+
+		if isSelf(userID) {
+			userID = subject
+		}
+
+		if userID != parentUserID {
+			return nil, ErrSessionParentMismatch
+		}
+
+		sessionIDs[i] = sessionID
+	}
+
+	if _, err := command.Send(ctx, s.commandBus, command.BatchRevokeSessions{
+		UserID:     parentUserID,
+		SessionIDs: sessionIDs,
+	}); err != nil {
+		return nil, err
+	}
+
+	return &v1.BatchRevokeSessionsResponse{}, nil
 }
 
 func isSelf(userID string) bool {

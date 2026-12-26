@@ -39,6 +39,10 @@ func NewErrorMapper() ErrorMapper {
 					return reply, kerrors.BadRequest("",
 						presentationservice.ErrInvalidSessionResourceName.Error(),
 					)
+				case errors.Is(err, presentationservice.ErrSessionParentMismatch):
+					return reply, kerrors.BadRequest("",
+						presentationservice.ErrSessionParentMismatch.Error(),
+					)
 				case errors.Is(err, presentationservice.ErrInvalidUserBatchSize):
 					return reply, kerrors.BadRequest("",
 						presentationservice.ErrInvalidUserBatchSize.Error(),

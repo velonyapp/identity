@@ -20,6 +20,7 @@ const _ = http.SupportPackageIsVersion3
 
 const OperationIdentityServiceAuthenticate = "/velony.identity.api.v1.IdentityService/Authenticate"
 const OperationIdentityServiceBatchGetUsers = "/velony.identity.api.v1.IdentityService/BatchGetUsers"
+const OperationIdentityServiceBatchRevokeSessions = "/velony.identity.api.v1.IdentityService/BatchRevokeSessions"
 const OperationIdentityServiceChangeAuthenticationPassword = "/velony.identity.api.v1.IdentityService/ChangeAuthenticationPassword"
 const OperationIdentityServiceChangeUserUsername = "/velony.identity.api.v1.IdentityService/ChangeUserUsername"
 const OperationIdentityServiceConfirmUserEmailChange = "/velony.identity.api.v1.IdentityService/ConfirmUserEmailChange"
@@ -50,6 +51,8 @@ type IdentityServiceHTTPServer interface {
 	Authenticate(context.Context, *AuthenticateRequest) (*AuthenticateResponse, error)
 	// BatchGetUsers Retrieves multiple users by their resource names.
 	BatchGetUsers(context.Context, *BatchGetUsersRequest) (*BatchGetUsersResponse, error)
+	// BatchRevokeSessions Revokes multiple sessions for a user.
+	BatchRevokeSessions(context.Context, *BatchRevokeSessionsRequest) (*BatchRevokeSessionsResponse, error)
 	// ChangeAuthenticationPassword Changes the existing password of a user's authentication configuration.
 	ChangeAuthenticationPassword(context.Context, *ChangeAuthenticationPasswordRequest) (*Authentication, error)
 	// ChangeUserUsername Changes the username of a user.
@@ -127,6 +130,7 @@ func RegisterIdentityServiceHTTPServer(s *http.Server, srv IdentityServiceHTTPSe
 	r.Handle("GET", "/v1/{parent:users/[^/]+}/sessions", _IdentityService_ListSessions0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:users/[^/]+/sessions/[^/]+}:refresh", _IdentityService_RefreshSession0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/{name:users/[^/]+/sessions/[^/]+}:revoke", _IdentityService_RevokeSession0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1/{parent:users/[^/]+}/sessions:batchRevoke", _IdentityService_BatchRevokeSessions0_HTTP_Handler(srv))
 }
 
 func _IdentityService_GetUser0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
@@ -639,6 +643,28 @@ func _IdentityService_RevokeSession0_HTTP_Handler(srv IdentityServiceHTTPServer)
 	}
 }
 
+func _IdentityService_BatchRevokeSessions0_HTTP_Handler(srv IdentityServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in BatchRevokeSessionsRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationIdentityServiceBatchRevokeSessions)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.BatchRevokeSessions(ctx, req.(*BatchRevokeSessionsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*BatchRevokeSessionsResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 type IdentityServiceHTTPClient interface {
 	// Authenticate Authenticates a user via an OAuth 2.0 provider using an authorization code.
 	// Creates a new user account if the provider identity is not yet registered,
@@ -646,6 +672,8 @@ type IdentityServiceHTTPClient interface {
 	Authenticate(ctx context.Context, req *AuthenticateRequest, opts ...http.CallOption) (rsp *AuthenticateResponse, err error)
 	// BatchGetUsers Retrieves multiple users by their resource names.
 	BatchGetUsers(ctx context.Context, req *BatchGetUsersRequest, opts ...http.CallOption) (rsp *BatchGetUsersResponse, err error)
+	// BatchRevokeSessions Revokes multiple sessions for a user.
+	BatchRevokeSessions(ctx context.Context, req *BatchRevokeSessionsRequest, opts ...http.CallOption) (rsp *BatchRevokeSessionsResponse, err error)
 	// ChangeAuthenticationPassword Changes the existing password of a user's authentication configuration.
 	ChangeAuthenticationPassword(ctx context.Context, req *ChangeAuthenticationPasswordRequest, opts ...http.CallOption) (rsp *Authentication, err error)
 	// ChangeUserUsername Changes the username of a user.
@@ -736,6 +764,24 @@ func (c *IdentityServiceHTTPClientImpl) BatchGetUsers(ctx context.Context, in *B
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// BatchRevokeSessions Revokes multiple sessions for a user.
+func (c *IdentityServiceHTTPClientImpl) BatchRevokeSessions(ctx context.Context, in *BatchRevokeSessionsRequest, opts ...http.CallOption) (*BatchRevokeSessionsResponse, error) {
+	var out BatchRevokeSessionsResponse
+	pattern := "/v1/{parent=users/*}/sessions:batchRevoke"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationIdentityServiceBatchRevokeSessions),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

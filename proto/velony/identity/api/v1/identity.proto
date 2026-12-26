@@ -216,6 +216,15 @@ service IdentityService {
     };
     option (google.api.method_signature) = "name";
   }
+
+  // Revokes multiple sessions for a user.
+  rpc BatchRevokeSessions(BatchRevokeSessionsRequest) returns (BatchRevokeSessionsResponse) {
+    option (google.api.http) = {
+      post: "/v1/{parent=users/*}/sessions:batchRevoke"
+      body: "*"
+    };
+    option (google.api.method_signature) = "parent,names";
+  }
 }
 
 message User {
@@ -818,3 +827,29 @@ message RevokeSessionRequest {
 }
 
 message RevokeSessionResponse {}
+
+message BatchRevokeSessionsRequest {
+  // The user whose sessions are being revoked.
+  // Use `me` as the user ID to refer to the currently authenticated user.
+  //
+  // Format: `users/{user}`
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      child_type: "api.velony.app/Session"
+    }
+  ];
+
+  // The sessions to revoke.
+  // Use `me` as the user ID to refer to the currently authenticated user.
+  //
+  // Format: `users/{user}/sessions/{session}`
+  repeated string names = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "api.velony.app/Session"
+    }
+  ];
+}
+
+message BatchRevokeSessionsResponse {}

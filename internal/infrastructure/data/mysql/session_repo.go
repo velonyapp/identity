@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/velonyapp/identity/internal/domain/entity"
@@ -68,6 +69,71 @@ func (r *sessionRepo) FindByID(ctx context.Context, sessionID vo.SessionID) (*en
 	}
 
 	return session, nil
+}
+
+func (r *sessionRepo) FindByIDs(ctx context.Context, sessionIDs []vo.SessionID) (map[vo.SessionID]*entity.Session, error) {
+	results := make(map[vo.SessionID]*entity.Session, len(sessionIDs))
+	if len(sessionIDs) == 0 {
+		return results, nil
+	}
+
+	placeholders := make([]string, len(sessionIDs))
+	args := make([]any, len(sessionIDs))
+
+	for i, sessionID := range sessionIDs {
+		placeholders[i] = "?"
+		args[i] = sessionID.String()
+	}
+
+	query := `
+		SELECT
+			id,
+			user_id,
+			token_hash,
+			user_agent,
+			ip_address,
+			create_time,
+			last_active_time,
+			expire_time,
+			revoke_time,
+			version
+		FROM sessions
+		WHERE id IN (` + strings.Join(placeholders, ", ") + `)
+	`
+
+	rows, err := executor(ctx, r.db).QueryContext(ctx, query, args...)
+	if err != nil {
+		r.log.ErrorContext(ctx,
+			"failed to find sessions by session ids",
+			slog.Int("session_count", len(sessionIDs)),
+			slog.Any("error", err),
+		)
+		return nil, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		session, err := scanRepoSession(rows)
+		if err != nil {
+			r.log.ErrorContext(ctx,
+				"failed to scan session during batch find",
+				slog.Any("error", err),
+			)
+			return nil, err
+		}
+
+		results[session.ID()] = session
+	}
+
+	if err := rows.Err(); err != nil {
+		r.log.ErrorContext(ctx,
+			"failed to iterate sessions during batch find",
+			slog.Any("error", err),
+		)
+		return nil, err
+	}
+
+	return results, nil
 }
 
 func (r *sessionRepo) Save(ctx context.Context, session *entity.Session) error {
@@ -173,6 +239,173 @@ func (r *sessionRepo) Save(ctx context.Context, session *entity.Session) error {
 	}
 
 	session.MarkPersisted()
+
+	return nil
+}
+
+func (r *sessionRepo) BatchSave(ctx context.Context, sessions []*entity.Session) error {
+	var (
+		newSessions      []*entity.Session
+		existingSessions []*entity.Session
+	)
+
+	for _, session := range sessions {
+		if session == nil || !session.IsDirty() {
+			continue
+		}
+
+		if session.IsNew() {
+			newSessions = append(newSessions, session)
+		} else {
+			existingSessions = append(existingSessions, session)
+		}
+	}
+
+	if len(newSessions) == 0 && len(existingSessions) == 0 {
+		return nil
+	}
+
+	if len(newSessions) > 0 {
+		placeholders := make([]string, len(newSessions))
+		args := make([]any, 0, len(newSessions)*10)
+
+		for i, session := range newSessions {
+			var userAgent any
+			if session.HasUserAgent() {
+				userAgent = session.UserAgent().String()
+			}
+			var ipAddress any
+			if session.HasIPAddress() {
+				ipAddress = session.IPAddress().String()
+			}
+			var revokeTime any
+			if session.RevokeTime() != nil {
+				revokeTime = *session.RevokeTime()
+			}
+
+			placeholders[i] = "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+			args = append(args,
+				session.ID().String(),
+				session.UserID().String(),
+				session.TokenHash().Bytes(),
+				userAgent,
+				ipAddress,
+				session.CreateTime(),
+				session.LastActiveTime(),
+				session.ExpireTime(),
+				revokeTime,
+				session.Version(),
+			)
+		}
+
+		query := `
+			INSERT INTO sessions (
+				id,
+				user_id,
+				token_hash,
+				user_agent,
+				ip_address,
+				create_time,
+				last_active_time,
+				expire_time,
+				revoke_time,
+				version
+			)
+			VALUES ` + strings.Join(placeholders, ", ")
+
+		if _, err := executor(ctx, r.db).ExecContext(ctx, query, args...); err != nil {
+			r.log.ErrorContext(ctx,
+				"failed to batch insert sessions",
+				slog.Int("session_count", len(newSessions)),
+				slog.Any("error", err),
+			)
+			return err
+		}
+	}
+	if len(existingSessions) > 0 {
+		placeholders := make([]string, len(existingSessions))
+		args := make([]any, 0, len(existingSessions)*7)
+
+		for i, session := range existingSessions {
+			var userAgent any
+			if session.HasUserAgent() {
+				userAgent = session.UserAgent().String()
+			}
+			var ipAddress any
+			if session.HasIPAddress() {
+				ipAddress = session.IPAddress().String()
+			}
+			var revokeTime any
+			if session.RevokeTime() != nil {
+				revokeTime = *session.RevokeTime()
+			}
+
+			placeholders[i] = "ROW(?, ?, ?, ?, ?, ?, ?)"
+			args = append(args,
+				session.ID().String(),
+				userAgent,
+				ipAddress,
+				session.LastActiveTime(),
+				revokeTime,
+				session.Version(),
+				session.Version()-1,
+			)
+		}
+
+		query := `
+			UPDATE sessions AS s
+			JOIN (
+				VALUES ` + strings.Join(placeholders, ", ") + `
+			) AS v (
+				id,
+				user_agent,
+				ip_address,
+				last_active_time,
+				revoke_time,
+				version,
+				expected_version
+			)
+				ON s.id = v.id
+				AND s.version = v.expected_version
+			SET
+				s.user_agent = v.user_agent,
+				s.ip_address = v.ip_address,
+				s.last_active_time = v.last_active_time,
+				s.revoke_time = v.revoke_time,
+				s.version = v.version
+		`
+
+		result, err := executor(ctx, r.db).ExecContext(ctx, query, args...)
+		if err != nil {
+			r.log.ErrorContext(ctx,
+				"failed to batch update sessions",
+				slog.Int("session_count", len(existingSessions)),
+				slog.Any("error", err),
+			)
+			return err
+		}
+
+		rowsAffected, err := result.RowsAffected()
+		if err != nil {
+			r.log.ErrorContext(ctx,
+				"failed to get affected rows after batch updating sessions",
+				slog.Int("session_count", len(existingSessions)),
+				slog.Any("error", err),
+			)
+			return err
+		}
+
+		if rowsAffected != int64(len(existingSessions)) {
+			return repo.ErrSessionVersionConflict
+		}
+	}
+
+	for _, session := range newSessions {
+		session.MarkPersisted()
+	}
+	for _, session := range existingSessions {
+		session.MarkPersisted()
+	}
 
 	return nil
 }

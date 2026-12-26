@@ -32,6 +32,7 @@ func NewAuthentication(c *conf.Auth) (Authentication, error) {
 		"/velony.identity.api.v1.IdentityService/GetSession":              {},
 		"/velony.identity.api.v1.IdentityService/ListSessions":            {},
 		"/velony.identity.api.v1.IdentityService/RevokeSession":           {},
+		"/velony.identity.api.v1.IdentityService/BatchRevokeSessions":     {},
 	}
 	optional := map[string]struct{}{
 		"/velony.identity.api.v1.IdentityService/GetUser":       {},

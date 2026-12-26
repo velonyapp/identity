@@ -305,6 +305,32 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/velony.identity.api.v1.RevokeSessionResponse'
+    /v1/users/{user}/sessions:batchRevoke:
+        post:
+            tags:
+                - IdentityService
+            description: Revokes multiple sessions for a user.
+            operationId: IdentityService_BatchRevokeSessions
+            parameters:
+                - name: user
+                  in: path
+                  description: The user id.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/velony.identity.api.v1.BatchRevokeSessionsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/velony.identity.api.v1.BatchRevokeSessionsResponse'
     /v1/users/{user}:changeUsername:
         post:
             tags:
@@ -649,6 +675,23 @@ components:
                     items:
                         $ref: '#/components/schemas/velony.identity.api.v1.User'
                     description: Users requested
+        velony.identity.api.v1.BatchRevokeSessionsRequest:
+            required:
+                - parent
+                - names
+            type: object
+            properties:
+                parent:
+                    type: string
+                    description: "The user whose sessions are being revoked.\r\n Use `me` as the user ID to refer to the currently authenticated user.\r\n\r\n Format: `users/{user}`"
+                names:
+                    type: array
+                    items:
+                        type: string
+                    description: "The sessions to revoke.\r\n Use `me` as the user ID to refer to the currently authenticated user.\r\n\r\n Format: `users/{user}/sessions/{session}`"
+        velony.identity.api.v1.BatchRevokeSessionsResponse:
+            type: object
+            properties: {}
         velony.identity.api.v1.ChangeAuthenticationPasswordRequest:
             required:
                 - name

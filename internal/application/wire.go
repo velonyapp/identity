@@ -29,6 +29,7 @@ var ProviderSet = wire.NewSet(
 	command.NewLogoutHandler,
 	command.NewRefreshSessionHandler,
 	command.NewRevokeSessionHandler,
+	command.NewBatchRevokeSessionsHandler,
 	query.NewBus,
 	query.NewGetUserHandler,
 	query.NewBatchGetUsersHandler,

@@ -27,6 +27,7 @@ func NewBus(
 	logoutHandler LogoutHandler,
 	refreshSessionHandler RefreshSessionHandler,
 	revokeSessionHandler RevokeSessionHandler,
+	batchRevokeSessionsHandler BatchRevokeSessionsHandler,
 ) *Bus {
 	bus := &Bus{}
 
@@ -49,6 +50,7 @@ func NewBus(
 	register(bus, logoutHandler)
 	register(bus, refreshSessionHandler)
 	register(bus, revokeSessionHandler)
+	register(bus, batchRevokeSessionsHandler)
 
 	return bus
 }
