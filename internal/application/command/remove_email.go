@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/velonyapp/identity/internal/application/common"
+	"github.com/velonyapp/identity/internal/application/job"
 	"github.com/velonyapp/identity/internal/application/port"
 	"github.com/velonyapp/identity/internal/domain/entity"
 	"github.com/velonyapp/identity/internal/domain/repo"
@@ -27,20 +28,23 @@ func (RemoveEmail) resultType() RemoveEmailResult {
 type RemoveEmailHandler Handler[RemoveEmail, RemoveEmailResult]
 
 type removeEmailHandler struct {
-	userRepo   repo.User
-	avatarRepo repo.Avatar
-	unitOfWork port.UnitOfWork
+	userRepo     repo.User
+	avatarRepo   repo.Avatar
+	unitOfWork   port.UnitOfWork
+	jobPublisher port.JobPublisher
 }
 
 func NewRemoveEmailHandler(
 	userRepo repo.User,
 	avatarRepo repo.Avatar,
 	unitOfWork port.UnitOfWork,
+	jobPublisher port.JobPublisher,
 ) RemoveEmailHandler {
 	return &removeEmailHandler{
-		userRepo:   userRepo,
-		avatarRepo: avatarRepo,
-		unitOfWork: unitOfWork,
+		userRepo:     userRepo,
+		avatarRepo:   avatarRepo,
+		unitOfWork:   unitOfWork,
+		jobPublisher: jobPublisher,
 	}
 }
 
@@ -58,6 +62,11 @@ func (h *removeEmailHandler) Handle(
 	}
 	if user == nil {
 		return RemoveEmailResult{}, common.ErrUserNotFound
+	}
+
+	var oldEmail *vo.Email
+	if user.HasEmail() {
+		oldEmail = user.Email()
 	}
 
 	if err := user.RemoveEmail(now); err != nil {
@@ -86,6 +95,21 @@ func (h *removeEmailHandler) Handle(
 	}
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
+		if oldEmail != nil {
+			if err := h.jobPublisher.Publish(ctx, job.NewSendEmail(
+				oldEmail.String(),
+				"emailTemplates/email-removed",
+				map[string]string{
+					"username":    user.Username().String(),
+					"old_email":   oldEmail.String(),
+					"remove_time": now.Format(time.RFC3339),
+				},
+				now,
+			)); err != nil {
+				return err
+			}
+		}
+
 		if err := h.userRepo.Save(ctx, user); err != nil {
 			if errors.Is(err, repo.ErrUserVersionConflict) {
 				return common.ErrVersionConflict

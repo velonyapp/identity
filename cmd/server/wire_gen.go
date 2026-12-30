@@ -48,8 +48,8 @@ func wireApp(confAuth *conf.Auth, confTransport *conf.Transport, data *conf.Data
 	jobPublisher := mysql.NewJobPublisher(db, jobEncoder, logger)
 	emailChangeRequestTokenManager := auth.NewEmailChangeRequestTokenManager(logger)
 	requestEmailChangeHandler := command.NewRequestEmailChangeHandler(user, unitOfWork, jobPublisher, emailChangeRequestTokenManager)
-	confirmEmailChangeHandler := command.NewConfirmEmailChangeHandler(user, avatar, unitOfWork, emailChangeRequestTokenManager)
-	removeEmailHandler := command.NewRemoveEmailHandler(user, avatar, unitOfWork)
+	confirmEmailChangeHandler := command.NewConfirmEmailChangeHandler(user, avatar, unitOfWork, jobPublisher, emailChangeRequestTokenManager)
+	removeEmailHandler := command.NewRemoveEmailHandler(user, avatar, unitOfWork, jobPublisher)
 	assetServiceClient, cleanup, err := asset.NewClient(gateway, logger)
 	if err != nil {
 		return nil, nil, err

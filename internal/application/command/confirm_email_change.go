@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/velonyapp/identity/internal/application/common"
+	"github.com/velonyapp/identity/internal/application/job"
 	"github.com/velonyapp/identity/internal/application/port"
 	"github.com/velonyapp/identity/internal/domain/entity"
 	"github.com/velonyapp/identity/internal/domain/repo"
@@ -31,6 +32,7 @@ type confirmEmailChangeHandler struct {
 	userRepo            repo.User
 	avatarRepo          repo.Avatar
 	unitOfWork          port.UnitOfWork
+	jobPublisher        port.JobPublisher
 	requestTokenManager port.EmailChangeRequestTokenManager
 }
 
@@ -38,12 +40,14 @@ func NewConfirmEmailChangeHandler(
 	userRepo repo.User,
 	avatarRepo repo.Avatar,
 	unitOfWork port.UnitOfWork,
+	jobPublisher port.JobPublisher,
 	requestTokenManager port.EmailChangeRequestTokenManager,
 ) ConfirmEmailChangeHandler {
 	return &confirmEmailChangeHandler{
 		userRepo:            userRepo,
 		avatarRepo:          avatarRepo,
 		unitOfWork:          unitOfWork,
+		jobPublisher:        jobPublisher,
 		requestTokenManager: requestTokenManager,
 	}
 }
@@ -77,6 +81,11 @@ func (h *confirmEmailChangeHandler) Handle(
 
 			return ConfirmEmailChangeResult{}, err
 		}
+	}
+
+	var oldEmail *vo.Email
+	if user.HasEmail() {
+		oldEmail = user.Email()
 	}
 
 	if err := user.ConfirmEmailChange(now); err != nil {
@@ -115,6 +124,22 @@ func (h *confirmEmailChangeHandler) Handle(
 	}
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
+		if oldEmail != nil {
+			if err := h.jobPublisher.Publish(ctx, job.NewSendEmail(
+				oldEmail.String(),
+				"emailTemplates/email-changed",
+				map[string]string{
+					"username":    user.Username().String(),
+					"old_email":   oldEmail.String(),
+					"new_email":   user.Email().String(),
+					"change_time": now.Format(time.RFC3339),
+				},
+				now,
+			)); err != nil {
+				return err
+			}
+		}
+
 		if err := h.userRepo.Save(ctx, user); err != nil {
 			if errors.Is(err, repo.ErrEmailAlreadyExists) {
 				return common.ErrEmailAlreadyExists
