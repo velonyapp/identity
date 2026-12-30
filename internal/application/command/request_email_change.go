@@ -94,15 +94,34 @@ func (h *requestEmailChangeHandler) Handle(
 	}
 
 	if err := h.unitOfWork.Do(ctx, func(ctx context.Context) error {
-		if err := h.jobPublisher.Publish(ctx, job.NewSendEmail(
+		jobs := make([]job.Job, 0, 2)
+		jobs = append(jobs, job.NewSendEmail(
 			newEmail.String(),
 			"emailTemplates/confirm-email-change",
 			map[string]string{
-				"username": user.Username().String(),
-				"token":    user.EmailChangeRequest().Token().String(),
+				"username":    user.Username().String(),
+				"new_email":   user.EmailChangeRequest().Email().String(),
+				"token":       user.EmailChangeRequest().Token().String(),
+				"expire_time": user.EmailChangeRequest().ExpireTime().Format(time.RFC3339),
 			},
 			now,
-		)); err != nil {
+		))
+		if user.HasEmail() {
+			jobs = append(jobs, job.NewSendEmail(
+				user.Email().String(),
+				"emailTemplates/email-change-requested",
+				map[string]string{
+					"username":     user.Username().String(),
+					"old_email":    user.Email().String(),
+					"new_email":    user.EmailChangeRequest().Email().String(),
+					"request_time": now.Format(time.RFC3339),
+					"expire_time":  user.EmailChangeRequest().ExpireTime().Format(time.RFC3339),
+				},
+				now,
+			))
+		}
+
+		if err := h.jobPublisher.BatchPublish(ctx, jobs); err != nil {
 			return err
 		}
 

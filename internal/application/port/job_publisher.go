@@ -8,4 +8,5 @@ import (
 
 type JobPublisher interface {
 	Publish(ctx context.Context, job job.Job) error
+	BatchPublish(ctx context.Context, jobs []job.Job) error
 }
